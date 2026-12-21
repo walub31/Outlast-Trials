@@ -14,13 +14,13 @@
     joystick: $('joystick'), knob: $('stickKnob'), missionBriefing: $('missionBriefingScreen'), missionContinue: $('missionContinueBtn'), briefingText: $('briefingText'), briefingSubject: $('briefingSubject')
   };
 
-  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.6.0';
+  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.7.0';
   let dpr = 1, viewW = 0, viewH = 0, lastTime = 0, running = false, paused = false, completed = false, failed = false;
   let world, player, coyle, particles = [], projectiles = [], noisePulse = [], elapsed = 0;
   let audioCtx = null, masterGain = null, sfxBus = null, reverbSend = null, reverbNode = null, ambientTimer = 0, stepTimer = 0, saveTimer = 0, toastTimer = 0, alertTimer = 0, damageTimer = 0;
-  let stickPointer = null, stickVector = { x: 0, y: 0 }, keys = Object.create(null), runHeld = false, soundStarted = false, selectedSkin = 'male', briefingTimer = null, briefingUtterance = null;
+  let stickPointer = null, stickVector = { x: 0, y: 0 }, keys = Object.create(null), runHeld = false, soundStarted = false, selectedSkin = 'male', briefingTimer = null, briefingUtterance = null, briefingVoiceRetry = null, briefingRadioTimer = null, briefingAudio = null;
   let soundEnabled = loadSoundSetting();
-  const BRIEFING_MESSAGE = 'Reagent... you may still believe that your memories belong to you. How comforting. But memory is a fragile instrument, and fear is very good at playing it. We will teach you which thoughts deserve to remain. You are not being punished. You are being corrected. Now, listen carefully. Enter the police precinct. Recover the three power fuses from Records, Holding Cells, and Interrogation. Restore the basement generator, then reach the loading bay. Sergeant Leland Coyle will monitor your progress. Keep your distance. If he sees you, run. If he loses sight of you, hide. Do not confuse discomfort with danger, Reagent. Obedience is the first step toward recovery. Murkoff is listening.';
+  const BRIEFING_MESSAGE = 'Reagent. Your old life is gone. Stop pretending you still matter. Murkoff will give you purpose. Earn it. Find the three power fuses in Records, Holding Cells, and Interrogation. Restart the basement generator and reach the loading bay. Avoid Sergeant Leland Coyle. He is not here to help you.';
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -111,7 +111,7 @@
   }
 
   function freshPlayer() {
-    return { x:16.2,y:5.8,dir:Math.PI/2,skin:selectedSkin,health:3,stamina:100,battery:100,flashlight:true,crouched:false,hidden:false,
+    return { x:16.2,y:5.8,safeX:16.2,safeY:5.8,dir:Math.PI/2,skin:selectedSkin,health:3,stamina:100,battery:100,flashlight:true,crouched:false,hidden:false,
       fuses:0,generatorOn:false,bottles:1,bricks:1,hitCooldown:0,footTimer:0,elapsed:0,slowTimer:0,animPhase:0,moveAmount:0,sprinting:false };
   }
   function freshCoyle() {
@@ -131,75 +131,183 @@
   window.addEventListener('resize', resize); window.addEventListener('orientationchange', resize); resize();
 
   function solidAt(x,y,rad=.18) {
-    const corners = [[x-rad,y-rad],[x+rad,y-rad],[x-rad,y+rad],[x+rad,y+rad]];
-    for (const [cx,cy] of corners) {
-      if (!isFloor(cx,cy)) return true;
-      for (const f of world.furniture) {
-        if (!['chair','generator'].includes(f.type) && cx > f.x-f.w/2-.08 && cx < f.x+f.w/2+.08 && cy > f.y-f.h/2-.08 && cy < f.y+f.h/2+.08) return true;
+    // Circle collision against tile walls. This avoids the corner-only box test that could
+    // wedge a Reagent at wall joins or push them into geometry after an enemy hit.
+    const minX=Math.floor(x-rad), maxX=Math.floor(x+rad);
+    const minY=Math.floor(y-rad), maxY=Math.floor(y+rad);
+    const rr=rad*rad;
+    for(let ty=minY;ty<=maxY;ty++) for(let tx=minX;tx<=maxX;tx++){
+      if(isFloor(tx+.5,ty+.5)) continue;
+      const cx=clamp(x,tx,tx+1), cy=clamp(y,ty,ty+1);
+      const dx=x-cx, dy=y-cy;
+      if(dx*dx+dy*dy < rr-1e-8) return true;
+    }
+    // Furniture uses the same rounded-rectangle clearance for the player and for Coyle.
+    for(const f of world.furniture){
+      if(['chair','generator'].includes(f.type)) continue;
+      const left=f.x-f.w/2-.035, right=f.x+f.w/2+.035;
+      const top=f.y-f.h/2-.035, bottom=f.y+f.h/2+.035;
+      const cx=clamp(x,left,right), cy=clamp(y,top,bottom);
+      const dx=x-cx, dy=y-cy;
+      if(dx*dx+dy*dy < rr-1e-8) return true;
+    }
+    return false;
+  }
+  function recoverEntityPosition(entity,rad=.2,fallbackX=null,fallbackY=null){
+    if(!solidAt(entity.x,entity.y,rad)) return true;
+    // Search a small ring around the embedded position before restoring the last known safe point.
+    for(let ring=1;ring<=10;ring++){
+      const distance=ring*.075;
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8, nx=entity.x+Math.cos(a)*distance, ny=entity.y+Math.sin(a)*distance;
+        if(!solidAt(nx,ny,rad)){entity.x=nx;entity.y=ny;return true;}
       }
+    }
+    if(fallbackX!==null&&fallbackY!==null&&!solidAt(fallbackX,fallbackY,rad)){
+      entity.x=fallbackX;entity.y=fallbackY;return true;
     }
     return false;
   }
   function moveEntity(entity,dx,dy,rad=.18) {
-    const nx=entity.x+dx, ny=entity.y+dy;
-    if (!solidAt(nx,entity.y,rad)) entity.x=nx;
-    if (!solidAt(entity.x,ny,rad)) entity.y=ny;
+    if(solidAt(entity.x,entity.y,rad)) recoverEntityPosition(entity,rad,entity.safeX,entity.safeY);
+    // Sub-stepping prevents tunnelling and gives reliable wall sliding on narrow doorways.
+    const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.065));
+    const sx=dx/steps, sy=dy/steps; let moved=false;
+    for(let i=0;i<steps;i++){
+      if(Math.abs(sx)>1e-7&&!solidAt(entity.x+sx,entity.y,rad)){entity.x+=sx;moved=true;}
+      if(Math.abs(sy)>1e-7&&!solidAt(entity.x,entity.y+sy,rad)){entity.y+=sy;moved=true;}
+    }
+    return moved;
   }
   function lineOfSight(x1,y1,x2,y2) {
-    const d=Math.hypot(x2-x1,y2-y1), steps=Math.ceil(d*10);
-    for(let i=1;i<steps;i++){const t=i/steps;if(!isFloor(lerp(x1,x2,t),lerp(y1,y2,t)))return false;}
+    const d=Math.hypot(x2-x1,y2-y1), steps=Math.ceil(d*12);
+    for(let i=1;i<steps;i++){const t=i/steps,x=lerp(x1,x2,t),y=lerp(y1,y2,t);if(!isFloor(x,y))return false;
+      for(const f of world.furniture){if(['chair','generator'].includes(f.type))continue;if(x>f.x-f.w/2&&x<f.x+f.w/2&&y>f.y-f.h/2&&y<f.y+f.h/2)return false;}}
     return true;
   }
-  function findPath(sx,sy,gx,gy) {
-    const startX=Math.floor(sx),startY=Math.floor(sy),goalX=Math.floor(gx),goalY=Math.floor(gy);
-    const W=MAP_W,H=MAP_H,total=W*H,start=startY*W+startX,goal=goalY*W+goalX;
-    if(goalX<1||goalY<1||goalX>=W-1||goalY>=H-1||!isFloor(goalX+.5,goalY+.5))return [];
-    const prev=new Int32Array(total);prev.fill(-1);const q=new Int32Array(total);let head=0,tail=0;prev[start]=start;q[tail++]=start;
-    const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
-    while(head<tail){const cur=q[head++];if(cur===goal)break;const x=cur%W,y=(cur/W)|0;
-      for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy,ni=ny*W+nx;if(nx<1||ny<1||nx>=W-1||ny>=H-1||prev[ni]!==-1||!isFloor(nx+.5,ny+.5))continue;
-        let blocked=false;for(const f of world.furniture){if(f.type==='chair'||f.type==='generator')continue;if(nx+.5>f.x-f.w/2-.12&&nx+.5<f.x+f.w/2+.12&&ny+.5>f.y-f.h/2-.12&&ny+.5<f.y+f.h/2+.12){blocked=true;break;}}
-        if(!blocked){prev[ni]=cur;q[tail++]=ni;}}
+  function findPath(sx,sy,gx,gy,rad=.22) {
+    const W=MAP_W,H=MAP_H,total=W*H;
+    const valid=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1&&isFloor(x+.5,y+.5)&&!solidAt(x+.5,y+.5,rad);
+    const nearestValid=(px,py,maxRing=3)=>{
+      const bx=Math.floor(px),by=Math.floor(py);
+      for(let ring=0;ring<=maxRing;ring++){
+        let best=null,bestD=Infinity;
+        for(let oy=-ring;oy<=ring;oy++) for(let ox=-ring;ox<=ring;ox++){
+          if(Math.max(Math.abs(ox),Math.abs(oy))!==ring) continue;
+          const tx=bx+ox,ty=by+oy;if(!valid(tx,ty))continue;
+          const d=Math.hypot(tx+.5-px,ty+.5-py);if(d<bestD){bestD=d;best={x:tx,y:ty};}
+        }
+        if(best)return best;
+      }
+      return null;
+    };
+    const start=nearestValid(sx,sy,2);if(!start)return [];
+    const gx0=Math.floor(gx),gy0=Math.floor(gy),goalCells=[];
+    // Coyle approaches a walkable tile beside the Reagent instead of trying to occupy
+    // the same point. This prevents path goals from sitting inside a player/furniture edge.
+    for(let oy=-3;oy<=3;oy++) for(let ox=-3;ox<=3;ox++){
+      const tx=gx0+ox,ty=gy0+oy;if(!valid(tx,ty))continue;
+      const d=Math.hypot(tx+.5-gx,ty+.5-gy);
+      if(d>=.36&&d<=1.35)goalCells.push({x:tx,y:ty,d});
     }
-    if(prev[goal]===-1)return [];const out=[];let n=goal;while(n!==start){out.push({x:n%W+.5,y:((n/W)|0)+.5});n=prev[n];}out.reverse();return out;
+    if(!goalCells.length){const fallback=nearestValid(gx,gy,3);if(fallback)goalCells.push({...fallback,d:0});}
+    if(!goalCells.length)return [];
+    const goalSet=new Set(goalCells.map(p=>p.y*W+p.x));
+    const prev=new Int32Array(total);prev.fill(-1);const q=new Int32Array(total);
+    const startId=start.y*W+start.x;let head=0,tail=0,found=-1;prev[startId]=startId;q[tail++]=startId;
+    const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    while(head<tail){const cur=q[head++];if(goalSet.has(cur)){found=cur;break;}
+      const x=cur%W,y=(cur/W)|0;
+      for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy,ni=ny*W+nx;
+        if(nx<1||ny<1||nx>=W-1||ny>=H-1||prev[ni]!==-1||!valid(nx,ny))continue;
+        prev[ni]=cur;q[tail++]=ni;
+      }
+    }
+    if(found<0)return [];
+    const out=[];let n=found;while(n!==startId){out.push({x:n%W+.5,y:((n/W)|0)+.5});n=prev[n];if(n<0)break;}out.reverse();return out;
   }
 
   function loadSoundSetting(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}').sound!==false;}catch(_){return true;}}
   function updateSoundButton(){if(ui.soundToggle)ui.soundToggle.textContent=soundEnabled?'SOUND ON':'SOUND OFF';}
-  function setSoundEnabled(enabled){soundEnabled=!!enabled;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({sound:soundEnabled}));}catch(_){}if(soundEnabled)initAudio();if(masterGain&&audioCtx){const target=soundEnabled?.68:0;try{masterGain.gain.setTargetAtTime(target,audioCtx.currentTime,.08);}catch(_){masterGain.gain.value=target;}}updateSoundButton();}
+  function setSoundEnabled(enabled){soundEnabled=!!enabled;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({sound:soundEnabled}));}catch(_){}if(!soundEnabled&&briefingAudio){try{briefingAudio.pause();briefingAudio.currentTime=0;}catch(_){}setDoctorSpeaking(false);}if(soundEnabled)initAudio();if(masterGain&&audioCtx){const target=soundEnabled?.68:0;try{masterGain.gain.setTargetAtTime(target,audioCtx.currentTime,.08);}catch(_){masterGain.gain.value=target;}}updateSoundButton();}
   function hideAllMenuScreens(){ui.title.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.missionBriefing.classList.remove('visible');ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');}
   function openSettings(){hideAllMenuScreens();ui.settingsScreen.classList.add('visible');updateSoundButton();}
   function openFaq(){hideAllMenuScreens();ui.faqScreen.classList.add('visible');}
   function openCharacterSelect(){hideAllMenuScreens();ui.characterScreen.classList.add('visible');updateCharacterCards();}
   function updateCharacterCards(){ui.characterCards.forEach(card=>{const chosen=card.dataset.skin===selectedSkin;card.classList.toggle('selected',chosen);card.setAttribute('aria-pressed',chosen?'true':'false');const em=card.querySelector('em');if(em)em.textContent=chosen?'SELECTED':'SELECT';});}
   function returnToMenu(){ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.missionBriefing.classList.remove('visible');ui.title.classList.add('visible');ui.cont.classList.toggle('hidden',!hasSave());}
-  function setDoctorSpeaking(active){const doctor=document.querySelector('.doctorSilhouette');if(doctor)doctor.classList.toggle('speaking',!!active);}
-  function stopBriefingVoice(){if(briefingTimer){clearInterval(briefingTimer);briefingTimer=null;}if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(_){}}briefingUtterance=null;setDoctorSpeaking(false);}
+  function setDoctorSpeaking(active){
+    const feed=document.querySelector('.eastermanFeed');
+    if(feed)feed.classList.toggle('speaking',!!active);
+    const still=document.querySelector('.doctorSilhouette');
+    if(still)still.classList.toggle('speaking',!!active);
+  }
+  function stopBriefingVoice(){
+    if(briefingTimer){clearInterval(briefingTimer);briefingTimer=null;}
+    if(briefingVoiceRetry){clearTimeout(briefingVoiceRetry);briefingVoiceRetry=null;}
+    if(briefingRadioTimer){clearInterval(briefingRadioTimer);briefingRadioTimer=null;}
+    if(briefingAudio){try{briefingAudio.pause();briefingAudio.currentTime=0;}catch(_){}}
+    if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(_){}}
+    briefingUtterance=null;setDoctorSpeaking(false);
+  }
   function chooseMasculineEnglishVoice(voices){
     const english=(voices||[]).filter(v=>/^en(-|_)/i.test(v.lang||''));
-    const masculineHints=/(alex|daniel|fred|aaron|arthur|oliver|guy|tom|david|james|lee|nathan|reed|matthew|thomas|mark|rishi|george|andrew|english male|male)/i;
-    return english.find(v=>masculineHints.test(v.name||'')) || english.find(v=>/^en-US/i.test(v.lang||'')) || english.find(v=>/^en-GB/i.test(v.lang||'')) || english[0] || null;
+    const preferred=/(daniel|alex|fred|aaron|arthur|oliver|guy|tom|david|james|lee|nathan|reed|matthew|thomas|mark|rishi|george|andrew|male|english.*man)/i;
+    const likelyMale=english.find(v=>preferred.test(v.name||''));
+    if(likelyMale)return likelyMale;
+    const explicit=english.find(v=>/male|masculine/i.test(`${v.name||''} ${v.voiceURI||''}`));
+    if(explicit)return explicit;
+    // Prefer a lower, mature-sounding English voice family before generic device defaults.
+    return english.find(v=>/^en-GB/i.test(v.lang||''))||english.find(v=>/^en-US/i.test(v.lang||''))||english[0]||null;
+  }
+  function startBriefingRadioTexture(){
+    if(briefingRadioTimer)clearInterval(briefingRadioTimer);
+    // A few very quiet CRT/radio ticks; deliberately no constant broadband hiss.
+    briefingRadioTimer=setInterval(()=>{
+      if(!briefingUtterance||!soundEnabled)return;
+      if(Math.random()<.58)playNoiseBurst(.012,520,2100,.0018);
+      else playTone(rand(62,78),.045,'sine',.0018,-5);
+    },4700);
+  }
+  function speakBriefingFallback(){
+    if(!soundEnabled||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
+    const synth=window.speechSynthesis;let attempts=0;
+    const startWithAvailableVoice=()=>{
+      if(!soundEnabled)return;
+      const voices=synth.getVoices?.()||[];
+      if(!voices.length&&attempts<12){attempts++;briefingVoiceRetry=setTimeout(startWithAvailableVoice,140);return;}
+      try{
+        briefingUtterance=new SpeechSynthesisUtterance(BRIEFING_MESSAGE);
+        briefingUtterance.lang='en-GB';briefingUtterance.rate=.76;briefingUtterance.pitch=.34;briefingUtterance.volume=1;
+        const voice=chooseMasculineEnglishVoice(voices);
+        if(voice){briefingUtterance.voice=voice;briefingUtterance.lang=voice.lang||'en-GB';}
+        briefingUtterance.onstart=()=>setDoctorSpeaking(true);
+        briefingUtterance.onend=()=>setDoctorSpeaking(false);
+        briefingUtterance.onerror=()=>setDoctorSpeaking(false);
+        synth.speak(briefingUtterance);
+      }catch(_){setDoctorSpeaking(false);}
+    };
+    startWithAvailableVoice();
   }
   function speakBriefing(){
-    if(!soundEnabled||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
+    if(!soundEnabled)return;
+    // The bundled, original male English voice has a restrained radio-band filter/echo,
+    // so the briefing sounds consistent on iPhone and Android instead of relying on
+    // whichever gender/timbre the operating system happens to choose.
+    let fallbackStarted=false;
+    const fallback=()=>{if(fallbackStarted)return;fallbackStarted=true;setDoctorSpeaking(false);speakBriefingFallback();};
     try{
-      const synth=window.speechSynthesis;synth.cancel();
-      briefingUtterance=new SpeechSynthesisUtterance(BRIEFING_MESSAGE);
-      briefingUtterance.lang='en-US';
-      // Prefer a lower-pitched masculine-sounding system English voice when the device exposes one.
-      // Voice availability and timbre are controlled by iOS/Android, not by the web app.
-      briefingUtterance.rate=.82;briefingUtterance.pitch=.48;briefingUtterance.volume=.98;
-      const voice=chooseMasculineEnglishVoice(synth.getVoices?.()||[]);
-      if(voice){briefingUtterance.voice=voice;briefingUtterance.lang=voice.lang||'en-US';}
-      briefingUtterance.onstart=()=>setDoctorSpeaking(true);
-      briefingUtterance.onend=()=>setDoctorSpeaking(false);
-      briefingUtterance.onerror=()=>setDoctorSpeaking(false);
-      synth.speak(briefingUtterance);
-    }catch(_){setDoctorSpeaking(false);}
+      if(!briefingAudio){briefingAudio=new Audio('./easterman-briefing.mp3');briefingAudio.preload='auto';briefingAudio.volume=.96;}
+      briefingAudio.onplay=()=>setDoctorSpeaking(true);
+      briefingAudio.onended=()=>setDoctorSpeaking(false);
+      briefingAudio.onerror=fallback;
+      const playback=briefingAudio.play();
+      if(playback&&typeof playback.catch==='function')playback.catch(fallback);
+    }catch(_){fallback();}
   }
   function openMissionBriefing(){
-    hideAllMenuScreens();ui.missionBriefing.classList.add('visible');ui.briefingSubject.textContent=selectedSkin==='female'?'B':'A';ui.briefingText.textContent='';stopBriefingVoice();initAudio();soundBroadcast();setDoctorSpeaking(true);speakBriefing();
-    let i=0;briefingTimer=setInterval(()=>{i=Math.min(BRIEFING_MESSAGE.length,i+2);ui.briefingText.textContent=BRIEFING_MESSAGE.slice(0,i);if(i>=BRIEFING_MESSAGE.length){clearInterval(briefingTimer);briefingTimer=null;if(!briefingUtterance||!('speechSynthesis' in window))setDoctorSpeaking(false);}},48);
+    hideAllMenuScreens();ui.missionBriefing.classList.add('visible');ui.briefingSubject.textContent=selectedSkin==='female'?'B':'A';ui.briefingText.textContent='';stopBriefingVoice();initAudio();soundBroadcast();speakBriefing();
+    let i=0;briefingTimer=setInterval(()=>{i=Math.min(BRIEFING_MESSAGE.length,i+2);ui.briefingText.textContent=BRIEFING_MESSAGE.slice(0,i);if(i>=BRIEFING_MESSAGE.length){clearInterval(briefingTimer);briefingTimer=null;}},38);
   }
   function continueFromBriefing(){stopBriefingVoice();startNew();}
   async function checkForUpdates(){ui.versionStatus.textContent='CHECKING FOR UPDATES…';ui.checkVersion.disabled=true;try{if(window.AppUpdater){ui.versionStatus.textContent=await window.AppUpdater.check({manual:true});}else{ui.versionStatus.textContent='UPDATE SERVICE IS STARTING. PLEASE TRY AGAIN.';}}catch(_){ui.versionStatus.textContent='UPDATE CHECK UNAVAILABLE. CONNECT TO THE INTERNET AND TRY AGAIN.';}finally{ui.checkVersion.disabled=false;}}
@@ -260,7 +368,7 @@
   }
   function loadGame(){
     try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(d.version!==1&&d.version!==2)return false;
-      selectedSkin=d.skin==='female'?'female':'male';player=Object.assign(freshPlayer(),d.player||{});player.skin=selectedSkin;coyle=Object.assign(freshCoyle(),d.enemy||{});elapsed=d.elapsed||0;
+      selectedSkin=d.skin==='female'?'female':'male';player=Object.assign(freshPlayer(),d.player||{});player.skin=selectedSkin;player.safeX=player.x;player.safeY=player.y;if(solidAt(player.x,player.y,.2)){player.x=16.2;player.y=5.8;player.safeX=16.2;player.safeY=5.8;}coyle=Object.assign(freshCoyle(),d.enemy||{});elapsed=d.elapsed||0;
       (d.collected||[]).forEach(id=>{const o=world.objects.find(q=>q.id===id);if(o)o.collected=true;});
       world.objects.filter(o=>o.type==='fuse'&&o.collected).forEach(()=>{});return true;
     }catch(_){return false;}
@@ -312,10 +420,10 @@
     const sprint=(len>.82||runHeld||keys.Shift)&&!player.crouched&&player.stamina>2&&moving;
     const speed=(player.crouched?1.12:(sprint?3.35:2.25))*(player.slowTimer>0?.68:1);
     player.moveAmount=moving?(sprint?1:(player.crouched?.34:.66)):0;player.sprinting=!!sprint;player.animPhase=(player.animPhase||0)+dt*(sprint?15.5:(moving?10.5:2.2));
-    if(moving){moveEntity(player,ix*speed*dt,iy*speed*dt,.2);player.footTimer-=dt;if(player.footTimer<=0){player.footTimer=sprint?.28:(player.crouched?.78:.48);soundStep();if(!player.crouched)setNoise(player.x,player.y,sprint?5.7:3.3,'footstep');}}
+    if(moving){const beforeX=player.x,beforeY=player.y;const didMove=moveEntity(player,ix*speed*dt,iy*speed*dt,.2);if(!solidAt(player.x,player.y,.2)){player.safeX=player.x;player.safeY=player.y;}player.footTimer-=dt;if(player.footTimer<=0){player.footTimer=sprint?.28:(player.crouched?.78:.48);soundStep();if(!player.crouched&&didMove)setNoise(player.x,player.y,sprint?5.7:3.3,'footstep');}if(!didMove){player.moveAmount=0;player.sprinting=false;}}
     if(sprint)player.stamina=Math.max(0,player.stamina-27*dt);else player.stamina=Math.min(100,player.stamina+17*dt);
     if(player.flashlight&&player.battery>0){player.battery=Math.max(0,player.battery-.24*dt);if(player.battery===0){player.flashlight=false;showToast('FLASHLIGHT BATTERY DEPLETED.',1700);}}
-    if(player.hitCooldown>0)player.hitCooldown-=dt;if(player.slowTimer>0)player.slowTimer-=dt;
+    if(player.hitCooldown>0)player.hitCooldown-=dt;if(player.slowTimer>0)player.slowTimer-=dt;if(solidAt(player.x,player.y,.2))recoverEntityPosition(player,.2,player.safeX,player.safeY);else{player.safeX=player.x;player.safeY=player.y;}
   }
 
   function updateProjectiles(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.t-=dt;const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;
@@ -351,9 +459,10 @@
     }
     if(coyle.state==='search'&&coyle.searchTimer>0){coyle.target={x:coyle.x+Math.cos(elapsed*1.7)*1.45,y:coyle.y+Math.sin(elapsed*1.7)*1.45};}
     coyle.pathTimer-=dt;if(coyle.pathTimer<=0){coyle.path=findPath(coyle.x,coyle.y,coyle.target.x,coyle.target.y);coyle.pathIndex=0;coyle.pathTimer=coyle.state==='chase'?.24:.68;}
-    let next=coyle.path[coyle.pathIndex];if(next&&Math.hypot(coyle.x-next.x,coyle.y-next.y)<.22){coyle.pathIndex++;next=coyle.path[coyle.pathIndex];}
-    if(next){const a=Math.atan2(next.y-coyle.y,next.x-coyle.x);coyle.dir=a;const speed=coyle.state==='chase'?2.72:(coyle.state==='investigate'?1.9:1.25);coyle.moving=true;moveEntity(coyle,Math.cos(a)*speed*dt,Math.sin(a)*speed*dt,.22);}
-    if(!player.hidden&&d<.76&&coyle.attackTimer<=0){coyle.attackTimer=1.08;player.health--;player.hitCooldown=.7;player.x+=Math.cos(coyle.dir+Math.PI)*.34;player.y+=Math.sin(coyle.dir+Math.PI)*.34;ui.damageFx.classList.add('hit');damageTimer=230;soundHit();showAlert('SERGEANT COYLE STRUCK YOU',1300);if(player.health<=0)failGame();updateHud();}
+    let next=coyle.path[coyle.pathIndex];if(next&&Math.hypot(coyle.x-next.x,coyle.y-next.y)<.29){coyle.pathIndex++;next=coyle.path[coyle.pathIndex];}
+    if(next){const a=Math.atan2(next.y-coyle.y,next.x-coyle.x);coyle.dir=a;const speed=coyle.state==='chase'?2.72:(coyle.state==='investigate'?1.9:1.25);const moved=moveEntity(coyle,Math.cos(a)*speed*dt,Math.sin(a)*speed*dt,.22);coyle.moving=!!moved;if(!moved)coyle.pathTimer=0;}
+    const closeRange=dist(coyle,player);
+    if(!player.hidden&&closeRange<.78&&coyle.attackTimer<=0&&player.hitCooldown<=0){coyle.attackTimer=1.18;player.health--;player.hitCooldown=1.05;const push=angleTo(coyle,player);moveEntity(player,Math.cos(push)*.36,Math.sin(push)*.36,.2);if(solidAt(player.x,player.y,.2))recoverEntityPosition(player,.2,player.safeX,player.safeY);else{player.safeX=player.x;player.safeY=player.y;}ui.damageFx.classList.add('hit');damageTimer=230;soundHit();showAlert('SERGEANT COYLE STRUCK YOU',1300);if(player.health<=0)failGame();updateHud();}
   }
 
   function updateHazards(){if(player.hidden)return;for(const o of world.objects){if(o.type==='glass'&&!o.triggered&&dist(player,o)<.55){o.triggered=true;player.slowTimer=1.6;setNoise(o.x,o.y,9,'glass');showAlert('BROKEN GLASS · YOU MADE A NOISE',1800);particles.push({x:o.x,y:o.y,t:.6,max:.6,type:'glass'});soundGlass();}
@@ -399,6 +508,10 @@
     drawStud(px+s*.27,py+s*.72,4.1,studBase);drawStud(px+s*.73,py+s*.72,4.1,studBase);
     if(seed%8===0){ctx.strokeStyle='rgba(100,16,18,.62)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+s*.15,py+s*.54);ctx.lineTo(px+s*.52,py+s*.62);ctx.lineTo(px+s*.78,py+s*.46);ctx.stroke();}
     if(seed%13===0){ctx.fillStyle='rgba(150,25,29,.46)';ctx.beginPath();ctx.arc(px+s*.62,py+s*.43,2.4,0,Math.PI*2);ctx.fill();}
+    // Fixed deterministic scuffs, grit and damp wear make individual brick tiles less repetitive.
+    if(seed%5===0){ctx.strokeStyle='rgba(5,8,7,.28)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+s*.12,py+s*.86);ctx.lineTo(px+s*.31,py+s*.79);ctx.moveTo(px+s*.66,py+s*.14);ctx.lineTo(px+s*.84,py+s*.19);ctx.stroke();}
+    if(seed%11===0){ctx.fillStyle='rgba(127,136,119,.10)';ctx.beginPath();ctx.ellipse(px+s*.53,py+s*.49,7,3.2,(seed%7)*.18,0,Math.PI*2);ctx.fill();}
+    if(seed%17===0){ctx.fillStyle='rgba(111,22,25,.35)';ctx.beginPath();ctx.ellipse(px+s*.22,py+s*.67,3.8,1.8,.4,0,Math.PI*2);ctx.fill();}
   }
   function drawWall(x,y,px,py,s){
     ctx.fillStyle='#101513';ctx.fillRect(px,py,s,s);

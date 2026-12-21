@@ -1,8 +1,8 @@
 {
-  "version": "1.6.0",
-  "name": "OUTLAST TRIALS · BRICK EDITION",
+  "version": "1.7.0",
+  "name": "OUTLAST TRIALS \u00b7 BRICK EDITION",
   "trial": "001",
   "map": "POLICE STATION",
   "update_mode": "service-worker-auto",
-  "release_notes": "Version 1.6.0: animated Dr. Easterman CRT presenter with head, mouth, hand and breathing motion; more unsettling psychological conditioning script; deep masculine-sounding English system TTS preference where available; more distinctive Reagent character skins including long straight blonde hair for the female Reagent and an updated male hairstyle; more visible character gait; more persistent Sergeant Leland Coyle pursuit and search behavior; versioned automatic PWA updates retained."
+  "release_notes": "Version 1.7.0: replaced mannequin-like Dr. Easterman with a cinematic, human seated broadcast portrait (dark suit, head in shadow, clasped hands and desk); subtle CRT image motion and speech pulse; short psychological-conditioning message; bundled original masculine English voice generated and processed with a vintage radio-band filter/echo for consistent playback on iPhone and Android, with system TTS as fallback; robust circle collision and sub-stepped movement; safe knockback and hit cooldown; radius-aware enemy pathfinding, repathing when blocked and furniture-aware line of sight; additional floor wear/scuffs; Service Worker pre-caches the Easterman image and voice."
 }

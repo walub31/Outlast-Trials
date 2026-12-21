@@ -1,6 +1,6 @@
 # OUTLAST TRIALS — Brick Edition · Trial 001: Police Station
 
-**Version:** 1.6.0  
+**Version:** 1.7.0  
 **Format:** HTML5 / PWA  
 **Target:** iPhone Safari / Home Screen and Android Chrome / Installable PWA  
 **Orientation:** Portrait  
@@ -16,16 +16,17 @@
 5. In GitHub, open **Settings → Pages** and publish from the desired branch and `/ (root)`.
 6. Reopen the installed Home Screen app online so the new service worker can install and refresh the build.
 
-## Version 1.6.0 changes
+## Version 1.7.0 changes
 
-- Dr. Easterman has a more developed CRT silhouette: seated posture, shoulders, coat, tie, glasses, eyes, mouth, clasped hands and desk are drawn separately.
-- The monitor presenter now breathes and nods subtly. While the briefing is being spoken, the mouth moves, the head responds and one hand makes a restrained gesture.
-- The English conditioning speech is longer and more unsettling, then gives the practical objectives: collect the three fuses in Records, Holding Cells and Interrogation; restart the basement generator; reach the loading bay.
-- The briefing prefers a low-pitched masculine-sounding English system voice (for example, Daniel, Alex, Fred, Arthur or similar names) when the device exposes one. The final voice and its sound depend on the voices installed on iOS/Android. It is not the original game's voice recording or actor imitation.
-- The female Reagent now has long, straight honey-blonde hair with slight movement while walking/running. The male Reagent has a distinct dark swept hairstyle. Both keep the glossy toy/minifigure proportions.
-- Walking and sprint cycles have more pronounced leg stride, body counter-sway and bounce.
-- Sergeant Leland Coyle is the correct name for the pursuing police enemy. His visual details are strengthened with a worn cap, dark aviator glasses, scar, stubble, badge, cable harness, battery pack and electrified baton. His chase memory is longer, detection reacts to sprinting/flashlight exposure, and he moves more decisively while pursuing.
-- Automatic PWA updates are versioned at 1.6.0. The Service Worker cache was incremented so GitHub Pages can deliver the new files.
+- Dr. Easterman's previous geometric, mannequin-like figure has been replaced by a human broadcast portrait: a middle-aged man in a dark suit, seated behind a desk, face in shadow, hands clasped. The image is framed inside the CRT with scanlines, vignetting and restrained broadcast motion.
+- The speaker image is a bundled local file, `easterman-broadcast.jpg`; it is cached by the Service Worker for offline use. The speaking voice is also bundled as `easterman-briefing.mp3` and pre-cached.
+- The briefing is shorter and more direct: a brief psychological put-down followed by the three fuses, basement generator and loading-bay objective.
+- Speech synthesis waits briefly for the iOS/Android voice list to load, prefers named masculine-sounding English voices and uses a lower pitch/rate. Sparse radio ticks add a CRT broadcast character without continuous background hiss. Voice selection and timbre remain device-controlled; the original game's voice recording is not included.
+- Movement collision now uses circle-vs-wall/furniture checks and small movement substeps. This reduces snagging at corners and narrow doorways.
+- Enemy routing checks actor clearance, routes toward a safe tile beside the player, and replans if it is blocked. Coyle's line-of-sight is blocked by furniture.
+- Coyle's attack knockback now uses collision-safe movement, includes a hit cooldown and restores the player's last safe position if any invalid overlap occurs.
+- Added low-cost deterministic tile scuffs, damp marks and extra grime for more varied police-station floors.
+- The Service Worker cache was incremented to 1.7.0 and pre-caches the Easterman broadcast image.
 
 ## Controls
 
@@ -41,8 +42,9 @@ The app checks for new Service Worker and version metadata on launch, when retur
 
 ## Technical notes
 
-- All in-game artwork is drawn procedurally with Canvas/CSS; no remote assets or asset folders are required.
+- The generated Easterman broadcast still (`easterman-broadcast.jpg`) and original male English radio-filtered briefing voice (`easterman-briefing.mp3`) are bundled locally; no separate asset folder or remote connection is required.
+- All remaining in-game artwork is drawn procedurally with Canvas/CSS.
 - Footsteps, doors, impacts, generator and CRT broadcast sounds are synthesized locally with Web Audio after the first user interaction.
-- The spoken briefing uses system text-to-speech where available. A deeper masculine-sounding English voice is preferred by voice name, but the device controls the available voice list, and voice gender/timbre cannot be guaranteed consistently across platforms.
+- The spoken briefing uses a bundled original male English synthetic voice with a vintage radio-band filter, compression and subtle echo, so its male timbre and monitor-like sound remain consistent across supported iPhone and Android browsers. System text-to-speech is only a fallback if the bundled audio cannot play.
 - Progress and selected Reagent skin are stored locally on the device.
-- This private fan-inspired tribute build uses original procedural artwork and does not contain original game assets, models or voice recordings.
+- This private fan-inspired tribute build uses an original stylized presentation and does not contain original game model files or voice recordings.
