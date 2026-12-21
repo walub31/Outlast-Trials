@@ -1,6 +1,6 @@
 # OUTLAST TRIALS — Brick Edition · Trial 001: Police Station
 
-**Version:** 1.7.0  
+**Version:** 1.8.0  
 **Format:** HTML5 / PWA  
 **Target:** iPhone Safari / Home Screen and Android Chrome / Installable PWA  
 **Orientation:** Portrait  
@@ -16,17 +16,15 @@
 5. In GitHub, open **Settings → Pages** and publish from the desired branch and `/ (root)`.
 6. Reopen the installed Home Screen app online so the new service worker can install and refresh the build.
 
-## Version 1.7.0 changes
+## Version 1.8.0 changes
 
-- Dr. Easterman's previous geometric, mannequin-like figure has been replaced by a human broadcast portrait: a middle-aged man in a dark suit, seated behind a desk, face in shadow, hands clasped. The image is framed inside the CRT with scanlines, vignetting and restrained broadcast motion.
-- The speaker image is a bundled local file, `easterman-broadcast.jpg`; it is cached by the Service Worker for offline use. The speaking voice is also bundled as `easterman-briefing.mp3` and pre-cached.
-- The briefing is shorter and more direct: a brief psychological put-down followed by the three fuses, basement generator and loading-bay objective.
-- Speech synthesis waits briefly for the iOS/Android voice list to load, prefers named masculine-sounding English voices and uses a lower pitch/rate. Sparse radio ticks add a CRT broadcast character without continuous background hiss. Voice selection and timbre remain device-controlled; the original game's voice recording is not included.
-- Movement collision now uses circle-vs-wall/furniture checks and small movement substeps. This reduces snagging at corners and narrow doorways.
-- Enemy routing checks actor clearance, routes toward a safe tile beside the player, and replans if it is blocked. Coyle's line-of-sight is blocked by furniture.
-- Coyle's attack knockback now uses collision-safe movement, includes a hit cooldown and restores the player's last safe position if any invalid overlap occurs.
-- Added low-cost deterministic tile scuffs, damp marks and extra grime for more varied police-station floors.
-- The Service Worker cache was incremented to 1.7.0 and pre-caches the Easterman broadcast image.
+- Refined the CRT transmission: **INCOMING MURKOFF TRANSMISSION** and **RECORDED MESSAGE · FILE 001-A** remain in the outer header. Inside the picture, **MURKOFF CORPORATION** is centered at the top and the recording indicator is a simple `REC` with a red dot. The stray facility label has been removed.
+- Removed the small `MURKOFF / TELE-VISION` bezel caption. `DR. EASTERMAN / PROGRAM DIRECTOR` is centered inside the lower part of the picture.
+- Shortened the psychological message: Reagent is told that the past means nothing and obedience is the only purpose, then receives the three-fuse, generator and loading-bay instructions. The warning now reads: **“Avoid Sergeant Leland Coyle. He will do you no good.”**
+- Added a post-trial performance report with **A+, A, A-, B+, B, B-, C+, C, C- and D** grades. It tracks fuse recovery, damage taken, Coyle detections, traps triggered, items thrown and hiding-place use. Completion time is shown but does not affect the grade.
+- The grade formula is a project-specific scoring model inspired by the original game's post-trial action-based performance grade concept; it is not a reproduction of Red Barrels' internal scoring formula.
+- Save files now persist run statistics when the player pauses and resumes. Existing version 1 and 2 saves remain loadable.
+- Incremented the Service Worker cache and update metadata to 1.8.0.
 
 ## Controls
 
@@ -42,9 +40,8 @@ The app checks for new Service Worker and version metadata on launch, when retur
 
 ## Technical notes
 
-- The generated Easterman broadcast still (`easterman-broadcast.jpg`) and original male English radio-filtered briefing voice (`easterman-briefing.mp3`) are bundled locally; no separate asset folder or remote connection is required.
+- The generated Easterman broadcast still (`easterman-broadcast.jpg`) and bundled male English radio-filtered briefing voice (`easterman-briefing.mp3`) are local files pre-cached by the Service Worker.
 - All remaining in-game artwork is drawn procedurally with Canvas/CSS.
 - Footsteps, doors, impacts, generator and CRT broadcast sounds are synthesized locally with Web Audio after the first user interaction.
-- The spoken briefing uses a bundled original male English synthetic voice with a vintage radio-band filter, compression and subtle echo, so its male timbre and monitor-like sound remain consistent across supported iPhone and Android browsers. System text-to-speech is only a fallback if the bundled audio cannot play.
-- Progress and selected Reagent skin are stored locally on the device.
-- This private fan-inspired tribute build uses an original stylized presentation and does not contain original game model files or voice recordings.
+- Progress, selected Reagent skin and in-progress trial statistics are stored locally on the device.
+- The project-specific grade reports the run's tracked actions and is not the original game's exact private scoring algorithm.

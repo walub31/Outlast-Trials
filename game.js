@@ -10,17 +10,18 @@
     characterScreen: $('characterScreen'), beginSelected: $('beginSelectedBtn'), backCharacter: $('backCharacterBtn'), characterCards: [...document.querySelectorAll('.characterCard')], settingsScreen: $('settingsScreen'), faqScreen: $('faqScreen'), settingsBtn: $('settingsBtn'), faqBtn: $('faqBtn'), soundToggle: $('soundToggleBtn'), checkVersion: $('checkVersionBtn'), versionStatus: $('versionStatus'), backSettings: $('backSettingsBtn'), backFaq: $('backFaqBtn'),
     pauseBtn: $('pauseBtn'), objective: $('objectiveText'), fuseCount: $('fuseCount'), progress: $('objectiveProgress'),
     health: $('health'), battery: $('battery'), throwables: $('throwables'), stamina: $('staminaFill'), alert: $('alert'), toast: $('toast'),
-    prompt: $('prompt'), hiddenNotice: $('hiddenNotice'), damageFx: $('damageFx'), completionText: $('completionText'),
+    prompt: $('prompt'), hiddenNotice: $('hiddenNotice'), damageFx: $('damageFx'), completionText: $('completionText'), gradeLetter: $('gradeLetter'), gradeLabel: $('gradeLabel'), gradeScore: $('gradeScore'), gradeComment: $('gradeComment'), statFuses: $('statFuses'), statDamage: $('statDamage'), statDetections: $('statDetections'), statTraps: $('statTraps'), statThrows: $('statThrows'), statHides: $('statHides'),
     joystick: $('joystick'), knob: $('stickKnob'), missionBriefing: $('missionBriefingScreen'), missionContinue: $('missionContinueBtn'), briefingText: $('briefingText'), briefingSubject: $('briefingSubject')
   };
 
-  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.7.0';
+  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.8.0';
   let dpr = 1, viewW = 0, viewH = 0, lastTime = 0, running = false, paused = false, completed = false, failed = false;
   let world, player, coyle, particles = [], projectiles = [], noisePulse = [], elapsed = 0;
   let audioCtx = null, masterGain = null, sfxBus = null, reverbSend = null, reverbNode = null, ambientTimer = 0, stepTimer = 0, saveTimer = 0, toastTimer = 0, alertTimer = 0, damageTimer = 0;
   let stickPointer = null, stickVector = { x: 0, y: 0 }, keys = Object.create(null), runHeld = false, soundStarted = false, selectedSkin = 'male', briefingTimer = null, briefingUtterance = null, briefingVoiceRetry = null, briefingRadioTimer = null, briefingAudio = null;
   let soundEnabled = loadSoundSetting();
-  const BRIEFING_MESSAGE = 'Reagent. Your old life is gone. Stop pretending you still matter. Murkoff will give you purpose. Earn it. Find the three power fuses in Records, Holding Cells, and Interrogation. Restart the basement generator and reach the loading bay. Avoid Sergeant Leland Coyle. He is not here to help you.';
+  let runStats = freshRunStats();
+  const BRIEFING_MESSAGE = 'Reagent. Your past means nothing. You are here to obey. Recover the three power fuses in Records, Holding Cells and Interrogation. Restart the basement generator and escape through the loading bay. Avoid Sergeant Leland Coyle. He will do you no good.';
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -32,6 +33,8 @@
     return !!world && !!world.map[ty] && world.map[ty][tx] === '.';
   };
   const visible = (el) => el && el.classList.contains('visible');
+
+  function freshRunStats(){ return { damageTaken:0, detections:0, trapsTriggered:0, throwablesUsed:0, hidesUsed:0, suppliesCollected:0 }; }
 
   function createMap() {
     const map = Array.from({ length: MAP_H }, () => Array(MAP_W).fill('#'));
@@ -362,20 +365,20 @@
 
   function saveGame(){
     if(!player||!world||completed||failed)return;
-    const data={version:2,skin:selectedSkin,player:{x:player.x,y:player.y,dir:player.dir,health:player.health,stamina:player.stamina,battery:player.battery,flashlight:player.flashlight,fuses:player.fuses,generatorOn:player.generatorOn,bottles:player.bottles,bricks:player.bricks},
+    const data={version:3,skin:selectedSkin,stats:runStats,player:{x:player.x,y:player.y,dir:player.dir,health:player.health,stamina:player.stamina,battery:player.battery,flashlight:player.flashlight,fuses:player.fuses,generatorOn:player.generatorOn,bottles:player.bottles,bricks:player.bricks},
       collected:world.objects.filter(o=>o.collected).map(o=>o.id),enemy:{x:coyle.x,y:coyle.y,state:coyle.state,patrolIndex:coyle.patrolIndex},elapsed};
     try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));}catch(_){ }
   }
   function loadGame(){
-    try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(d.version!==1&&d.version!==2)return false;
-      selectedSkin=d.skin==='female'?'female':'male';player=Object.assign(freshPlayer(),d.player||{});player.skin=selectedSkin;player.safeX=player.x;player.safeY=player.y;if(solidAt(player.x,player.y,.2)){player.x=16.2;player.y=5.8;player.safeX=16.2;player.safeY=5.8;}coyle=Object.assign(freshCoyle(),d.enemy||{});elapsed=d.elapsed||0;
+    try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(d.version!==1&&d.version!==2&&d.version!==3)return false;
+      selectedSkin=d.skin==='female'?'female':'male';runStats=Object.assign(freshRunStats(),d.stats||{});player=Object.assign(freshPlayer(),d.player||{});player.skin=selectedSkin;player.safeX=player.x;player.safeY=player.y;if(solidAt(player.x,player.y,.2)){player.x=16.2;player.y=5.8;player.safeX=16.2;player.safeY=5.8;}coyle=Object.assign(freshCoyle(),d.enemy||{});elapsed=d.elapsed||0;
       (d.collected||[]).forEach(id=>{const o=world.objects.find(q=>q.id===id);if(o)o.collected=true;});
       world.objects.filter(o=>o.type==='fuse'&&o.collected).forEach(()=>{});return true;
     }catch(_){return false;}
   }
   function hasSave(){try{return !!localStorage.getItem(SAVE_KEY);}catch(_){return false;}}
 
-  function startNew(){try{screen.orientation?.lock?.('portrait').catch(()=>{});}catch(_){}stopBriefingVoice();initAudio();world=createWorld();player=freshPlayer();coyle=freshCoyle();particles=[];projectiles=[];noisePulse=[];elapsed=0;completed=false;failed=false;paused=false;running=true;
+  function startNew(){try{screen.orientation?.lock?.('portrait').catch(()=>{});}catch(_){}stopBriefingVoice();initAudio();world=createWorld();player=freshPlayer();coyle=freshCoyle();runStats=freshRunStats();particles=[];projectiles=[];noisePulse=[];elapsed=0;completed=false;failed=false;paused=false;running=true;
     ui.title.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.missionBriefing.classList.remove('visible');ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.pause.classList.remove('visible');ui.fail.classList.remove('visible');ui.complete.classList.remove('visible');ui.hud.classList.remove('hidden');
     ui.cont.classList.toggle('hidden',!hasSave());showToast('FIND THREE POWER FUSES. STAY OUT OF COYLE’S SIGHT.',2500);updateHud();saveGame();lastTime=performance.now();requestAnimationFrame(loop);}
   function continueGame(){try{screen.orientation?.lock?.('portrait').catch(()=>{});}catch(_){}stopBriefingVoice();initAudio();world=createWorld();if(!loadGame()){openCharacterSelect();return;}particles=[];projectiles=[];noisePulse=[];completed=false;failed=false;paused=false;running=true;
@@ -384,16 +387,44 @@
   function resumeGame(){if(!paused)return;initAudio();paused=false;ui.pause.classList.remove('visible');lastTime=performance.now();requestAnimationFrame(loop);}
   function restartGame(){try{localStorage.removeItem(SAVE_KEY);}catch(_){}startNew();}
   function failGame(){failed=true;running=false;saveTimer=0;try{localStorage.removeItem(SAVE_KEY);}catch(_){}ui.fail.classList.add('visible');soundScare();}
-  function completeGame(){completed=true;running=false;try{localStorage.removeItem(SAVE_KEY);}catch(_){}ui.completionText.textContent=`Trial 001 cleared · ${Math.floor(elapsed/60)}:${String(Math.floor(elapsed%60)).padStart(2,'0')} elapsed.`;ui.complete.classList.add('visible');playTone(310,.28,'sine',.055,170);}
+  function calculateTrialGrade(){
+    // A compact, transparent performance model inspired by the post-trial action-based grade concept.
+    // Completion and objectives matter most; damage, detection and traps reduce the result. Time is reported, not scored.
+    let score=520 + (player.fuses*55) + (player.generatorOn?90:0) + 100;
+    score += runStats.damageTaken===0?40:0;
+    score += runStats.detections===0?35:0;
+    score += runStats.trapsTriggered===0?30:0;
+    score += Math.min(3,runStats.throwablesUsed)*5 + Math.min(3,runStats.hidesUsed)*5 + Math.min(3,runStats.suppliesCollected)*5;
+    score -= runStats.damageTaken*78 + runStats.detections*40 + runStats.trapsTriggered*38;
+    score=clamp(Math.round(score),0,1000);
+    const bands=[
+      [960,'A+','EXEMPLARY'],[910,'A','OUTSTANDING'],[860,'A-','EXCELLENT'],
+      [810,'B+','VERY GOOD'],[760,'B','GOOD'],[710,'B-','PROMISING'],
+      [660,'C+','ACCEPTABLE'],[610,'C','SATISFACTORY'],[560,'C-','BARELY ACCEPTABLE'],[0,'D','UNSATISFACTORY']
+    ];
+    const band=bands.find(([min])=>score>=min)||bands[bands.length-1];
+    return {score,letter:band[1],label:band[2]};
+  }
+  function completeGame(){
+    completed=true;running=false;try{localStorage.removeItem(SAVE_KEY);}catch(_){}
+    const grade=calculateTrialGrade();
+    const time=`${Math.floor(elapsed/60)}:${String(Math.floor(elapsed%60)).padStart(2,'0')}`;
+    ui.completionText.textContent=`TRIAL 001 CLEARED · ${time} ELAPSED. TIME DOES NOT AFFECT YOUR GRADE.`;
+    ui.gradeLetter.textContent=grade.letter;ui.gradeLabel.textContent=grade.label;ui.gradeScore.textContent=`${grade.score} / 1000 POINTS`;
+    ui.statFuses.textContent=`${player.fuses} / 3`;ui.statDamage.textContent=String(runStats.damageTaken);ui.statDetections.textContent=String(runStats.detections);ui.statTraps.textContent=String(runStats.trapsTriggered);ui.statThrows.textContent=String(runStats.throwablesUsed);ui.statHides.textContent=String(runStats.hidesUsed);
+    const comment=grade.letter==='A+'?'MURKOFF APPROVES. A MODEL REAGENT.':grade.letter.startsWith('A')?'ACCEPTABLE PROGRESS. FURTHER CONDITIONING IS ADVISED.':grade.letter.startsWith('B')?'YOU SURVIVED. YOUR PERFORMANCE NEEDS CORRECTION.':'YOU ESCAPED. DO NOT MISTAKE SURVIVAL FOR SUCCESS.';
+    ui.gradeComment.textContent=comment;ui.complete.classList.add('visible');playTone(310,.28,'sine',.055,170);
+    try{localStorage.setItem('outlast_trials_trial001_last_result',JSON.stringify({version:'1.8.0',grade:grade.letter,score:grade.score,stats:runStats,time}));}catch(_){}
+  }
 
   function nearestObject(types,maxDist=1.15){let best=null,bestD=maxDist;for(const o of world.objects){if(!types.includes(o.type)||(o.collected)||o.type==='glass'||o.type==='wire')continue;const d=Math.hypot(player.x-o.x,player.y-o.y);if(d<bestD){best=o;bestD=d;}}return best;}
   function nearestLocker(){return nearestObject(['locker','barrel'],1.35);}
   function interact(){if(!running||paused||player.hidden)return;initAudio();const o=nearestObject(['fuse','battery','bottle','brick','generator','exit','locker','barrel'],1.28);
     if(!o){showToast('NOTHING TO INTERACT WITH.',900);return;}
     if(o.type==='fuse'){o.collected=true;player.fuses++;soundPickup();showToast('POWER FUSE RECOVERED.',1500);setNoise(player.x,player.y,2.2,'metal');}
-    else if(o.type==='battery'){o.collected=true;player.battery=clamp(player.battery+38,0,100);soundPickup();showToast('FLASHLIGHT BATTERY +38%.',1400);}
-    else if(o.type==='bottle'){o.collected=true;player.bottles++;soundPickup();showToast('GLASS BOTTLE COLLECTED.',1300);}
-    else if(o.type==='brick'){o.collected=true;player.bricks++;soundPickup();showToast('BRICK COLLECTED.',1300);}
+    else if(o.type==='battery'){o.collected=true;runStats.suppliesCollected++;player.battery=clamp(player.battery+38,0,100);soundPickup();showToast('FLASHLIGHT BATTERY +38%.',1400);}
+    else if(o.type==='bottle'){o.collected=true;runStats.suppliesCollected++;player.bottles++;soundPickup();showToast('GLASS BOTTLE COLLECTED.',1300);}
+    else if(o.type==='brick'){o.collected=true;runStats.suppliesCollected++;player.bricks++;soundPickup();showToast('BRICK COLLECTED.',1300);}
     else if(o.type==='generator'){
       if(player.generatorOn){showToast('GENERATOR IS ALREADY RUNNING.',1200);}
       else if(player.fuses<3){showToast(`GENERATOR LOCKED · ${3-player.fuses} FUSE(S) MISSING.`,1700);playTone(105,.18,'triangle',.04,-32);}
@@ -403,12 +434,12 @@
       else completeGame();
     }else if(o.type==='locker'||o.type==='barrel'){hideInLocker(o);}
     updateHud();saveGame();}
-  function hideInLocker(o){if(player.hidden){player.hidden=false;player.x=o.x-.62;player.y=o.y;showToast('YOU LEFT YOUR HIDING PLACE.',1100);soundDoor();}else{player.hidden=true;player.hideId=o.id;player.crouched=true;player.x=o.x;player.y=o.y;showToast('HIDDEN. DO NOT MOVE.',1200);soundDoor();}updateHud();}
+  function hideInLocker(o){if(player.hidden){player.hidden=false;player.x=o.x-.62;player.y=o.y;showToast('YOU LEFT YOUR HIDING PLACE.',1100);soundDoor();}else{player.hidden=true;runStats.hidesUsed++;player.hideId=o.id;player.crouched=true;player.x=o.x;player.y=o.y;showToast('HIDDEN. DO NOT MOVE.',1200);soundDoor();}updateHud();}
   function hideAction(){if(player.hidden){const o=world.objects.find(q=>q.id===player.hideId);if(o)hideInLocker(o);return;}const o=nearestLocker();if(o){hideInLocker(o);}else showToast('NO HIDING PLACE NEARBY.',1100);}
   function setNoise(x,y,radius,kind='sound'){noisePulse.push({x,y,r:0.1,max:radius,t:0,kind});if(coyle&&coyle.state!=='chase'&&Math.hypot(coyle.x-x,coyle.y-y)<radius){coyle.state='investigate';coyle.target={x,y};coyle.investigateTimer=5.5;coyle.pathTimer=0;}}
 
   function throwItem(){if(!running||paused||player.hidden)return;let type=player.bottles>0?'bottle':player.bricks>0?'brick':null;if(!type){showToast('NO THROWABLES LEFT.',1000);return;}
-    if(type==='bottle')player.bottles--;else player.bricks--;
+    if(type==='bottle')player.bottles--;else player.bricks--;runStats.throwablesUsed++;
     const speed=type==='bottle'?5.0:5.5;projectiles.push({x:player.x+Math.cos(player.dir)*.35,y:player.y+Math.sin(player.dir)*.35,vx:Math.cos(player.dir)*speed,vy:Math.sin(player.dir)*speed,t:.7,type});soundThrow();updateHud();saveGame();}
 
   function updatePlayer(dt){if(player.hidden)return;
@@ -440,7 +471,7 @@
     const canSee=!player.hidden&&d<sightRange&&lineOfSight(coyle.x,coyle.y,player.x,player.y)&&(!player.crouched||d<2.35)&&(lookAngle<1.28||d<1.5);
     if(canSee){
       coyle.alertLevel=Math.min(1,coyle.alertLevel+dt*1.9);coyle.lastSeen={x:player.x,y:player.y};coyle.lastSeenAt=elapsed;
-      if(coyle.alertLevel>.30){if(coyle.state!=='chase'){showAlert('SERGEANT COYLE HAS FOUND YOU',1900);soundScare();}coyle.state='chase';coyle.target={x:player.x,y:player.y};coyle.pathTimer=0;}
+      if(coyle.alertLevel>.30){if(coyle.state!=='chase'){runStats.detections++;showAlert('SERGEANT COYLE HAS FOUND YOU',1900);soundScare();}coyle.state='chase';coyle.target={x:player.x,y:player.y};coyle.pathTimer=0;}
     }else coyle.alertLevel=Math.max(0,coyle.alertLevel-dt*.30);
     if(coyle.state==='chase'){
       if(!player.hidden&&canSee){coyle.target={x:player.x,y:player.y};}
@@ -462,11 +493,11 @@
     let next=coyle.path[coyle.pathIndex];if(next&&Math.hypot(coyle.x-next.x,coyle.y-next.y)<.29){coyle.pathIndex++;next=coyle.path[coyle.pathIndex];}
     if(next){const a=Math.atan2(next.y-coyle.y,next.x-coyle.x);coyle.dir=a;const speed=coyle.state==='chase'?2.72:(coyle.state==='investigate'?1.9:1.25);const moved=moveEntity(coyle,Math.cos(a)*speed*dt,Math.sin(a)*speed*dt,.22);coyle.moving=!!moved;if(!moved)coyle.pathTimer=0;}
     const closeRange=dist(coyle,player);
-    if(!player.hidden&&closeRange<.78&&coyle.attackTimer<=0&&player.hitCooldown<=0){coyle.attackTimer=1.18;player.health--;player.hitCooldown=1.05;const push=angleTo(coyle,player);moveEntity(player,Math.cos(push)*.36,Math.sin(push)*.36,.2);if(solidAt(player.x,player.y,.2))recoverEntityPosition(player,.2,player.safeX,player.safeY);else{player.safeX=player.x;player.safeY=player.y;}ui.damageFx.classList.add('hit');damageTimer=230;soundHit();showAlert('SERGEANT COYLE STRUCK YOU',1300);if(player.health<=0)failGame();updateHud();}
+    if(!player.hidden&&closeRange<.78&&coyle.attackTimer<=0&&player.hitCooldown<=0){coyle.attackTimer=1.18;player.health--;runStats.damageTaken++;player.hitCooldown=1.05;const push=angleTo(coyle,player);moveEntity(player,Math.cos(push)*.36,Math.sin(push)*.36,.2);if(solidAt(player.x,player.y,.2))recoverEntityPosition(player,.2,player.safeX,player.safeY);else{player.safeX=player.x;player.safeY=player.y;}ui.damageFx.classList.add('hit');damageTimer=230;soundHit();showAlert('SERGEANT COYLE STRUCK YOU',1300);if(player.health<=0)failGame();updateHud();}
   }
 
-  function updateHazards(){if(player.hidden)return;for(const o of world.objects){if(o.type==='glass'&&!o.triggered&&dist(player,o)<.55){o.triggered=true;player.slowTimer=1.6;setNoise(o.x,o.y,9,'glass');showAlert('BROKEN GLASS · YOU MADE A NOISE',1800);particles.push({x:o.x,y:o.y,t:.6,max:.6,type:'glass'});soundGlass();}
-      if(o.type==='wire'&&!o.triggered&&dist(player,o)<.48){o.triggered=true;player.slowTimer=2.0;setNoise(o.x,o.y,12,'wire');showAlert('TRIPWIRE TRIGGERED',1900);soundWire();}}
+  function updateHazards(){if(player.hidden)return;for(const o of world.objects){if(o.type==='glass'&&!o.triggered&&dist(player,o)<.55){o.triggered=true;runStats.trapsTriggered++;player.slowTimer=1.6;setNoise(o.x,o.y,9,'glass');showAlert('BROKEN GLASS · YOU MADE A NOISE',1800);particles.push({x:o.x,y:o.y,t:.6,max:.6,type:'glass'});soundGlass();}
+      if(o.type==='wire'&&!o.triggered&&dist(player,o)<.48){o.triggered=true;runStats.trapsTriggered++;player.slowTimer=2.0;setNoise(o.x,o.y,12,'wire');showAlert('TRIPWIRE TRIGGERED',1900);soundWire();}}
   }
   function updateHud(){if(!player)return;ui.fuseCount.textContent=`${player.fuses} / 3 FUSES`;ui.progress.style.width=`${player.fuses/3*100}%`;
     ui.objective.textContent=player.generatorOn?'REACH THE LOADING BAY EXIT':player.fuses>=3?'RESTORE THE BASEMENT GENERATOR':'FIND THE THREE POWER FUSES';

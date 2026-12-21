@@ -22,7 +22,7 @@
       <header class="topHud">
         <div class="brand panel">
           <div class="brandIcon">OT<span>01</span></div>
-          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.7.0</small></div>
+          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.8.0</small></div>
         </div>
         <div class="objective panel">
           <div class="objectiveTop"><span>RECOVERY ORDER</span><strong id="fuseCount">0 / 3 FUSES</strong></div>
@@ -127,17 +127,17 @@
           <div class="crtShell">
             <div class="crtGlass">
               <div class="crtPicture">
-                <div class="crtHeader"><span>MURKOFF CORPORATION</span><b>SINYALA FACILITY</b></div>
+                <div class="crtHeader"><span>MURKOFF CORPORATION</span><b class="crtRec">REC <i></i></b></div>
                 <div class="eastermanFeed" aria-hidden="true">
                   <img class="doctorSilhouette" src="./easterman-broadcast.jpg" alt="" draggable="false">
                   <i class="eastermanMouthPulse"></i>
                 </div>
                 <div class="crtLowerThird"><small>DR. EASTERMAN</small><b>PROGRAM DIRECTOR</b></div>
                 <div class="crtScanlines"></div><div class="crtFlicker"></div><div class="crtVignette"></div>
-                <div class="crtCorner">REC <i></i></div>
+                
               </div>
             </div>
-            <div class="crtBezel"><span class="crtBrand">MURKOFF / TELE-VISION</span><span class="crtSpeaker"></span><span class="crtKnob"></span></div>
+            <div class="crtBezel"><span class="crtSpeaker"></span><span class="crtKnob"></span></div>
           </div>
           <div class="crtStand"></div>
         </div>
@@ -159,7 +159,7 @@
         <p>Adjust your trial experience.</p>
         <div class="settingRow"><div><b>SOUND</b><small>Atmosphere, effects and footsteps</small></div><button id="soundToggleBtn" class="toggleBtn" type="button">SOUND ON</button></div>
         <div class="settingRow"><div><b>LANGUAGE</b><small>English only in this build</small></div><strong class="settingValue">ENGLISH</strong></div>
-        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.7.0</small></div><strong class="settingValue">1.7.0</strong></div>
+        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.8.0</small></div><strong class="settingValue">1.8.0</strong></div>
         <button id="checkVersionBtn" class="secondary wideBtn" type="button">CHECK FOR UPDATES</button>
         <p id="versionStatus" class="versionStatus" aria-live="polite">Update check has not been run.</p>
         <button id="backSettingsBtn" class="primary wideBtn" type="button">BACK TO MENU</button>
@@ -177,6 +177,7 @@
           <article><b>HIDE</b><p>Move close to a locker or empty barrel and tap ACTION to hide. Tap ACTION again to leave your hiding place. The same ACTION button is used for nearby objects.</p></article>
           <article><b>WATCH YOUR STEP</b><p>Broken glass and tripwires make noise. Coyle investigates sounds, searches your last known location and chases when he spots you.</p></article>
           <article><b>AUTOSAVE</b><p>Your progress is saved automatically on this device. Choose CONTINUE TRIAL from the main menu to resume.</p></article>
+          <article><b>POST-TRIAL GRADE</b><p>Your final grade runs from A+ to D. Recover all fuses and escape, while avoiding damage, detection and traps. Helpful actions such as using distractions and hiding can improve your report. Completion time is shown but does not change your grade.</p></article>
         </div>
         <button id="backFaqBtn" class="primary wideBtn" type="button">BACK TO MENU</button>
       </div>
@@ -189,7 +190,26 @@
       <div class="modal"><div class="eyebrow danger">REAGENT TERMINATED</div><h2>TRIAL FAILED</h2><p>Sergeant Coyle caught you. The recovery order remains incomplete.</p><button id="retryBtn" class="primary">TRY AGAIN <span>↻</span></button></div>
     </section>
     <section id="completeScreen" class="screen">
-      <div class="modal"><div class="eyebrow success">RECOVERY ORDER COMPLETE</div><h2>YOU MADE IT OUT.</h2><p id="completionText">Trial 001 cleared.</p><div class="completionStamp">REAGENT RELEASED<br><b>001</b></div><button id="againBtn" class="primary">PLAY AGAIN <span>↻</span></button></div>
+      <div class="modal gradeModal">
+        <div class="eyebrow success">MURKOFF PERFORMANCE REPORT · TRIAL 001</div>
+        <h2>YOU MADE IT OUT.</h2>
+        <div class="gradeHero">
+          <div class="gradeLetter" id="gradeLetter">A+</div>
+          <div class="gradeSummary"><small>FINAL REAGENT GRADE</small><b id="gradeLabel">EXEMPLARY</b><span id="gradeScore">980 / 1000 POINTS</span></div>
+        </div>
+        <p id="completionText">Trial 001 cleared.</p>
+        <div class="gradeStats">
+          <div><small>POWER FUSES</small><b id="statFuses">3 / 3</b></div>
+          <div><small>DAMAGE TAKEN</small><b id="statDamage">0</b></div>
+          <div><small>COYLE SPOTTINGS</small><b id="statDetections">0</b></div>
+          <div><small>TRAPS TRIGGERED</small><b id="statTraps">0</b></div>
+          <div><small>ITEMS THROWN</small><b id="statThrows">0</b></div>
+          <div><small>HIDING PLACES USED</small><b id="statHides">0</b></div>
+        </div>
+        <div class="gradeComment" id="gradeComment">MURKOFF APPROVES.</div>
+        <div class="completionStamp">REAGENT RELEASED<br><b>001</b></div>
+        <button id="againBtn" class="primary">PLAY AGAIN <span>↻</span></button>
+      </div>
     </section>
     <section id="rotateScreen" class="rotateScreen"><div class="rotateIcon">▯<span>↻</span></div><b>PLEASE USE PORTRAIT MODE</b><p>OUTLAST TRIALS · BRICK EDITION is designed to be played upright.</p></section>
   </main>

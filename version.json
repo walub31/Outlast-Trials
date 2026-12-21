@@ -1,8 +1,8 @@
 {
-  "version": "1.7.0",
+  "version": "1.8.0",
   "name": "OUTLAST TRIALS \u00b7 BRICK EDITION",
   "trial": "001",
   "map": "POLICE STATION",
   "update_mode": "service-worker-auto",
-  "release_notes": "Version 1.7.0: replaced mannequin-like Dr. Easterman with a cinematic, human seated broadcast portrait (dark suit, head in shadow, clasped hands and desk); subtle CRT image motion and speech pulse; short psychological-conditioning message; bundled original masculine English voice generated and processed with a vintage radio-band filter/echo for consistent playback on iPhone and Android, with system TTS as fallback; robust circle collision and sub-stepped movement; safe knockback and hit cooldown; radius-aware enemy pathfinding, repathing when blocked and furniture-aware line of sight; additional floor wear/scuffs; Service Worker pre-caches the Easterman image and voice."
+  "release_notes": "Version 1.8.0: polished the Murkoff CRT briefing layout: removed the stray facility label and bezel branding, centered the MURKOFF CORPORATION header and Dr. Easterman lower-third, retained the top-level recorded-message file label and REC dot; shortened the psychological briefing and replaced the final warning with \u201cAvoid Sergeant Leland Coyle. He will do you no good.\u201d Added a post-trial performance report with A+ through D grades and tracked fuses, damage, Coyle detections, traps, thrown items and hiding-place use. Time is displayed but not scored. Updated version metadata and Service Worker cache."
 }

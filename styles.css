@@ -510,3 +510,31 @@ button{font-family:inherit;touch-action:manipulation}
 #gameCanvas{image-rendering:auto;}
 @media (max-width:430px){#missionBriefingScreen .crtSet{width:min(100%,620px)}#missionBriefingScreen .crtPicture{height:clamp(170px,27vh,255px)}}
 @media (prefers-reduced-motion:reduce){#missionBriefingScreen .doctorSilhouette,#missionBriefingScreen .eastermanMouthPulse{animation:none!important}}
+
+
+/* VERSION 1.8.0 — refined CRT labels and post-trial performance report */
+#missionBriefingScreen .crtHeader{left:0;right:0;top:clamp(9px,2.4%,16px);display:flex;justify-content:center;align-items:center;min-height:12px;padding:0 12px}
+#missionBriefingScreen .crtHeader span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:clamp(6px,.9vh,8px);letter-spacing:1.55px;color:#c3bda1}
+#missionBriefingScreen .crtHeader .crtRec{position:absolute;right:12px;top:0;display:flex;align-items:center;gap:4px;font-size:clamp(5px,.72vh,7px);font-weight:700;letter-spacing:1px;color:#a9a58d}
+#missionBriefingScreen .crtHeader .crtRec i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#c45142;box-shadow:0 0 7px #e7483d}
+#missionBriefingScreen .crtLowerThird{left:50%;right:auto;bottom:clamp(9px,3%,18px);transform:translateX(-50%);min-width:132px;padding:5px 13px 6px;text-align:center;justify-items:center;gap:3px;border-left:0;border-top:1px solid rgba(184,66,54,.85);background:rgba(5,8,7,.74);box-shadow:0 2px 12px #0008;white-space:nowrap}
+#missionBriefingScreen .crtLowerThird small{font-size:clamp(7px,.95vh,9px);letter-spacing:1.5px}
+#missionBriefingScreen .crtLowerThird b{font-size:clamp(6px,.8vh,8px);letter-spacing:1.25px}
+#missionBriefingScreen .crtBezel{justify-content:flex-end;gap:14px;padding-right:10px}
+#missionBriefingScreen .crtSpeaker{margin-right:2px}
+.gradeModal{width:min(470px,calc(100vw - 28px));max-height:calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:clamp(17px,3.2vh,26px);background:linear-gradient(145deg,rgba(33,42,35,.98),rgba(4,7,6,.99));border-color:rgba(202,177,119,.3)}
+.gradeModal h2{margin-bottom:13px}
+.gradeHero{display:flex;align-items:center;gap:16px;padding:13px 15px;margin:12px 0;border:1px solid rgba(208,184,125,.24);background:linear-gradient(135deg,rgba(156,51,43,.23),rgba(6,10,8,.75));box-shadow:inset 0 1px rgba(255,255,255,.07)}
+.gradeLetter{font-size:clamp(54px,15vw,76px);line-height:.95;font-weight:900;letter-spacing:-3px;color:#d9bd79;text-shadow:0 3px 0 #594628,0 0 18px rgba(221,184,105,.18);min-width:100px;text-align:center}
+.gradeSummary{display:grid;gap:4px;text-align:left}
+.gradeSummary small{font-size:8px;letter-spacing:1.5px;color:#aaa38c}
+.gradeSummary b{font-size:clamp(14px,4vw,18px);letter-spacing:1.4px;color:#f0e5c9}
+.gradeSummary span{font-size:10px;letter-spacing:1px;color:#c1b590}
+#completeScreen .gradeModal>p{margin:8px 0 12px;color:#c7c1af;font-size:10px;letter-spacing:.8px;line-height:1.5}
+.gradeStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gradeStats>div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 10px;background:rgba(255,255,255,.045);border:1px solid rgba(208,190,146,.12)}
+.gradeStats small{font-size:7px;letter-spacing:.8px;color:#999583}
+.gradeStats b{font-size:12px;color:#eee4ca;font-variant-numeric:tabular-nums}
+.gradeComment{margin:12px 0;padding:10px;text-align:center;border-top:1px solid rgba(210,190,145,.17);border-bottom:1px solid rgba(210,190,145,.17);font-size:8px;letter-spacing:1.2px;color:#cdb77d}
+@media (max-width:380px){.gradeModal{padding:14px}.gradeLetter{min-width:82px}.gradeStats>div{padding:8px}.gradeStats small{font-size:6px}}
+@media (max-height:700px){.gradeModal{padding:13px}.gradeHero{margin:8px 0;padding:9px}.gradeStats{gap:5px}.gradeStats>div{padding:7px}.gradeComment{margin:8px 0;padding:7px}}
