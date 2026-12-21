@@ -1,5 +1,5 @@
-/* OUTLAST TRIALS PWA updater — build 1.8.0 */
-const CACHE_NAME = 'outlast-trials-v1-8-0';
+/* OUTLAST TRIALS PWA updater — build 1.9.0 */
+const CACHE_NAME = 'outlast-trials-v1-9-0';
 const CACHE_PREFIX = 'outlast-trials-';
 const APP_FILES = [
   './',
@@ -12,7 +12,11 @@ const APP_FILES = [
   './icon-192.png',
   './icon-512.png',
   './easterman-broadcast.jpg',
-  './easterman-briefing.mp3'
+  './easterman-line-01.mp3',
+  './easterman-line-02.mp3',
+  './easterman-line-03.mp3',
+  './easterman-line-04.mp3',
+  './easterman-line-05.mp3'
 ];
 
 self.addEventListener('install', event => {

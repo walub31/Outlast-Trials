@@ -11,17 +11,24 @@
     pauseBtn: $('pauseBtn'), objective: $('objectiveText'), fuseCount: $('fuseCount'), progress: $('objectiveProgress'),
     health: $('health'), battery: $('battery'), throwables: $('throwables'), stamina: $('staminaFill'), alert: $('alert'), toast: $('toast'),
     prompt: $('prompt'), hiddenNotice: $('hiddenNotice'), damageFx: $('damageFx'), completionText: $('completionText'), gradeLetter: $('gradeLetter'), gradeLabel: $('gradeLabel'), gradeScore: $('gradeScore'), gradeComment: $('gradeComment'), statFuses: $('statFuses'), statDamage: $('statDamage'), statDetections: $('statDetections'), statTraps: $('statTraps'), statThrows: $('statThrows'), statHides: $('statHides'),
-    joystick: $('joystick'), knob: $('stickKnob'), missionBriefing: $('missionBriefingScreen'), missionContinue: $('missionContinueBtn'), briefingText: $('briefingText'), briefingSubject: $('briefingSubject')
+    joystick: $('joystick'), knob: $('stickKnob'), missionBriefing: $('missionBriefingScreen'), missionContinue: $('missionContinueBtn'), briefingText: $('briefingText')
   };
 
-  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.8.0';
+  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.9.0';
   let dpr = 1, viewW = 0, viewH = 0, lastTime = 0, running = false, paused = false, completed = false, failed = false;
   let world, player, coyle, particles = [], projectiles = [], noisePulse = [], elapsed = 0;
   let audioCtx = null, masterGain = null, sfxBus = null, reverbSend = null, reverbNode = null, ambientTimer = 0, stepTimer = 0, saveTimer = 0, toastTimer = 0, alertTimer = 0, damageTimer = 0;
-  let stickPointer = null, stickVector = { x: 0, y: 0 }, keys = Object.create(null), runHeld = false, soundStarted = false, selectedSkin = 'male', briefingTimer = null, briefingUtterance = null, briefingVoiceRetry = null, briefingRadioTimer = null, briefingAudio = null;
+  let stickPointer = null, stickVector = { x: 0, y: 0 }, keys = Object.create(null), runHeld = false, soundStarted = false, selectedSkin = 'male', briefingTimer = null, briefingUtterance = null, briefingVoiceRetry = null, briefingRadioTimer = null, briefingAudio = null, briefingGapTimer = null, briefingClipIndex = 0;
   let soundEnabled = loadSoundSetting();
   let runStats = freshRunStats();
-  const BRIEFING_MESSAGE = 'Reagent. Your past means nothing. You are here to obey. Recover the three power fuses in Records, Holding Cells and Interrogation. Restart the basement generator and escape through the loading bay. Avoid Sergeant Leland Coyle. He will do you no good.';
+  const BRIEFING_LINES = [
+    'Reagent. You were not chosen because you are special. You were chosen because you are broken. Murkoff will give your failure a purpose.',
+    'Recover the three power fuses in Records, Holding Cells, and Interrogation.',
+    'Restart the basement generator and escape through the loading bay.',
+    'Avoid Sergeant Leland Coyle. He is not here to help you.',
+    'Your progress is being observed. Do not disappoint us.'
+  ];
+  const BRIEFING_AUDIO = ['./easterman-line-01.mp3','./easterman-line-02.mp3','./easterman-line-03.mp3','./easterman-line-04.mp3','./easterman-line-05.mp3'];
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -245,72 +252,64 @@
     const still=document.querySelector('.doctorSilhouette');
     if(still)still.classList.toggle('speaking',!!active);
   }
+  function appendBriefingCaption(text){
+    const line=document.createElement('span');
+    line.className='briefingLine speakingLine';
+    line.textContent=text;
+    ui.briefingText.appendChild(line);
+    ui.briefingText.scrollTop=ui.briefingText.scrollHeight;
+    const previous=ui.briefingText.querySelectorAll('.briefingLine');
+    previous.forEach((node,index)=>{if(index<previous.length-1)node.classList.remove('speakingLine');});
+    return line;
+  }
   function stopBriefingVoice(){
     if(briefingTimer){clearInterval(briefingTimer);briefingTimer=null;}
+    if(briefingGapTimer){clearTimeout(briefingGapTimer);briefingGapTimer=null;}
     if(briefingVoiceRetry){clearTimeout(briefingVoiceRetry);briefingVoiceRetry=null;}
     if(briefingRadioTimer){clearInterval(briefingRadioTimer);briefingRadioTimer=null;}
-    if(briefingAudio){try{briefingAudio.pause();briefingAudio.currentTime=0;}catch(_){}}
+    if(briefingAudio){try{briefingAudio.onended=null;briefingAudio.onerror=null;briefingAudio.pause();briefingAudio.currentTime=0;}catch(_){}briefingAudio=null;}
     if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(_){}}
-    briefingUtterance=null;setDoctorSpeaking(false);
+    briefingUtterance=null;briefingClipIndex=0;setDoctorSpeaking(false);
   }
   function chooseMasculineEnglishVoice(voices){
     const english=(voices||[]).filter(v=>/^en(-|_)/i.test(v.lang||''));
-    const preferred=/(daniel|alex|fred|aaron|arthur|oliver|guy|tom|david|james|lee|nathan|reed|matthew|thomas|mark|rishi|george|andrew|male|english.*man)/i;
-    const likelyMale=english.find(v=>preferred.test(v.name||''));
-    if(likelyMale)return likelyMale;
-    const explicit=english.find(v=>/male|masculine/i.test(`${v.name||''} ${v.voiceURI||''}`));
-    if(explicit)return explicit;
-    // Prefer a lower, mature-sounding English voice family before generic device defaults.
-    return english.find(v=>/^en-GB/i.test(v.lang||''))||english.find(v=>/^en-US/i.test(v.lang||''))||english[0]||null;
+    const preferred=/(daniel|alex|fred|aaron|arthur|oliver|guy|tom|david|james|lee|nathan|reed|matthew|thomas|mark|rishi|george|andrew|male|masculine)/i;
+    return english.find(v=>preferred.test(`${v.name||''} ${v.voiceURI||''}`))||english.find(v=>/^en-GB/i.test(v.lang||''))||english.find(v=>/^en-US/i.test(v.lang||''))||english[0]||null;
   }
-  function startBriefingRadioTexture(){
-    if(briefingRadioTimer)clearInterval(briefingRadioTimer);
-    // A few very quiet CRT/radio ticks; deliberately no constant broadband hiss.
-    briefingRadioTimer=setInterval(()=>{
-      if(!briefingUtterance||!soundEnabled)return;
-      if(Math.random()<.58)playNoiseBurst(.012,520,2100,.0018);
-      else playTone(rand(62,78),.045,'sine',.0018,-5);
-    },4700);
-  }
-  function speakBriefingFallback(){
-    if(!soundEnabled||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
-    const synth=window.speechSynthesis;let attempts=0;
-    const startWithAvailableVoice=()=>{
-      if(!soundEnabled)return;
-      const voices=synth.getVoices?.()||[];
-      if(!voices.length&&attempts<12){attempts++;briefingVoiceRetry=setTimeout(startWithAvailableVoice,140);return;}
-      try{
-        briefingUtterance=new SpeechSynthesisUtterance(BRIEFING_MESSAGE);
-        briefingUtterance.lang='en-GB';briefingUtterance.rate=.76;briefingUtterance.pitch=.34;briefingUtterance.volume=1;
-        const voice=chooseMasculineEnglishVoice(voices);
-        if(voice){briefingUtterance.voice=voice;briefingUtterance.lang=voice.lang||'en-GB';}
-        briefingUtterance.onstart=()=>setDoctorSpeaking(true);
-        briefingUtterance.onend=()=>setDoctorSpeaking(false);
-        briefingUtterance.onerror=()=>setDoctorSpeaking(false);
-        synth.speak(briefingUtterance);
-      }catch(_){setDoctorSpeaking(false);}
-    };
-    startWithAvailableVoice();
-  }
-  function speakBriefing(){
-    if(!soundEnabled)return;
-    // The bundled, original male English voice has a restrained radio-band filter/echo,
-    // so the briefing sounds consistent on iPhone and Android instead of relying on
-    // whichever gender/timbre the operating system happens to choose.
-    let fallbackStarted=false;
-    const fallback=()=>{if(fallbackStarted)return;fallbackStarted=true;setDoctorSpeaking(false);speakBriefingFallback();};
+  function speakFallbackLine(index,lineNode){
+    const text=BRIEFING_LINES[index];
+    if(!soundEnabled||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
+      appendBriefingCaption(text);
+      const duration=Math.max(2100,text.split(/\s+/).length*390);
+      briefingGapTimer=setTimeout(()=>playBriefingLine(index+1),duration);
+      return;
+    }
     try{
-      if(!briefingAudio){briefingAudio=new Audio('./easterman-briefing.mp3');briefingAudio.preload='auto';briefingAudio.volume=.96;}
-      briefingAudio.onplay=()=>setDoctorSpeaking(true);
-      briefingAudio.onended=()=>setDoctorSpeaking(false);
-      briefingAudio.onerror=fallback;
-      const playback=briefingAudio.play();
-      if(playback&&typeof playback.catch==='function')playback.catch(fallback);
-    }catch(_){fallback();}
+      briefingUtterance=new SpeechSynthesisUtterance(text);
+      briefingUtterance.lang='en-GB';briefingUtterance.rate=.78;briefingUtterance.pitch=.48;briefingUtterance.volume=1;
+      const voice=chooseMasculineEnglishVoice(window.speechSynthesis.getVoices?.()||[]);
+      if(voice){briefingUtterance.voice=voice;briefingUtterance.lang=voice.lang||'en-GB';}
+      briefingUtterance.onstart=()=>{appendBriefingCaption(text);setDoctorSpeaking(true);};
+      briefingUtterance.onend=()=>{setDoctorSpeaking(false);briefingGapTimer=setTimeout(()=>playBriefingLine(index+1),360);};
+      briefingUtterance.onerror=()=>{setDoctorSpeaking(false);if(!lineNode)appendBriefingCaption(text);briefingGapTimer=setTimeout(()=>playBriefingLine(index+1),Math.max(1800,text.split(/\s+/).length*320));};
+      window.speechSynthesis.speak(briefingUtterance);
+    }catch(_){appendBriefingCaption(text);briefingGapTimer=setTimeout(()=>playBriefingLine(index+1),2600);}
+  }
+  function playBriefingLine(index){
+    if(index>=BRIEFING_LINES.length){setDoctorSpeaking(false);return;}
+    briefingClipIndex=index;
+    const text=BRIEFING_LINES[index];
+    if(!soundEnabled){speakFallbackLine(index,null);return;}
+    const audio=new Audio(BRIEFING_AUDIO[index]);
+    briefingAudio=audio;audio.preload='auto';audio.volume=.98;
+    audio.onplay=()=>{appendBriefingCaption(text);setDoctorSpeaking(true);};
+    audio.onended=()=>{setDoctorSpeaking(false);briefingAudio=null;briefingGapTimer=setTimeout(()=>playBriefingLine(index+1),320);};
+    audio.onerror=()=>{briefingAudio=null;setDoctorSpeaking(false);speakFallbackLine(index,null);};
+    const promise=audio.play();
+    if(promise&&typeof promise.catch==='function')promise.catch(()=>{if(briefingAudio===audio){briefingAudio=null;setDoctorSpeaking(false);speakFallbackLine(index,null);}});
   }
   function openMissionBriefing(){
-    hideAllMenuScreens();ui.missionBriefing.classList.add('visible');ui.briefingSubject.textContent=selectedSkin==='female'?'B':'A';ui.briefingText.textContent='';stopBriefingVoice();initAudio();soundBroadcast();speakBriefing();
-    let i=0;briefingTimer=setInterval(()=>{i=Math.min(BRIEFING_MESSAGE.length,i+2);ui.briefingText.textContent=BRIEFING_MESSAGE.slice(0,i);if(i>=BRIEFING_MESSAGE.length){clearInterval(briefingTimer);briefingTimer=null;}},38);
+    hideAllMenuScreens();ui.missionBriefing.classList.add('visible');ui.briefingText.textContent='';stopBriefingVoice();initAudio();soundBroadcast();playBriefingLine(0);
   }
   function continueFromBriefing(){stopBriefingVoice();startNew();}
   async function checkForUpdates(){ui.versionStatus.textContent='CHECKING FOR UPDATES…';ui.checkVersion.disabled=true;try{if(window.AppUpdater){ui.versionStatus.textContent=await window.AppUpdater.check({manual:true});}else{ui.versionStatus.textContent='UPDATE SERVICE IS STARTING. PLEASE TRY AGAIN.';}}catch(_){ui.versionStatus.textContent='UPDATE CHECK UNAVAILABLE. CONNECT TO THE INTERNET AND TRY AGAIN.';}finally{ui.checkVersion.disabled=false;}}
@@ -414,7 +413,7 @@
     ui.statFuses.textContent=`${player.fuses} / 3`;ui.statDamage.textContent=String(runStats.damageTaken);ui.statDetections.textContent=String(runStats.detections);ui.statTraps.textContent=String(runStats.trapsTriggered);ui.statThrows.textContent=String(runStats.throwablesUsed);ui.statHides.textContent=String(runStats.hidesUsed);
     const comment=grade.letter==='A+'?'MURKOFF APPROVES. A MODEL REAGENT.':grade.letter.startsWith('A')?'ACCEPTABLE PROGRESS. FURTHER CONDITIONING IS ADVISED.':grade.letter.startsWith('B')?'YOU SURVIVED. YOUR PERFORMANCE NEEDS CORRECTION.':'YOU ESCAPED. DO NOT MISTAKE SURVIVAL FOR SUCCESS.';
     ui.gradeComment.textContent=comment;ui.complete.classList.add('visible');playTone(310,.28,'sine',.055,170);
-    try{localStorage.setItem('outlast_trials_trial001_last_result',JSON.stringify({version:'1.8.0',grade:grade.letter,score:grade.score,stats:runStats,time}));}catch(_){}
+    try{localStorage.setItem('outlast_trials_trial001_last_result',JSON.stringify({version:'1.9.0',grade:grade.letter,score:grade.score,stats:runStats,time}));}catch(_){}
   }
 
   function nearestObject(types,maxDist=1.15){let best=null,bestD=maxDist;for(const o of world.objects){if(!types.includes(o.type)||(o.collected)||o.type==='glass'||o.type==='wire')continue;const d=Math.hypot(player.x-o.x,player.y-o.y);if(d<bestD){best=o;bestD=d;}}return best;}

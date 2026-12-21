@@ -538,3 +538,85 @@ button{font-family:inherit;touch-action:manipulation}
 .gradeComment{margin:12px 0;padding:10px;text-align:center;border-top:1px solid rgba(210,190,145,.17);border-bottom:1px solid rgba(210,190,145,.17);font-size:8px;letter-spacing:1.2px;color:#cdb77d}
 @media (max-width:380px){.gradeModal{padding:14px}.gradeLetter{min-width:82px}.gradeStats>div{padding:8px}.gradeStats small{font-size:6px}}
 @media (max-height:700px){.gradeModal{padding:13px}.gradeHero{margin:8px 0;padding:9px}.gradeStats{gap:5px}.gradeStats>div{padding:7px}.gradeComment{margin:8px 0;padding:7px}}
+
+
+/* VERSION 1.9.0 — full-face CRT fit, left-aligned Murkoff labels and synchronized spoken captions */
+#missionBriefingScreen .crtGlass{
+  padding:clamp(6px,1.05vw,10px);
+  overflow:hidden;
+  border-radius:10% / 12%;
+  background:linear-gradient(145deg,#101612,#1b211b 45%,#080d0a);
+  box-shadow:inset 0 4px 14px #000,0 1px 0 rgba(220,215,183,.2);
+}
+#missionBriefingScreen .crtPicture{
+  width:100%;
+  height:clamp(185px,28vh,310px);
+  max-height:34vh;
+  border:0;
+  border-radius:7.5% / 12%;
+  clip-path:inset(0 round 7.5% / 12%);
+  overflow:hidden;
+  isolation:isolate;
+  background:#080d0a;
+  box-shadow:inset 0 0 34px 7px rgba(0,0,0,.62),inset 0 0 0 1px rgba(215,211,172,.2);
+}
+#missionBriefingScreen .eastermanFeed{
+  position:absolute;
+  inset:-1.2%;
+  overflow:hidden;
+  border-radius:inherit;
+  background:#0b100d;
+}
+#missionBriefingScreen .doctorSilhouette{
+  position:absolute;
+  inset:0;
+  width:100%;height:100%;max-width:none;
+  object-fit:cover;
+  object-position:center 45%;
+  transform:scale(1.035);
+  filter:grayscale(.32) sepia(.12) hue-rotate(25deg) saturate(.62) contrast(1.16) brightness(.77);
+}
+#missionBriefingScreen .crtHeader{
+  left:3.6%;right:3.6%;top:clamp(9px,2.4%,16px);
+  display:flex;justify-content:space-between;align-items:center;
+  min-height:12px;padding:0;z-index:5;
+}
+#missionBriefingScreen .crtHeader span{
+  position:static;left:auto;transform:none;text-align:left;white-space:nowrap;
+  font-size:clamp(6px,.9vh,8px);letter-spacing:1.55px;color:#c3bda1;
+}
+#missionBriefingScreen .crtHeader .crtRec{position:static;display:flex;align-items:center;gap:4px;font-size:clamp(5px,.72vh,7px);font-weight:700;letter-spacing:1px;color:#a9a58d}
+#missionBriefingScreen .crtLowerThird{
+  left:3.6%;right:auto;bottom:5.5%;transform:none;
+  min-width:0;padding:5px 10px 6px 9px;
+  text-align:left;justify-items:start;gap:3px;
+  border-left:2px solid rgba(184,66,54,.92);border-top:0;
+  background:linear-gradient(90deg,rgba(5,8,7,.82),rgba(5,8,7,.48),transparent);
+  box-shadow:none;white-space:nowrap;
+}
+#missionBriefingScreen .crtLowerThird small{font-size:clamp(7px,.95vh,9px);letter-spacing:1.5px}
+#missionBriefingScreen .crtLowerThird b{font-size:clamp(6px,.8vh,8px);letter-spacing:1.25px}
+#missionBriefingScreen .transmissionMeta{justify-content:space-between;align-items:center;width:100%;}
+#missionBriefingScreen .transmissionMeta span:last-child{text-align:right;margin-left:auto;}
+#missionBriefingScreen .transmissionCopy p#briefingText{
+  min-height:clamp(100px,17vh,155px);
+  max-height:clamp(130px,21vh,190px);
+  overflow-y:auto;
+  display:block;
+  padding-right:3px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(193,171,122,.35) transparent;
+}
+#missionBriefingScreen .briefingLine{display:block;color:#cfc6b4;opacity:.76;transition:opacity .18s ease,color .18s ease;text-wrap:pretty;}
+#missionBriefingScreen .briefingLine+.briefingLine{margin-top:5px;}
+#missionBriefingScreen .briefingLine.speakingLine{color:#f0e7d4;opacity:1;text-shadow:0 0 9px rgba(219,201,158,.13);}
+#missionBriefingScreen .broadcastFooter{display:none!important;}
+@media (max-height:740px){
+  #missionBriefingScreen .crtPicture{height:clamp(145px,24vh,195px);max-height:26vh;}
+  #missionBriefingScreen .transmissionCopy p#briefingText{min-height:84px;max-height:23vh;font-size:clamp(10px,1.55vh,13px);line-height:1.45;}
+}
+@media (max-width:380px){
+  #missionBriefingScreen .crtPicture{height:clamp(160px,26vh,220px);}
+  #missionBriefingScreen .crtLowerThird{left:3.4%;}
+  #missionBriefingScreen .transmissionCopy p#briefingText{min-height:100px;font-size:clamp(11px,3vw,13px);}
+}

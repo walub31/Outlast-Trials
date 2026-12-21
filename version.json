@@ -1,8 +1,8 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "name": "OUTLAST TRIALS \u00b7 BRICK EDITION",
   "trial": "001",
   "map": "POLICE STATION",
   "update_mode": "service-worker-auto",
-  "release_notes": "Version 1.8.0: polished the Murkoff CRT briefing layout: removed the stray facility label and bezel branding, centered the MURKOFF CORPORATION header and Dr. Easterman lower-third, retained the top-level recorded-message file label and REC dot; shortened the psychological briefing and replaced the final warning with \u201cAvoid Sergeant Leland Coyle. He will do you no good.\u201d Added a post-trial performance report with A+ through D grades and tracked fuses, damage, Coyle detections, traps, thrown items and hiding-place use. Time is displayed but not scored. Updated version metadata and Service Worker cache."
+  "release_notes": "Version 1.9.0: refined the Easterman CRT composition so the broadcast image fills the inner screen without rectangular inset corners; moved MURKOFF CORPORATION and DR. EASTERMAN / PROGRAM DIRECTOR labels to the left; retained REC at upper right. Removed the Reagent subject ID and footer watermark. The closing warning is now part of Easterman's final spoken line. Rebuilt the briefing as five original male English radio-filtered audio clips, each paired with its exact on-screen caption and played sequentially for line-level synchronization. Updated version metadata and the Service Worker cache."
 }

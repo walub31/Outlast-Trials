@@ -1,6 +1,6 @@
 # OUTLAST TRIALS — Brick Edition · Trial 001: Police Station
 
-**Version:** 1.8.0  
+**Version:** 1.9.0  
 **Format:** HTML5 / PWA  
 **Target:** iPhone Safari / Home Screen and Android Chrome / Installable PWA  
 **Orientation:** Portrait  
@@ -16,15 +16,25 @@
 5. In GitHub, open **Settings → Pages** and publish from the desired branch and `/ (root)`.
 6. Reopen the installed Home Screen app online so the new service worker can install and refresh the build.
 
-## Version 1.8.0 changes
+## Version 1.9.0 changes
 
-- Refined the CRT transmission: **INCOMING MURKOFF TRANSMISSION** and **RECORDED MESSAGE · FILE 001-A** remain in the outer header. Inside the picture, **MURKOFF CORPORATION** is centered at the top and the recording indicator is a simple `REC` with a red dot. The stray facility label has been removed.
-- Removed the small `MURKOFF / TELE-VISION` bezel caption. `DR. EASTERMAN / PROGRAM DIRECTOR` is centered inside the lower part of the picture.
-- Shortened the psychological message: Reagent is told that the past means nothing and obedience is the only purpose, then receives the three-fuse, generator and loading-bay instructions. The warning now reads: **“Avoid Sergeant Leland Coyle. He will do you no good.”**
-- Added a post-trial performance report with **A+, A, A-, B+, B, B-, C+, C, C- and D** grades. It tracks fuse recovery, damage taken, Coyle detections, traps triggered, items thrown and hiding-place use. Completion time is shown but does not affect the grade.
-- The grade formula is a project-specific scoring model inspired by the original game's post-trial action-based performance grade concept; it is not a reproduction of Red Barrels' internal scoring formula.
-- Save files now persist run statistics when the player pauses and resumes. Existing version 1 and 2 saves remain loadable.
-- Incremented the Service Worker cache and update metadata to 1.8.0.
+- The Easterman still now fills the inner CRT picture area and is clipped to curved screen corners. The previous visible inset rectangle is removed.
+- `MURKOFF CORPORATION` is left-aligned near the upper-left inside the screen. `REC` remains at the upper-right.
+- `DR. EASTERMAN / PROGRAM DIRECTOR` is left-aligned in the lower-third inside the screen.
+- Removed the `REAGENT: A/B` metadata field. The transmission metadata now contains only `TRIAL 001` and `POLICE STATION`, aligned to opposite sides.
+- Removed the separate footer watermark. Easterman now speaks the final warning as part of the briefing: **“Your progress is being observed. Do not disappoint us.”**
+- Replaced the previous mismatched narration with five original male English radio-filtered audio clips. Each exact caption appears when its matching audio clip starts; the clips play sequentially. If local playback fails, the browser speech engine is used line-by-line when available.
+- Updated the build, update metadata and Service Worker cache to 1.9.0.
+
+## Briefing sequence
+
+1. Reagent. You were not chosen because you are special. You were chosen because you are broken. Murkoff will give your failure a purpose.
+2. Recover the three power fuses in Records, Holding Cells, and Interrogation.
+3. Restart the basement generator and escape through the loading bay.
+4. Avoid Sergeant Leland Coyle. He is not here to help you.
+5. Your progress is being observed. Do not disappoint us.
+
+Each line has its own matching audio file (`easterman-line-01.mp3` through `easterman-line-05.mp3`). The captions are shown sentence-by-sentence as the corresponding audio begins.
 
 ## Controls
 
@@ -40,8 +50,8 @@ The app checks for new Service Worker and version metadata on launch, when retur
 
 ## Technical notes
 
-- The generated Easterman broadcast still (`easterman-broadcast.jpg`) and bundled male English radio-filtered briefing voice (`easterman-briefing.mp3`) are local files pre-cached by the Service Worker.
+- The Easterman broadcast still (`easterman-broadcast.jpg`) and all five original male English radio-filtered briefing clips are local files pre-cached by the Service Worker.
 - All remaining in-game artwork is drawn procedurally with Canvas/CSS.
 - Footsteps, doors, impacts, generator and CRT broadcast sounds are synthesized locally with Web Audio after the first user interaction.
 - Progress, selected Reagent skin and in-progress trial statistics are stored locally on the device.
-- The project-specific grade reports the run's tracked actions and is not the original game's exact private scoring algorithm.
+- The post-trial grade is a project-specific scoring model inspired by the original game's grade concept; it is not a reproduction of Red Barrels' internal scoring formula.
