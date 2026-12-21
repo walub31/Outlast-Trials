@@ -1,6 +1,6 @@
 # OUTLAST TRIALS — Brick Edition · Trial 001: Police Station
 
-**Version:** 1.5.0  
+**Version:** 1.6.0  
 **Format:** HTML5 / PWA  
 **Target:** iPhone Safari / Home Screen and Android Chrome / Installable PWA  
 **Orientation:** Portrait  
@@ -14,21 +14,18 @@
 3. Upload/replace those files directly in the root of your GitHub repository.
 4. Do not create an `assets` folder or another project folder. Every required file is at the repository root.
 5. In GitHub, open **Settings → Pages** and publish from the desired branch and `/ (root)`.
-6. Open the published URL in Safari on iPhone or Chrome on Android. Add it to the Home Screen / Install app for the best full-screen experience.
+6. Reopen the installed Home Screen app online so the new service worker can install and refresh the build.
 
-## Version 1.5.0 changes
+## Version 1.6.0 changes
 
-- Rebuilt the Dr. Easterman mission transmission to occupy the full device viewport, including safe-area-aware top and bottom padding. It adapts to short, tall, narrow and wide portrait displays, with internal scrolling only as a fallback on very short screens.
-- Simplified all broadcast labels to **DR. EASTERMAN**. Removed the long-form name from the on-screen television labels.
-- Corrected the facility label to **SINYALA FACILITY**. The top-right TV indicator remains a simple **REC** indicator with a recording light.
-- Updated player terminology to **REAGENT**, the term used in official Outlast Trials communication, replacing Subject/Agent labels in player-facing menus and mission metadata.
-- Expanded the recorded briefing with psychological-conditioning language: the Reagent's former identity is framed as a burden and obedience as a sign of recovery, while retaining the practical mission objectives.
-- Updated the optional English device text-to-speech preference to favour a deeper, measured voice where the platform exposes a suitable English voice. Actual voice availability and timbre depend on the iPhone/Android system voice catalog; this build does not contain the original game's voice recording or reproduce its voice actor.
-- Preserved the Brick Edition minifigures, movement animations, Police Station mission, three-action mobile controls, autosave and PWA automatic-update flow.
-
-## Recorded mission briefing
-
-The Reagent is instructed to recover three power fuses from Records, Holding Cells and Interrogation, restart the basement generator and reach the loading bay while avoiding Sergeant Leland Coyle. Dr. Easterman's transmission adds a short psychological-conditioning message before **CONTINUE** starts the trial. The in-game HUD repeats the active recovery order; no floorplan overlay is required.
+- Dr. Easterman has a more developed CRT silhouette: seated posture, shoulders, coat, tie, glasses, eyes, mouth, clasped hands and desk are drawn separately.
+- The monitor presenter now breathes and nods subtly. While the briefing is being spoken, the mouth moves, the head responds and one hand makes a restrained gesture.
+- The English conditioning speech is longer and more unsettling, then gives the practical objectives: collect the three fuses in Records, Holding Cells and Interrogation; restart the basement generator; reach the loading bay.
+- The briefing prefers a low-pitched masculine-sounding English system voice (for example, Daniel, Alex, Fred, Arthur or similar names) when the device exposes one. The final voice and its sound depend on the voices installed on iOS/Android. It is not the original game's voice recording or actor imitation.
+- The female Reagent now has long, straight honey-blonde hair with slight movement while walking/running. The male Reagent has a distinct dark swept hairstyle. Both keep the glossy toy/minifigure proportions.
+- Walking and sprint cycles have more pronounced leg stride, body counter-sway and bounce.
+- Sergeant Leland Coyle is the correct name for the pursuing police enemy. His visual details are strengthened with a worn cap, dark aviator glasses, scar, stubble, badge, cable harness, battery pack and electrified baton. His chase memory is longer, detection reacts to sprinting/flashlight exposure, and he moves more decisively while pursuing.
+- Automatic PWA updates are versioned at 1.6.0. The Service Worker cache was incremented so GitHub Pages can deliver the new files.
 
 ## Controls
 
@@ -44,8 +41,8 @@ The app checks for new Service Worker and version metadata on launch, when retur
 
 ## Technical notes
 
-- All game artwork is drawn procedurally in Canvas/CSS; no remote assets or asset folders are required.
+- All in-game artwork is drawn procedurally with Canvas/CSS; no remote assets or asset folders are required.
 - Footsteps, doors, impacts, generator and CRT broadcast sounds are synthesized locally with Web Audio after the first user interaction.
-- The Dr. Easterman briefing can use the device's English text-to-speech voice if available and enabled. A system male-sounding voice is preferred by name where possible, but browsers do not guarantee a voice gender or the exact same voice across devices. The original game's actor recording is not included.
+- The spoken briefing uses system text-to-speech where available. A deeper masculine-sounding English voice is preferred by voice name, but the device controls the available voice list, and voice gender/timbre cannot be guaranteed consistently across platforms.
 - Progress and selected Reagent skin are stored locally on the device.
 - This private fan-inspired tribute build uses original procedural artwork and does not contain original game assets, models or voice recordings.

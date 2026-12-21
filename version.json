@@ -1,8 +1,8 @@
 {
-  "version": "1.5.0",
-  "name": "OUTLAST TRIALS \u00b7 BRICK EDITION",
+  "version": "1.6.0",
+  "name": "OUTLAST TRIALS · BRICK EDITION",
   "trial": "001",
   "map": "POLICE STATION",
   "update_mode": "service-worker-auto",
-  "release_notes": "Full-screen responsive Murkoff briefing for iPhone and Android; Dr. Easterman labels simplified; correct Sinyala Facility text; Reagent terminology aligned with The Outlast Trials; expanded psychological-conditioning briefing; deeper measured English system TTS preference; preserved Brick Edition visuals, mission flow, autosave and automatic updates."
+  "release_notes": "Version 1.6.0: animated Dr. Easterman CRT presenter with head, mouth, hand and breathing motion; more unsettling psychological conditioning script; deep masculine-sounding English system TTS preference where available; more distinctive Reagent character skins including long straight blonde hair for the female Reagent and an updated male hairstyle; more visible character gait; more persistent Sergeant Leland Coyle pursuit and search behavior; versioned automatic PWA updates retained."
 }

@@ -14,13 +14,13 @@
     joystick: $('joystick'), knob: $('stickKnob'), missionBriefing: $('missionBriefingScreen'), missionContinue: $('missionContinueBtn'), briefingText: $('briefingText'), briefingSubject: $('briefingSubject')
   };
 
-  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.5.0';
+  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.6.0';
   let dpr = 1, viewW = 0, viewH = 0, lastTime = 0, running = false, paused = false, completed = false, failed = false;
   let world, player, coyle, particles = [], projectiles = [], noisePulse = [], elapsed = 0;
   let audioCtx = null, masterGain = null, sfxBus = null, reverbSend = null, reverbNode = null, ambientTimer = 0, stepTimer = 0, saveTimer = 0, toastTimer = 0, alertTimer = 0, damageTimer = 0;
   let stickPointer = null, stickVector = { x: 0, y: 0 }, keys = Object.create(null), runHeld = false, soundStarted = false, selectedSkin = 'male', briefingTimer = null, briefingUtterance = null;
   let soundEnabled = loadSoundSetting();
-  const BRIEFING_MESSAGE = 'Reagent. Your former identity is a burden. The memories that trouble you are only symptoms, and Murkoff is prepared to correct them. At the police precinct, recover three power fuses from Records, Holding Cells and Interrogation. Restart the basement generator and reach the loading bay. Sergeant Leland Coyle will evaluate your response to fear. Do not resist the treatment. Obedience is the first sign of recovery. Your progress is being observed.';
+  const BRIEFING_MESSAGE = 'Reagent... you may still believe that your memories belong to you. How comforting. But memory is a fragile instrument, and fear is very good at playing it. We will teach you which thoughts deserve to remain. You are not being punished. You are being corrected. Now, listen carefully. Enter the police precinct. Recover the three power fuses from Records, Holding Cells, and Interrogation. Restore the basement generator, then reach the loading bay. Sergeant Leland Coyle will monitor your progress. Keep your distance. If he sees you, run. If he loses sight of you, hide. Do not confuse discomfort with danger, Reagent. Obedience is the first step toward recovery. Murkoff is listening.';
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -116,7 +116,7 @@
   }
   function freshCoyle() {
     return { x:27.5,y:10.6,dir:Math.PI,state:'patrol',patrolIndex:0,path:[],pathIndex:0,pathTimer:0,attackTimer:0,investigateTimer:0,
-      searchTimer:0,target:{x:16.0,y:10.6},lastSeen:null,stun:0,anim:0,voiceTimer:9,alertLevel:0 };
+      searchTimer:0,target:{x:16.0,y:10.6},lastSeen:null,lastSeenAt:0,stun:0,anim:0,voiceTimer:8,alertLevel:0 };
   }
 
   function resize() {
@@ -173,9 +173,34 @@
   function openCharacterSelect(){hideAllMenuScreens();ui.characterScreen.classList.add('visible');updateCharacterCards();}
   function updateCharacterCards(){ui.characterCards.forEach(card=>{const chosen=card.dataset.skin===selectedSkin;card.classList.toggle('selected',chosen);card.setAttribute('aria-pressed',chosen?'true':'false');const em=card.querySelector('em');if(em)em.textContent=chosen?'SELECTED':'SELECT';});}
   function returnToMenu(){ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.missionBriefing.classList.remove('visible');ui.title.classList.add('visible');ui.cont.classList.toggle('hidden',!hasSave());}
-  function stopBriefingVoice(){if(briefingTimer){clearInterval(briefingTimer);briefingTimer=null;}if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(_){}}briefingUtterance=null;}
-  function speakBriefing(){if(!soundEnabled||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;try{window.speechSynthesis.cancel();briefingUtterance=new SpeechSynthesisUtterance(BRIEFING_MESSAGE);briefingUtterance.lang='en-US';briefingUtterance.rate=.91;briefingUtterance.pitch=.66;briefingUtterance.volume=.9;const voices=window.speechSynthesis.getVoices?.()||[];const english=voices.filter(v=>/^en(-|_)/i.test(v.lang));const preferred=english.find(v=>/daniel|aaron|alex|fred|tom|james|david|guy|arthur|oliver|lee|nathan|reed|matthew/i.test(v.name));const voice=preferred||english.find(v=>/^en-US/i.test(v.lang))||english[0];if(voice)briefingUtterance.voice=voice;window.speechSynthesis.speak(briefingUtterance);}catch(_){}}
-  function openMissionBriefing(){hideAllMenuScreens();ui.missionBriefing.classList.add('visible');ui.briefingSubject.textContent=selectedSkin==='female'?'B':'A';ui.briefingText.textContent='';stopBriefingVoice();initAudio();soundBroadcast();speakBriefing();let i=0;briefingTimer=setInterval(()=>{i=Math.min(BRIEFING_MESSAGE.length,i+2);ui.briefingText.textContent=BRIEFING_MESSAGE.slice(0,i);if(i>=BRIEFING_MESSAGE.length){clearInterval(briefingTimer);briefingTimer=null;}},32);}
+  function setDoctorSpeaking(active){const doctor=document.querySelector('.doctorSilhouette');if(doctor)doctor.classList.toggle('speaking',!!active);}
+  function stopBriefingVoice(){if(briefingTimer){clearInterval(briefingTimer);briefingTimer=null;}if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(_){}}briefingUtterance=null;setDoctorSpeaking(false);}
+  function chooseMasculineEnglishVoice(voices){
+    const english=(voices||[]).filter(v=>/^en(-|_)/i.test(v.lang||''));
+    const masculineHints=/(alex|daniel|fred|aaron|arthur|oliver|guy|tom|david|james|lee|nathan|reed|matthew|thomas|mark|rishi|george|andrew|english male|male)/i;
+    return english.find(v=>masculineHints.test(v.name||'')) || english.find(v=>/^en-US/i.test(v.lang||'')) || english.find(v=>/^en-GB/i.test(v.lang||'')) || english[0] || null;
+  }
+  function speakBriefing(){
+    if(!soundEnabled||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
+    try{
+      const synth=window.speechSynthesis;synth.cancel();
+      briefingUtterance=new SpeechSynthesisUtterance(BRIEFING_MESSAGE);
+      briefingUtterance.lang='en-US';
+      // Prefer a lower-pitched masculine-sounding system English voice when the device exposes one.
+      // Voice availability and timbre are controlled by iOS/Android, not by the web app.
+      briefingUtterance.rate=.82;briefingUtterance.pitch=.48;briefingUtterance.volume=.98;
+      const voice=chooseMasculineEnglishVoice(synth.getVoices?.()||[]);
+      if(voice){briefingUtterance.voice=voice;briefingUtterance.lang=voice.lang||'en-US';}
+      briefingUtterance.onstart=()=>setDoctorSpeaking(true);
+      briefingUtterance.onend=()=>setDoctorSpeaking(false);
+      briefingUtterance.onerror=()=>setDoctorSpeaking(false);
+      synth.speak(briefingUtterance);
+    }catch(_){setDoctorSpeaking(false);}
+  }
+  function openMissionBriefing(){
+    hideAllMenuScreens();ui.missionBriefing.classList.add('visible');ui.briefingSubject.textContent=selectedSkin==='female'?'B':'A';ui.briefingText.textContent='';stopBriefingVoice();initAudio();soundBroadcast();setDoctorSpeaking(true);speakBriefing();
+    let i=0;briefingTimer=setInterval(()=>{i=Math.min(BRIEFING_MESSAGE.length,i+2);ui.briefingText.textContent=BRIEFING_MESSAGE.slice(0,i);if(i>=BRIEFING_MESSAGE.length){clearInterval(briefingTimer);briefingTimer=null;if(!briefingUtterance||!('speechSynthesis' in window))setDoctorSpeaking(false);}},48);
+  }
   function continueFromBriefing(){stopBriefingVoice();startNew();}
   async function checkForUpdates(){ui.versionStatus.textContent='CHECKING FOR UPDATES…';ui.checkVersion.disabled=true;try{if(window.AppUpdater){ui.versionStatus.textContent=await window.AppUpdater.check({manual:true});}else{ui.versionStatus.textContent='UPDATE SERVICE IS STARTING. PLEASE TRY AGAIN.';}}catch(_){ui.versionStatus.textContent='UPDATE CHECK UNAVAILABLE. CONNECT TO THE INTERNET AND TRY AGAIN.';}finally{ui.checkVersion.disabled=false;}}
 
@@ -298,27 +323,37 @@
       p.x=nx;p.y=ny;}}
 
   function updateCoyle(dt){if(coyle.stun>0){coyle.stun-=dt;coyle.moving=false;return;}
-    coyle.moving=false;coyle.anim+=dt*(coyle.state==='chase'?15:8);coyle.attackTimer=Math.max(0,coyle.attackTimer-dt);coyle.voiceTimer-=dt;
-    if(coyle.voiceTimer<=0){coyle.voiceTimer=rand(13,22);if(coyle.state==='patrol'||coyle.state==='investigate'){playTone(rand(62,78),.22,'sine',.009,-8);playNoiseBurst(.055,120,340,.004);}}
-    const d=dist(coyle,player);const sightRange=player.crouched?4.1:(player.flashlight?7.2:5.3);const lookAngle=Math.abs(Math.atan2(Math.sin(angleTo(coyle,player)-coyle.dir),Math.cos(angleTo(coyle,player)-coyle.dir)));const canSee=!player.hidden&&d<sightRange&&lineOfSight(coyle.x,coyle.y,player.x,player.y)&&(!player.crouched||d<2.5)&&(lookAngle<1.22||d<1.4);
-    if(canSee){coyle.alertLevel=Math.min(1,coyle.alertLevel+dt*1.6);if(coyle.alertLevel>.35){if(coyle.state!=='chase'){showAlert('COYLE HAS SPOTTED YOU',1800);soundScare();}coyle.state='chase';coyle.lastSeen={x:player.x,y:player.y};coyle.target={x:player.x,y:player.y};coyle.pathTimer=0;}}
-    else coyle.alertLevel=Math.max(0,coyle.alertLevel-dt*.42);
+    coyle.moving=false;coyle.anim+=dt*(coyle.state==='chase'?18:9);coyle.attackTimer=Math.max(0,coyle.attackTimer-dt);coyle.voiceTimer-=dt;
+    if(coyle.voiceTimer<=0){coyle.voiceTimer=rand(12,19);if(coyle.state==='patrol'||coyle.state==='investigate'){playTone(rand(58,74),.25,'sine',.012,-10);playNoiseBurst(.06,100,300,.006);}}
+    const d=dist(coyle,player);
+    const exposure=player.sprinting?1.18:1;
+    const sightRange=(player.crouched?3.7:(player.flashlight?7.8:5.5))*exposure;
+    const lookAngle=Math.abs(Math.atan2(Math.sin(angleTo(coyle,player)-coyle.dir),Math.cos(angleTo(coyle,player)-coyle.dir)));
+    const canSee=!player.hidden&&d<sightRange&&lineOfSight(coyle.x,coyle.y,player.x,player.y)&&(!player.crouched||d<2.35)&&(lookAngle<1.28||d<1.5);
+    if(canSee){
+      coyle.alertLevel=Math.min(1,coyle.alertLevel+dt*1.9);coyle.lastSeen={x:player.x,y:player.y};coyle.lastSeenAt=elapsed;
+      if(coyle.alertLevel>.30){if(coyle.state!=='chase'){showAlert('SERGEANT COYLE HAS FOUND YOU',1900);soundScare();}coyle.state='chase';coyle.target={x:player.x,y:player.y};coyle.pathTimer=0;}
+    }else coyle.alertLevel=Math.max(0,coyle.alertLevel-dt*.30);
     if(coyle.state==='chase'){
-      if(!player.hidden&&canSee){coyle.lastSeen={x:player.x,y:player.y};coyle.target={x:player.x,y:player.y};}
-      if(player.hidden||d>10||(!canSee&&coyle.lastSeen&&dist(coyle,coyle.lastSeen)<.8)){coyle.state='search';coyle.searchTimer=4.5;coyle.target=coyle.lastSeen||{x:coyle.x,y:coyle.y};coyle.pathTimer=0;}
+      if(!player.hidden&&canSee){coyle.target={x:player.x,y:player.y};}
+      else if(coyle.lastSeen){coyle.target={x:coyle.lastSeen.x,y:coyle.lastSeen.y};}
+      const lostFor=elapsed-(coyle.lastSeenAt||elapsed);
+      if((player.hidden&&d<4.2)||(d>12)||(lostFor>3.6&&coyle.lastSeen&&dist(coyle,coyle.lastSeen)<.72)){
+        coyle.state='search';coyle.searchTimer=5.8;coyle.target=coyle.lastSeen||{x:coyle.x,y:coyle.y};coyle.pathTimer=0;
+      }
     }else if(coyle.state==='investigate'){
-      coyle.investigateTimer-=dt;if(coyle.investigateTimer<=0&&dist(coyle,coyle.target)<.9){coyle.state='search';coyle.searchTimer=2.8;}
+      coyle.investigateTimer-=dt;if(coyle.investigateTimer<=0&&dist(coyle,coyle.target)<.9){coyle.state='search';coyle.searchTimer=3.5;}
     }else if(coyle.state==='search'){
       coyle.searchTimer-=dt;if(coyle.searchTimer<=0){coyle.state='patrol';coyle.alertLevel=0;coyle.pathTimer=0;}
     }
     if(coyle.state==='patrol'){
       const target=world.patrol[coyle.patrolIndex];if(dist(coyle,target)<.7){coyle.patrolIndex=(coyle.patrolIndex+1)%world.patrol.length;coyle.target=world.patrol[coyle.patrolIndex];coyle.pathTimer=0;}else coyle.target=target;
     }
-    if(coyle.state==='search'&&coyle.searchTimer>0){coyle.target={x:coyle.x+Math.cos(elapsed*1.7)*1.5,y:coyle.y+Math.sin(elapsed*1.7)*1.5};}
-    coyle.pathTimer-=dt;if(coyle.pathTimer<=0){coyle.path=findPath(coyle.x,coyle.y,coyle.target.x,coyle.target.y);coyle.pathIndex=0;coyle.pathTimer=coyle.state==='chase'?.34:.75;}
+    if(coyle.state==='search'&&coyle.searchTimer>0){coyle.target={x:coyle.x+Math.cos(elapsed*1.7)*1.45,y:coyle.y+Math.sin(elapsed*1.7)*1.45};}
+    coyle.pathTimer-=dt;if(coyle.pathTimer<=0){coyle.path=findPath(coyle.x,coyle.y,coyle.target.x,coyle.target.y);coyle.pathIndex=0;coyle.pathTimer=coyle.state==='chase'?.24:.68;}
     let next=coyle.path[coyle.pathIndex];if(next&&Math.hypot(coyle.x-next.x,coyle.y-next.y)<.22){coyle.pathIndex++;next=coyle.path[coyle.pathIndex];}
-    if(next){const a=Math.atan2(next.y-coyle.y,next.x-coyle.x);coyle.dir=a;const speed=coyle.state==='chase'?2.48:(coyle.state==='investigate'?1.75:1.23);coyle.moving=true;moveEntity(coyle,Math.cos(a)*speed*dt,Math.sin(a)*speed*dt,.22);}
-    if(!player.hidden&&d<.73&&coyle.attackTimer<=0){coyle.attackTimer=1.18;player.health--;player.hitCooldown=.7;player.x+=Math.cos(coyle.dir+Math.PI)*.34;player.y+=Math.sin(coyle.dir+Math.PI)*.34;ui.damageFx.classList.add('hit');damageTimer=230;soundHit();showAlert('COYLE STRUCK YOU',1200);if(player.health<=0)failGame();updateHud();}
+    if(next){const a=Math.atan2(next.y-coyle.y,next.x-coyle.x);coyle.dir=a;const speed=coyle.state==='chase'?2.72:(coyle.state==='investigate'?1.9:1.25);coyle.moving=true;moveEntity(coyle,Math.cos(a)*speed*dt,Math.sin(a)*speed*dt,.22);}
+    if(!player.hidden&&d<.76&&coyle.attackTimer<=0){coyle.attackTimer=1.08;player.health--;player.hitCooldown=.7;player.x+=Math.cos(coyle.dir+Math.PI)*.34;player.y+=Math.sin(coyle.dir+Math.PI)*.34;ui.damageFx.classList.add('hit');damageTimer=230;soundHit();showAlert('SERGEANT COYLE STRUCK YOU',1300);if(player.health<=0)failGame();updateHud();}
   }
 
   function updateHazards(){if(player.hidden)return;for(const o of world.objects){if(o.type==='glass'&&!o.triggered&&dist(player,o)<.55){o.triggered=true;player.slowTimer=1.6;setNoise(o.x,o.y,9,'glass');showAlert('BROKEN GLASS · YOU MADE A NOISE',1800);particles.push({x:o.x,y:o.y,t:.6,max:.6,type:'glass'});soundGlass();}
@@ -473,8 +508,9 @@
     const sx=x*TILE-camX,sy=y*TILE-camY,enemy=kind==='enemy';
     ctx.save();ctx.translate(sx,sy);ctx.rotate(dir);
     const gait=motion>0?Math.sin(anim):0;
-    const stride=gait*(sprinting?7.2:4.2)*motion;
-    const bob=motion>0?Math.abs(Math.sin(anim*2))*(sprinting?2.2:1.25):Math.sin(anim*1.4)*.35;
+    const stride=gait*(sprinting?8.8:5.4)*motion;
+    const bob=motion>0?Math.abs(Math.sin(anim*2))*(sprinting?3.0:1.65):Math.sin(anim*1.4)*.45;
+    const bodySway=motion>0?Math.sin(anim)*(sprinting?.075:.045):0;
     const skin=enemy?'#d0a437':'#e0b945';
     const torso=enemy?'#252d2a':(player?.skin==='female'?'#9c4938':'#315f70');
     const limb=enemy?'#222b28':(player?.skin==='female'?'#a6513d':'#31515b');
@@ -493,7 +529,9 @@
       drawStud(-5,0,1.7,enemy?'#737b69':'#83938b');
       ctx.restore();
     };
-    drawLeg(-7, stride*.045);drawLeg(7,-stride*.045);
+    drawLeg(-7, stride*.052);drawLeg(7,-stride*.052);
+    // Upper body counter-swings against the legs, giving the minifigure a fuller toy-game run cycle.
+    ctx.translate(0,bob*.22);ctx.rotate(bodySway);
     // Back pack and waist block add a recognisable studded toy silhouette.
     if(enemy){
       const pack=ctx.createLinearGradient(-23,-8,-10,8);pack.addColorStop(0,'#596052');pack.addColorStop(.5,'#303a32');pack.addColorStop(1,'#151c18');
@@ -546,16 +584,33 @@
       ctx.fillStyle='#101919';ctx.beginPath();ctx.roundRect(15,-4+bob,7.8,4.2,1.4);ctx.fill();
       ctx.fillStyle='#7db0ad';ctx.fillRect(16,-3.1+bob,2.4,1.4);ctx.fillRect(19.2,-3.1+bob,2.4,1.4);
       ctx.fillStyle='#191f1b';ctx.beginPath();ctx.roundRect(4,-4+bob,3.6,4.4,1);ctx.fill();
+      // Weathered face print: scar, rough moustache and a hard, fixed expression.
+      ctx.strokeStyle='rgba(82,40,31,.95)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(15,1+bob);ctx.lineTo(19,5+bob);ctx.lineTo(17,7+bob);ctx.stroke();
+      ctx.fillStyle='#28231d';ctx.beginPath();ctx.ellipse(18,5+bob,3.1,1.8,.12,0,Math.PI*2);ctx.fill();
+      // Cable run from the oversized battery pack over the shoulder.
+      ctx.strokeStyle='#bd9a42';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-19,-3+bob);ctx.bezierCurveTo(-12,-13+bob,-5,-14+bob,1,-9+bob);ctx.stroke();
+      ctx.strokeStyle='#3d7c83';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-18,3+bob);ctx.bezierCurveTo(-10,12+bob,-3,9+bob,2,4+bob);ctx.stroke();
+      // Police badge and belt hardware on the front of his uniform.
+      ctx.fillStyle='#d5b66e';ctx.beginPath();ctx.arc(4,-6+bob,2.4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#413722';ctx.beginPath();ctx.arc(4,-6+bob,1.15,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#a18b5c';ctx.fillRect(-7,8+bob,14,2);ctx.fillStyle='#222820';ctx.fillRect(-1,7.5+bob,4,3);
       ctx.strokeStyle='#111815';ctx.lineWidth=5.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(2,12+bob);ctx.lineTo(21,22+bob);ctx.stroke();
       ctx.strokeStyle='#a7b0a1';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(7,15+bob);ctx.lineTo(21,22+bob);ctx.stroke();
       ctx.fillStyle='#69d1c6';ctx.beginPath();ctx.arc(22,22+bob,3.5,0,Math.PI*2);ctx.fill();drawStud(22,22+bob,1.8,'#d7fff2');
       if(coyle.state==='chase'||coyle.stun>0){ctx.strokeStyle='rgba(122,225,211,.95)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(22,19+bob);ctx.lineTo(27,14+bob);ctx.lineTo(28,21+bob);ctx.lineTo(32,16+bob);ctx.stroke();}
     }else if(player?.skin==='female'){
-      // Auburn moulded hairpiece with a swept fringe and side bun.
-      const hair=ctx.createLinearGradient(6,-14,18,1);hair.addColorStop(0,'#d27a4d');hair.addColorStop(.45,'#7c3d2c');hair.addColorStop(1,'#3f241e');ctx.fillStyle=hair;ctx.beginPath();ctx.arc(11,-8+bob,7.4,Math.PI,Math.PI*2);ctx.lineTo(19,-4+bob);ctx.quadraticCurveTo(17,-11+bob,11,-8+bob);ctx.fill();ctx.beginPath();ctx.arc(8,-11+bob,4.5,0,Math.PI*2);ctx.fill();
+      // Long, straight honey-blonde moulded hair, with two animated shoulder-length panels.
+      const hairSway=Math.sin(anim*.55)*(motion>0?(sprinting?2.8:1.4):.25);
+      const hair=ctx.createLinearGradient(-9,-16,13,12);hair.addColorStop(0,'#fff0a0');hair.addColorStop(.22,'#d9b45a');hair.addColorStop(.56,'#b98232');hair.addColorStop(.82,'#76501f');hair.addColorStop(1,'#3e2b18');
+      ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(10,-10+bob);ctx.bezierCurveTo(5,-16+bob,-5,-15+bob,-8,-7+bob+hairSway);ctx.lineTo(-8,9+bob+hairSway);ctx.quadraticCurveTo(-3,13+bob+hairSway,2,8+bob);ctx.lineTo(7,3+bob);ctx.quadraticCurveTo(3,-2+bob,10,-10+bob);ctx.fill();
+      ctx.fillStyle='rgba(255,235,154,.55)';ctx.lineWidth=1.6;ctx.strokeStyle='rgba(255,235,154,.58)';ctx.beginPath();ctx.moveTo(6,-12+bob);ctx.quadraticCurveTo(-1,-9+bob,-5,-2+bob+hairSway);ctx.lineTo(-5,7+bob+hairSway);ctx.stroke();
+      ctx.fillStyle='#f6d77d';ctx.beginPath();ctx.arc(10,-8+bob,6.6,Math.PI,Math.PI*2);ctx.quadraticCurveTo(16,-8+bob,18,-3+bob);ctx.quadraticCurveTo(12,-5+bob,10,-8+bob);ctx.fill();
+      ctx.fillStyle='#6b4a21';ctx.fillRect(1,-5+bob,1.3,11);ctx.fillRect(-4,-2+bob+hairSway,1.1,9);
     }else{
-      // Dark swept hairpiece and a small side lock.
-      const hair=ctx.createLinearGradient(6,-13,17,-2);hair.addColorStop(0,'#806044');hair.addColorStop(.42,'#493324');hair.addColorStop(1,'#211b17');ctx.fillStyle=hair;ctx.beginPath();ctx.arc(11,-8+bob,7.2,Math.PI,Math.PI*2);ctx.lineTo(18,-4+bob);ctx.quadraticCurveTo(14,-7+bob,11,-7+bob);ctx.fill();
+      // Male Reagent: short, swept dark-brown hair with a lifted front quiff.
+      const hair=ctx.createLinearGradient(5,-16,19,-1);hair.addColorStop(0,'#a17a4c');hair.addColorStop(.3,'#65432d');hair.addColorStop(.72,'#30231d');hair.addColorStop(1,'#171613');ctx.fillStyle=hair;
+      ctx.beginPath();ctx.moveTo(5,-7+bob);ctx.quadraticCurveTo(5,-17+bob,13,-15+bob);ctx.quadraticCurveTo(20,-14+bob,19,-5+bob);ctx.lineTo(16,-3+bob);ctx.quadraticCurveTo(12,-9+bob,8,-5+bob);ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(224,190,126,.38)';ctx.beginPath();ctx.moveTo(9,-13+bob);ctx.quadraticCurveTo(13,-17+bob,17,-12+bob);ctx.strokeStyle='rgba(224,190,126,.42)';ctx.lineWidth=1.2;ctx.stroke();
+      ctx.fillStyle='rgba(39,29,23,.72)';ctx.fillRect(15,-1+bob,2,4);
     }
     // Upper plastic highlights and subtle joint rings make the figure read as a physical minifigure.
     ctx.strokeStyle='rgba(255,242,193,.2)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(-1,-10+bob,4.5,3.4,5.7);ctx.stroke();
