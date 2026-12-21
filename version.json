@@ -1,6 +1,8 @@
 {
-  "version": "1.0.1",
+  "version": "1.2.0",
   "name": "OUTLAST TRIALS",
   "trial": "001",
-  "map": "POLICE STATION"
+  "map": "POLICE STATION",
+  "update_mode": "service-worker-auto",
+  "release_notes": "Automatic PWA update checks, service worker activation and safe reload."
 }

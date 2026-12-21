@@ -22,7 +22,7 @@
       <header class="topHud">
         <div class="brand panel">
           <div class="brandIcon">OT<span>01</span></div>
-          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.0.1</small></div>
+          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.2.0</small></div>
         </div>
         <div class="objective panel">
           <div class="objectiveTop"><span>RECOVERY ORDER</span><strong id="fuseCount">0 / 3 FUSES</strong></div>
@@ -112,7 +112,7 @@
         <p>Adjust your trial experience.</p>
         <div class="settingRow"><div><b>SOUND</b><small>Atmosphere, effects and footsteps</small></div><button id="soundToggleBtn" class="toggleBtn" type="button">SOUND ON</button></div>
         <div class="settingRow"><div><b>LANGUAGE</b><small>English only in this build</small></div><strong class="settingValue">ENGLISH</strong></div>
-        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.0.1</small></div><strong class="settingValue">1.0.1</strong></div>
+        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.2.0</small></div><strong class="settingValue">1.2.0</strong></div>
         <button id="checkVersionBtn" class="secondary wideBtn" type="button">CHECK FOR UPDATES</button>
         <p id="versionStatus" class="versionStatus" aria-live="polite">Update check has not been run.</p>
         <button id="backSettingsBtn" class="primary wideBtn" type="button">BACK TO MENU</button>
@@ -147,7 +147,7 @@
     </section>
     <section id="rotateScreen" class="rotateScreen"><div class="rotateIcon">▯<span>↻</span></div><b>PLEASE USE PORTRAIT MODE</b><p>OUTLAST TRIALS is designed to be played upright.</p></section>
   </main>
+  <script src="update-manager.js"></script>
   <script src="game.js"></script>
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}</script>
 </body>
 </html>

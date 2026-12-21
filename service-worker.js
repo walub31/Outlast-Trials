@@ -1,22 +1,68 @@
-const CACHE_NAME = 'outlast-trials-v1-0-1-portrait';
-const FILES = ['./','./index.html','./styles.css','./game.js','./manifest.json','./version.json','./icon-192.png','./icon-512.png'];
+/* OUTLAST TRIALS PWA updater — build 1.2.0 */
+const CACHE_NAME = 'outlast-trials-v1-2-0';
+const CACHE_PREFIX = 'outlast-trials-';
+const APP_FILES = [
+  './',
+  './index.html',
+  './styles.css',
+  './game.js',
+  './update-manager.js',
+  './manifest.json',
+  './version.json',
+  './icon-192.png',
+  './icon-512.png'
+];
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_FILES))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  const scopeUrl = new URL(self.registration.scope);
+  if (url.origin !== scopeUrl.origin || !url.pathname.startsWith(scopeUrl.pathname)) return;
+
+  // Version metadata must always come from GitHub Pages, never a stale app cache.
   if (url.pathname.endsWith('/version.json')) {
-    event.respondWith(fetch(event.request, {cache:'no-store'}).then(response => {
-      if (response.ok) { const copy=response.clone(); caches.open(CACHE_NAME).then(cache=>cache.put('./version.json',copy)); }
-      return response;
-    }).catch(() => caches.match('./version.json')));
+    event.respondWith(fetch(request, { cache: 'no-store' })
+      .catch(() => caches.open(CACHE_NAME).then(cache => cache.match('./version.json'))));
     return;
   }
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)); return response;
-  }).catch(() => caches.match('./index.html'))));
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) await cache.put(request, response.clone());
+      return response;
+    } catch (error) {
+      if (request.mode === 'navigate') {
+        const fallback = await cache.match('./index.html');
+        if (fallback) return fallback;
+      }
+      throw error;
+    }
+  })());
 });

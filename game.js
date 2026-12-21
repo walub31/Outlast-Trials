@@ -14,7 +14,7 @@
     joystick: $('joystick'), knob: $('stickKnob'), mapOverlay: $('mapOverlay'), mapCanvas: $('mapCanvas'), closeMap: $('closeMapBtn'), menuMap: $('menuMapPreview')
   };
 
-  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.0.1';
+  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.2.0';
   let dpr = 1, viewW = 0, viewH = 0, lastTime = 0, running = false, paused = false, completed = false, failed = false;
   let world, player, coyle, particles = [], projectiles = [], noisePulse = [], elapsed = 0;
   let audioCtx = null, masterGain = null, sfxBus = null, reverbSend = null, reverbNode = null, ambientTimer = 0, stepTimer = 0, saveTimer = 0, toastTimer = 0, alertTimer = 0, damageTimer = 0;
@@ -169,7 +169,7 @@
   function openSettings(){ui.title.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.settingsScreen.classList.add('visible');updateSoundButton();}
   function openFaq(){ui.title.classList.remove('visible');ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.add('visible');}
   function returnToMenu(){ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.title.classList.add('visible');ui.cont.classList.toggle('hidden',!hasSave());}
-  async function checkForUpdates(){ui.versionStatus.textContent='CHECKING FOR UPDATES…';ui.checkVersion.disabled=true;try{const response=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();const latest=String(data.version||'').trim();if(!latest)throw new Error('Missing version');if(latest===CURRENT_VERSION){ui.versionStatus.textContent=`YOU ARE RUNNING THE LATEST VERSION · ${CURRENT_VERSION}`;}else{ui.versionStatus.textContent=`AVAILABLE VERSION: ${latest} · INSTALLED: ${CURRENT_VERSION}. Reload the GitHub Pages app after updating.`;}}catch(_){ui.versionStatus.textContent='UPDATE CHECK UNAVAILABLE. OPEN THE GAME FROM YOUR GITHUB PAGES LINK AND TRY AGAIN.';}finally{ui.checkVersion.disabled=false;}}
+  async function checkForUpdates(){ui.versionStatus.textContent='CHECKING FOR UPDATES…';ui.checkVersion.disabled=true;try{if(window.AppUpdater){ui.versionStatus.textContent=await window.AppUpdater.check({manual:true});}else{ui.versionStatus.textContent='UPDATE SERVICE IS STARTING. PLEASE TRY AGAIN.';}}catch(_){ui.versionStatus.textContent='UPDATE CHECK UNAVAILABLE. CONNECT TO THE INTERNET AND TRY AGAIN.';}finally{ui.checkVersion.disabled=false;}}
 
   function showToast(text,duration=2100){ui.toast.textContent=text;ui.toast.classList.add('visible');toastTimer=duration;}
   function showAlert(text,duration=1900){ui.alert.textContent=text;ui.alert.classList.add('visible');alertTimer=duration;}
