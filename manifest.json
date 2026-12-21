@@ -1,7 +1,7 @@
 {
-  "name": "OUTLAST TRIALS \u2014 Brick Edition \u00b7 Trial 001",
+  "name": "OUTLAST TRIALS \u2014 Brick Edition \u00b7 Trial 001 \u00b7 Broadcast Briefing",
   "short_name": "OUTLAST BRICKS",
-  "description": "A dark brick-built top-down survival horror mini-trial.",
+  "description": "A brick-built top-down survival horror mini-trial with recorded mission briefings.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

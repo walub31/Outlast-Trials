@@ -99,7 +99,7 @@
 }
 
 
-/* PATCH 1.0.1 — richer briefing, map overlay and revised horror atmosphere */
+/* Legacy visual foundations — updated and expanded for the broadcast-led trial */
 .briefing{position:relative;overflow:hidden}
 #menuMapPreview{display:block;width:100%;height:auto;max-height:138px;margin:12px 0 8px;border:1px solid rgba(201,188,154,.16);background:rgba(4,6,6,.68);image-rendering:auto}
 .briefingStats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:7px 0 9px}
@@ -108,38 +108,6 @@
 .briefingStats small{display:block;margin-top:3px;color:#77776f;font-size:6px;letter-spacing:1px}
 .missionList{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 10px;background:rgba(0,0,0,.25);border-left:2px solid rgba(166,56,48,.65)}
 .missionList span{font-size:7px;letter-spacing:1px;color:#b5aea0}
-.mapAction{border-color:rgba(187,161,107,.4)!important}
-.mapOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);pointer-events:auto}
-.mapOverlay.visible{display:flex}
-.mapPanel{width:min(560px,96vw);max-height:calc(100dvh - 28px);overflow:auto;padding:14px;background:linear-gradient(145deg,rgba(26,29,26,.98),rgba(4,6,6,.99));border:1px solid rgba(193,170,123,.32);box-shadow:0 20px 70px #000d}
-.mapPanelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.mapPanelHead small{display:block;color:#9c927e;font-size:7px;letter-spacing:1.6px}
-.mapPanelHead b{display:block;margin-top:4px;font-size:15px;letter-spacing:2px}
-.mapPanelHead button{padding:8px 11px;background:#282c26;color:#e3ddcf;border:1px solid rgba(221,214,195,.2);font-size:8px;letter-spacing:1px}
-#mapCanvas{display:block;width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#090c0a;border:1px solid rgba(221,214,195,.15)}
-.mapLegend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 2px 6px}
-.mapLegend span{display:flex;align-items:center;gap:5px;color:#c3bcae;font-size:7px;letter-spacing:1px}
-.mapLegend i{width:8px;height:8px;display:inline-block;border-radius:50%}
-.legendPlayer{background:#a7d6d1;box-shadow:0 0 7px #a7d6d1}.legendThreat{background:#c4493e;box-shadow:0 0 7px #c4493e}.legendFuse{background:#c7ae70}.legendExit{background:#9cb881}
-.mapPanel>p{margin:8px 2px 0;color:#7e8078;font-size:8px;line-height:1.45}
-@media (orientation:portrait){
- .briefing{padding:13px 14px 12px}
- .briefing h2{margin-top:24px}
- #menuMapPreview{max-height:112px;margin:8px 0 6px}
- .briefingStats{margin:5px 0 7px}
- .briefingStats>div{padding:5px 2px}
- .briefingStats b{font-size:10px}
- .missionList{padding:6px 8px;gap:3px}
- .missionList span{font-size:6px}
- .briefingDivider{margin:8px 0}
- .briefingFoot{margin-top:8px;padding-top:7px}
- .actions{grid-template-columns:repeat(3,minmax(0,1fr))}
- .mapOverlay{padding:9px}
- .mapPanel{padding:10px}
- .mapPanelHead b{font-size:13px}
- #mapCanvas{max-height:56dvh}
-}
-@media (max-width:380px) and (orientation:portrait){#menuMapPreview{max-height:88px}.briefingStats small{font-size:5px}.missionList span{font-size:5.5px}}
 
 
 /* VERSION 1.3.0 — dark brick-built toy-horror visual pass */
@@ -147,9 +115,9 @@
 body,#app{background:#090d0b}
 .screen{background:radial-gradient(ellipse at 50% 12%,rgba(77,83,67,.28),transparent 44%),linear-gradient(145deg,#111a16,#070a09 70%)}
 .screen:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(circle at 9px 9px,rgba(212,202,169,.28) 0 3px,rgba(0,0,0,.46) 3.8px,transparent 5px);background-size:28px 28px;mask-image:linear-gradient(130deg,#000,transparent 76%)}
-.modal,.briefing,.panel,.mapPanel{border-radius:13px;border:1px solid rgba(208,170,85,.3);box-shadow:0 12px 30px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07);background-image:linear-gradient(145deg,rgba(40,49,42,.96),rgba(8,12,10,.97))}
+.modal,.briefing,.panel{border-radius:13px;border:1px solid rgba(208,170,85,.3);box-shadow:0 12px 30px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07);background-image:linear-gradient(145deg,rgba(40,49,42,.96),rgba(8,12,10,.97))}
 .briefing{background-image:linear-gradient(145deg,rgba(53,57,43,.96),rgba(12,15,12,.98)),repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.025) 17px 18px)}
-.primary,.secondary,.toggleBtn,.mapPanelHead button,.characterCard{border-radius:9px;position:relative;box-shadow:0 5px 0 rgba(0,0,0,.44),inset 0 2px rgba(255,255,255,.16);}
+.primary,.secondary,.toggleBtn,.characterCard{border-radius:9px;position:relative;box-shadow:0 5px 0 rgba(0,0,0,.44),inset 0 2px rgba(255,255,255,.16);}
 .primary{background:linear-gradient(180deg,#bb3933,#76221f);border:1px solid #d45a4d;color:#fff4e6;text-shadow:0 1px #431411}
 .secondary{background:linear-gradient(180deg,#3b4740,#202a25);border:1px solid rgba(198,190,154,.35);color:#e8e0cb}
 .primary:active,.secondary:active,.toggleBtn:active,.characterCard:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.44),inset 0 2px rgba(255,255,255,.12)}
@@ -175,8 +143,6 @@ body,#app{background:#090d0b}
 .compactGear>div{min-width:auto}.compactGear small{font-size:6px}.compactGear b{font-size:7px}.compactGear .stamina{display:none}
 .prompt{border-radius:7px;border:1px solid rgba(213,176,96,.4);background:linear-gradient(145deg,rgba(39,44,35,.95),rgba(5,8,7,.96));box-shadow:0 4px 12px #0009}
 .toast,.alert,.hiddenNotice{border-radius:7px;box-shadow:0 4px 14px #0008}
-#mapCanvas{border-radius:8px;background:#111713;box-shadow:inset 0 1px rgba(255,255,255,.08)}
-.mapPanel{border-radius:14px}
 .characterModal{width:min(440px,94vw);text-align:center}
 .characterChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0 10px}
 .characterCard{min-width:0;min-height:180px;padding:12px 7px 10px;border:1px solid rgba(211,198,160,.25);background:linear-gradient(145deg,#26312a,#101612);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
@@ -204,3 +170,65 @@ body,#app{background:#090d0b}
  .quickInfo.compactGear{left:0;bottom:82px}
 }
 @media (max-width:380px) and (orientation:portrait){.characterCard{min-height:148px;padding:8px 4px}.figPreview{transform:scale(.78);margin:-9px 0}.characterCopy b{font-size:9px}.actions{max-width:154px}.action{height:39px}}
+
+
+/* VERSION 1.4.0 — full toy-brick minifigure polish + Dr. Easterman broadcast */
+:root{--brick-gold:#e0bb68;--brick-red:#a63a32;--brick-green:#526755}
+button{font-family:inherit;touch-action:manipulation}
+.primary,.secondary,.toggleBtn,.characterCard,.action{background-image:linear-gradient(145deg,rgba(255,255,255,.16),transparent 30%,rgba(0,0,0,.18) 100%),radial-gradient(circle at 8px 8px,rgba(255,245,206,.24) 0 2.2px,rgba(0,0,0,.24) 2.8px,transparent 3.6px),linear-gradient(145deg,#59675a,#202b24);background-size:auto,22px 22px,auto;border:1px solid rgba(235,219,176,.3);box-shadow:0 5px 0 rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -3px 6px rgba(0,0,0,.2)}
+.primary{background-image:linear-gradient(145deg,rgba(255,255,255,.18),transparent 34%,rgba(0,0,0,.2) 100%),radial-gradient(circle at 8px 8px,rgba(255,221,204,.23) 0 2px,rgba(0,0,0,.28) 2.7px,transparent 3.5px),linear-gradient(145deg,#c64c40,#75231f);background-size:auto,22px 22px,auto;border-color:#db7764}
+.secondary{background-image:linear-gradient(145deg,rgba(255,255,255,.16),transparent 34%,rgba(0,0,0,.2) 100%),radial-gradient(circle at 8px 8px,rgba(233,236,205,.2) 0 2px,rgba(0,0,0,.3) 2.7px,transparent 3.5px),linear-gradient(145deg,#5b6d5e,#202a23);background-size:auto,22px 22px,auto}
+.primary:active,.secondary:active,.toggleBtn:active,.characterCard:active,.action:active{transform:translateY(3px);filter:brightness(.92);box-shadow:0 2px 0 rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.18)}
+.briefing{background-image:linear-gradient(145deg,rgba(46,57,45,.97),rgba(7,11,9,.99)),radial-gradient(circle at 10px 10px,rgba(224,207,158,.12) 0 2px,transparent 3px);background-size:auto,22px 22px}
+.precinctDiorama{height:142px;position:relative;margin:12px 0 9px;overflow:hidden;border:1px solid rgba(214,187,121,.18);border-radius:8px;background:radial-gradient(ellipse at 50% 90%,rgba(141,48,37,.22),transparent 52%),linear-gradient(180deg,#121a17,#070b09);perspective:500px;isolation:isolate}
+.precinctDiorama:before{content:"";position:absolute;left:8%;right:8%;bottom:16px;height:13px;background:linear-gradient(90deg,#475247,#77806b,#39443c);border-radius:3px;box-shadow:0 7px 0 #111813,0 11px 0 rgba(0,0,0,.55);transform:skewX(-11deg)}
+.dioBack{position:absolute;left:22%;right:22%;top:12px;height:39px;background:repeating-linear-gradient(90deg,#4c574b 0 27px,#252f28 27px 30px);border:2px solid #111915;box-shadow:inset 0 3px rgba(255,255,255,.16),0 4px 0 #090e0b;transform:skewY(-2deg)}
+.dioBack i{display:inline-block;width:12%;height:20px;margin:8px 5%;border:2px solid #131a16;background:linear-gradient(135deg,#82765b,#222b26);box-shadow:inset 0 0 8px #000}
+.dioWing{position:absolute;bottom:29px;height:76px;width:29%;background:repeating-linear-gradient(0deg,#3b493d 0 17px,#252f29 17px 19px);border:2px solid #111813;box-shadow:inset 0 3px rgba(255,255,255,.16),0 6px 0 #080d0a;transform:skewY(3deg)}
+.dioLeft{left:7%;transform:skewY(5deg)}.dioRight{right:7%;transform:skewY(-5deg)}.dioCenter{left:37%;width:26%;height:92px;bottom:26px;background:repeating-linear-gradient(0deg,#59614b 0 18px,#313a30 18px 20px);z-index:2;transform:translateZ(14px)}
+.dioWindow{display:inline-block;width:21%;height:22px;margin:21px 4% 0;background:linear-gradient(135deg,#bdad80,#222f2a 60%);border:3px solid #121a15;box-shadow:inset 0 0 6px #000,0 2px 0 #0b100d}
+.dioWing b{position:absolute;left:0;right:0;bottom:3px;text-align:center;color:#c5b88f;font-size:6px;letter-spacing:2px}.dioSign{position:absolute;left:10%;right:10%;top:8px;text-align:center;padding:4px 2px;background:#a5382e;border:2px solid #261512;color:#f2d9a3;font-size:9px;font-weight:900;letter-spacing:2px;box-shadow:0 2px 0 #160b09}.dioDoor{position:absolute;left:34%;right:34%;bottom:0;height:37px;background:linear-gradient(90deg,#161e1a,#57604e,#17201b);border:3px solid #101613;border-bottom:0}.dioLamp{position:absolute;top:31px;left:50%;width:5px;height:5px;border-radius:50%;background:#dfb06a;box-shadow:0 0 13px 5px rgba(226,160,79,.5)}
+/* Proper minifigure previews: yellow cylindrical heads, moulded hair and blocky legs. */
+.figHead{background:radial-gradient(circle at 31% 24%,#fff0a0,#e4bc49 39%,#a87426 83%,#4c3518)!important;border:2px solid #805b25!important;border-radius:45% 45% 42% 42%!important;box-shadow:inset -4px 0 4px #6b481d, inset 2px 2px 2px #fff8!important}
+.figBody{clip-path:polygon(15% 0,85% 0,100% 20%,100% 100%,0 100%,0 20%);border-radius:7px 7px 3px 3px!important;box-shadow:inset 0 3px 4px #fff5, inset 0 -4px 5px #0007,0 3px 0 #070908!important}
+.figLeg{border-radius:4px 4px 5px 5px!important;background:linear-gradient(90deg,#69746b,#29352f 45%,#111813)!important;box-shadow:inset 0 2px #ffffff38,0 3px 0 #060907!important}
+.figPreview:after{content:"";position:absolute;z-index:7;left:34px;top:36px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff1a5,#a07a32 72%,#402b16);box-shadow:0 2px 2px #0009}
+/* Broadcast room and old CRT television */
+#missionBriefingScreen{background:radial-gradient(ellipse at 50% 23%,rgba(87,86,63,.24),transparent 45%),linear-gradient(180deg,#0d1210,#030504 83%)}
+.broadcastStage{position:relative;width:min(510px,94vw);max-height:calc(100dvh - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;padding:17px 18px 14px;text-align:center;border:1px solid rgba(202,177,119,.2);border-radius:13px;background:linear-gradient(145deg,rgba(31,39,33,.98),rgba(4,7,6,.99));box-shadow:0 20px 70px #000c,inset 0 1px rgba(255,255,255,.09)}
+.broadcastTop{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#b9ad8f;font-size:7px;letter-spacing:1.3px}.broadcastTop b{font-size:6px;color:#8f8c7c}
+.crtSet{width:min(360px,100%);margin:14px auto 10px;filter:drop-shadow(0 13px 12px rgba(0,0,0,.65))}
+.crtShell{padding:10px 12px 8px;border-radius:22px 22px 17px 17px;background:linear-gradient(145deg,#7a7966,#333a32 25%,#171e19 72%,#090d0b);border:2px solid #0a100c;box-shadow:inset 0 2px 2px rgba(255,255,255,.26),inset 0 -5px 10px #000a,0 5px 0 #030605}
+.crtGlass{padding:7px;border-radius:45% / 8%;background:linear-gradient(135deg,#101612,#1c211b);box-shadow:inset 0 5px 15px #000,0 1px 0 #92907a55}
+.crtPicture{position:relative;height:172px;overflow:hidden;border-radius:44% / 8%;background:radial-gradient(ellipse at 50% 48%,#65614d,#282b24 58%,#070a08 100%);border:2px solid #090d0b;box-shadow:inset 0 0 32px 10px #000,0 0 11px rgba(201,184,139,.13)}
+.crtHeader{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;z-index:3;color:#b4ad91;font:700 6px Arial;letter-spacing:1px;opacity:.82}
+.crtHeader b{font-size:5px;color:#938d77}
+.doctorSilhouette{position:absolute;left:50%;bottom:0;width:180px;height:150px;transform:translateX(-50%);filter:blur(.3px);opacity:.88;animation:doctorSignal 4.8s steps(2,end) infinite}
+.doctorChair{position:absolute;left:25px;right:25px;bottom:-22px;height:108px;border-radius:60px 60px 6px 6px;background:linear-gradient(90deg,#171b17,#353a2d 48%,#121611);border:3px solid #11150f;box-shadow:inset 0 2px #c6b99522}
+.doctorTorso{position:absolute;left:45px;bottom:5px;width:92px;height:82px;background:linear-gradient(90deg,#171c19,#4a4b3b 48%,#141a16);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);border-top:3px solid #85806a}
+.doctorNeck{position:absolute;left:82px;bottom:79px;width:20px;height:22px;background:#8b805f;border:2px solid #2b2c24}
+.doctorHead{position:absolute;left:64px;bottom:91px;width:57px;height:55px;border-radius:43% 43% 39% 39%;background:radial-gradient(circle at 34% 22%,#77705c,#373b31 54%,#121712 100%);border:3px solid #151a16;box-shadow:inset -8px -2px 10px #080c09,0 2px #aaa17b33;animation:doctorNod 5.2s ease-in-out infinite}
+.doctorHair{position:absolute;left:0;right:0;top:-3px;height:16px;border-radius:18px 18px 7px 7px;background:linear-gradient(90deg,#171b18,#575746,#171d19)}
+.doctorGlasses{position:absolute;left:10px;top:25px;width:38px;height:11px;border-top:2px solid #b1aa8d;border-bottom:2px solid #766e59;box-shadow:0 0 6px #c5b98a55}
+.doctorFaceShadow{position:absolute;left:12px;right:9px;top:28px;height:19px;background:linear-gradient(180deg,#080b09,#161a15);opacity:.9;border-radius:3px 3px 12px 12px}
+.doctorArm{position:absolute;bottom:22px;width:28px;height:63px;background:linear-gradient(90deg,#131814,#66614d,#1a201b);border:2px solid #151a15;border-radius:11px 11px 8px 8px}
+.doctorArmLeft{left:31px;transform:rotate(22deg)}.doctorArmRight{right:31px;transform:rotate(-22deg)}
+.doctorDesk{position:absolute;left:12px;right:12px;bottom:3px;height:25px;background:linear-gradient(180deg,#75684c,#34352c 50%,#111713);border:2px solid #101510;box-shadow:0 4px 0 #090d0a}
+.crtLowerThird{position:absolute;z-index:4;left:9px;bottom:9px;display:grid;gap:2px;text-align:left;padding:4px 6px;background:rgba(7,11,9,.78);border-left:2px solid #a93c35;color:#e3d8b8}.crtLowerThird small{font-size:6px;letter-spacing:1px}.crtLowerThird b{font-size:5px;letter-spacing:1px;color:#aaa28b}
+.crtScanlines{position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.23) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.7}
+.crtFlicker{position:absolute;inset:0;z-index:6;pointer-events:none;background:rgba(218,210,174,.035);animation:crtFlicker .16s infinite steps(2,end)}
+.crtVignette{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at center,transparent 36%,rgba(0,0,0,.28) 74%,rgba(0,0,0,.78) 100%)}
+.crtCorner{position:absolute;right:10px;top:8px;z-index:8;color:#d4c6a0;font-size:6px;letter-spacing:1px;text-shadow:0 0 5px #e8ddb2}.crtCorner i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#b94a3b;box-shadow:0 0 5px #f44;margin-left:3px}
+.crtBezel{height:23px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;color:#b5ae93}.crtBrand{font-size:5px;letter-spacing:1.2px}.crtSpeaker{width:53px;height:8px;background:repeating-linear-gradient(90deg,#080c09 0 2px,transparent 2px 4px);opacity:.75}.crtKnob{width:9px;height:9px;border-radius:50%;background:linear-gradient(145deg,#a7a28a,#32382e);border:1px solid #101410;box-shadow:0 1px 1px #fff5}
+.crtStand{width:44%;height:11px;margin:0 auto;background:linear-gradient(90deg,#222921,#72705c,#1b211a);clip-path:polygon(24% 0,76% 0,100% 100%,0 100%)}
+.transmissionCopy{margin:8px auto 10px;max-width:430px;text-align:left}.transmissionCopy .eyebrow{font-size:7px;letter-spacing:1.4px;color:#c0a76e}.transmissionCopy h2{margin:7px 0;color:#efe7d5;font-size:clamp(17px,5vw,24px);letter-spacing:1.5px}.transmissionCopy p{min-height:75px;margin:0;color:#d5cbb7;font-size:12px;line-height:1.65;letter-spacing:.2px;text-shadow:0 1px 4px #000}
+.transmissionMeta{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(212,192,145,.16);color:#898875;font-size:6px;letter-spacing:1px}.transmissionMeta b{color:#d5bd85}
+.transmissionContinue{width:100%;height:46px;margin-top:2px;font-size:10px;letter-spacing:2px}.broadcastFooter{margin-top:11px;color:#817d6e;font-size:6px;letter-spacing:1.4px}
+@keyframes crtFlicker{0%,100%{opacity:.08}16%{opacity:.16}23%{opacity:.04}48%{opacity:.11}51%{opacity:.03}76%{opacity:.14}}
+@keyframes doctorSignal{0%,100%{transform:translateX(-50%) translateY(0)}49%{transform:translateX(-50%) translateY(1px)}50%{transform:translateX(calc(-50% + 1px)) translateY(-1px)}}
+@keyframes doctorNod{0%,82%,100%{transform:rotate(0)}85%{transform:rotate(-2deg)}89%{transform:rotate(1deg)}94%{transform:rotate(0)}}
+@media (max-width:380px) and (orientation:portrait){.broadcastStage{padding:12px 12px 10px}.crtSet{margin:9px auto 7px}.crtPicture{height:144px}.doctorSilhouette{transform:translateX(-50%) scale(.88);transform-origin:bottom center}.transmissionCopy p{font-size:10px;min-height:70px}.transmissionCopy h2{font-size:17px}.transmissionContinue{height:42px}}
+@media (prefers-reduced-motion:reduce){.crtFlicker,.doctorSignal,.doctorNod{animation:none}}
+/* No in-trial floorplan: objectives are delivered by the recorded briefing and HUD. */
+.actions{grid-template-columns:repeat(3,minmax(0,1fr));max-width:178px}
+@media (orientation:portrait){.actions{grid-template-columns:repeat(3,minmax(0,1fr));max-width:178px}}

@@ -11,15 +11,16 @@
     pauseBtn: $('pauseBtn'), objective: $('objectiveText'), fuseCount: $('fuseCount'), progress: $('objectiveProgress'),
     health: $('health'), battery: $('battery'), throwables: $('throwables'), stamina: $('staminaFill'), alert: $('alert'), toast: $('toast'),
     prompt: $('prompt'), hiddenNotice: $('hiddenNotice'), damageFx: $('damageFx'), completionText: $('completionText'),
-    joystick: $('joystick'), knob: $('stickKnob'), mapOverlay: $('mapOverlay'), mapCanvas: $('mapCanvas'), closeMap: $('closeMapBtn'), menuMap: $('menuMapPreview')
+    joystick: $('joystick'), knob: $('stickKnob'), missionBriefing: $('missionBriefingScreen'), missionContinue: $('missionContinueBtn'), briefingText: $('briefingText'), briefingSubject: $('briefingSubject')
   };
 
-  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.3.0';
+  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.4.0';
   let dpr = 1, viewW = 0, viewH = 0, lastTime = 0, running = false, paused = false, completed = false, failed = false;
   let world, player, coyle, particles = [], projectiles = [], noisePulse = [], elapsed = 0;
   let audioCtx = null, masterGain = null, sfxBus = null, reverbSend = null, reverbNode = null, ambientTimer = 0, stepTimer = 0, saveTimer = 0, toastTimer = 0, alertTimer = 0, damageTimer = 0;
-  let stickPointer = null, stickVector = { x: 0, y: 0 }, keys = Object.create(null), runHeld = false, soundStarted = false, mapOpen = false, selectedSkin = 'male';
+  let stickPointer = null, stickVector = { x: 0, y: 0 }, keys = Object.create(null), runHeld = false, soundStarted = false, selectedSkin = 'male', briefingTimer = null, briefingUtterance = null;
   let soundEnabled = loadSoundSetting();
+  const BRIEFING_MESSAGE = 'Reagent. Your treatment continues at the police precinct. Recover three power fuses from Records, Holding Cells and Interrogation. Restart the basement generator and reach the loading bay. Avoid Sergeant Leland Coyle. Your progress is being observed.';
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -111,7 +112,7 @@
 
   function freshPlayer() {
     return { x:16.2,y:5.8,dir:Math.PI/2,skin:selectedSkin,health:3,stamina:100,battery:100,flashlight:true,crouched:false,hidden:false,
-      fuses:0,generatorOn:false,bottles:1,bricks:1,hitCooldown:0,footTimer:0,elapsed:0,slowTimer:0 };
+      fuses:0,generatorOn:false,bottles:1,bricks:1,hitCooldown:0,footTimer:0,elapsed:0,slowTimer:0,animPhase:0,moveAmount:0,sprinting:false };
   }
   function freshCoyle() {
     return { x:27.5,y:10.6,dir:Math.PI,state:'patrol',patrolIndex:0,path:[],pathIndex:0,pathTimer:0,attackTimer:0,investigateTimer:0,
@@ -166,11 +167,16 @@
   function loadSoundSetting(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}').sound!==false;}catch(_){return true;}}
   function updateSoundButton(){if(ui.soundToggle)ui.soundToggle.textContent=soundEnabled?'SOUND ON':'SOUND OFF';}
   function setSoundEnabled(enabled){soundEnabled=!!enabled;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({sound:soundEnabled}));}catch(_){}if(soundEnabled)initAudio();if(masterGain&&audioCtx){const target=soundEnabled?.68:0;try{masterGain.gain.setTargetAtTime(target,audioCtx.currentTime,.08);}catch(_){masterGain.gain.value=target;}}updateSoundButton();}
-  function openSettings(){ui.title.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.settingsScreen.classList.add('visible');updateSoundButton();}
-  function openFaq(){ui.title.classList.remove('visible');ui.settingsScreen.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.faqScreen.classList.add('visible');}
-  function openCharacterSelect(){ui.title.classList.remove('visible');ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.characterScreen.classList.add('visible');updateCharacterCards();}
+  function hideAllMenuScreens(){ui.title.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.missionBriefing.classList.remove('visible');ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');}
+  function openSettings(){hideAllMenuScreens();ui.settingsScreen.classList.add('visible');updateSoundButton();}
+  function openFaq(){hideAllMenuScreens();ui.faqScreen.classList.add('visible');}
+  function openCharacterSelect(){hideAllMenuScreens();ui.characterScreen.classList.add('visible');updateCharacterCards();}
   function updateCharacterCards(){ui.characterCards.forEach(card=>{const chosen=card.dataset.skin===selectedSkin;card.classList.toggle('selected',chosen);card.setAttribute('aria-pressed',chosen?'true':'false');const em=card.querySelector('em');if(em)em.textContent=chosen?'SELECTED':'SELECT';});}
-  function returnToMenu(){ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.title.classList.add('visible');ui.cont.classList.toggle('hidden',!hasSave());}
+  function returnToMenu(){ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.missionBriefing.classList.remove('visible');ui.title.classList.add('visible');ui.cont.classList.toggle('hidden',!hasSave());}
+  function stopBriefingVoice(){if(briefingTimer){clearInterval(briefingTimer);briefingTimer=null;}if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(_){}}briefingUtterance=null;}
+  function speakBriefing(){if(!soundEnabled||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;try{window.speechSynthesis.cancel();briefingUtterance=new SpeechSynthesisUtterance(BRIEFING_MESSAGE);briefingUtterance.lang='en-US';briefingUtterance.rate=.88;briefingUtterance.pitch=.78;briefingUtterance.volume=.82;const voices=window.speechSynthesis.getVoices?.()||[];const voice=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/male|daniel|alex|fred|tom/i.test(v.name))||voices.find(v=>/^en(-|_)/i.test(v.lang));if(voice)briefingUtterance.voice=voice;window.speechSynthesis.speak(briefingUtterance);}catch(_){}}
+  function openMissionBriefing(){hideAllMenuScreens();ui.missionBriefing.classList.add('visible');ui.briefingSubject.textContent=selectedSkin==='female'?'B':'A';ui.briefingText.textContent='';stopBriefingVoice();initAudio();soundBroadcast();speakBriefing();let i=0;briefingTimer=setInterval(()=>{i=Math.min(BRIEFING_MESSAGE.length,i+2);ui.briefingText.textContent=BRIEFING_MESSAGE.slice(0,i);if(i>=BRIEFING_MESSAGE.length){clearInterval(briefingTimer);briefingTimer=null;}},32);}
+  function continueFromBriefing(){stopBriefingVoice();startNew();}
   async function checkForUpdates(){ui.versionStatus.textContent='CHECKING FOR UPDATES…';ui.checkVersion.disabled=true;try{if(window.AppUpdater){ui.versionStatus.textContent=await window.AppUpdater.check({manual:true});}else{ui.versionStatus.textContent='UPDATE SERVICE IS STARTING. PLEASE TRY AGAIN.';}}catch(_){ui.versionStatus.textContent='UPDATE CHECK UNAVAILABLE. CONNECT TO THE INTERNET AND TRY AGAIN.';}finally{ui.checkVersion.disabled=false;}}
 
   function showToast(text,duration=2100){ui.toast.textContent=text;ui.toast.classList.add('visible');toastTimer=duration;}
@@ -219,6 +225,7 @@
   function soundGenerator(){playTone(58,.75,'sawtooth',.055,27);playTone(114,.55,'sine',.035,72);playNoiseBurst(.22,90,480,.025);}
   function soundDoor(){playTone(92,.26,'triangle',.032,-28);playNoiseBurst(.08,80,330,.018);}
   function soundAmbientCue(){if(Math.random()<.5){playTone(rand(48,66),rand(.35,.65),'sine',.009,-rand(6,13));}else{playTone(rand(185,260),.18,'triangle',.007,-rand(30,75));playNoiseBurst(.12,210,520,.005);}}
+  function soundBroadcast(){playNoiseBurst(.045,360,1800,.012);playTone(74,.46,'sine',.018,-11);playTone(188,.12,'triangle',.013,-38);setTimeout(()=>{playNoiseBurst(.025,700,2300,.009);playTone(58,.28,'sine',.012,-7);},230);}
 
   function saveGame(){
     if(!player||!world||completed||failed)return;
@@ -235,11 +242,11 @@
   }
   function hasSave(){try{return !!localStorage.getItem(SAVE_KEY);}catch(_){return false;}}
 
-  function startNew(){mapOpen=false;ui.mapOverlay?.classList.remove('visible');try{screen.orientation?.lock?.('portrait').catch(()=>{});}catch(_){}initAudio();world=createWorld();player=freshPlayer();coyle=freshCoyle();particles=[];projectiles=[];noisePulse=[];elapsed=0;completed=false;failed=false;paused=false;running=true;
-    ui.title.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.pause.classList.remove('visible');ui.fail.classList.remove('visible');ui.complete.classList.remove('visible');ui.hud.classList.remove('hidden');
+  function startNew(){try{screen.orientation?.lock?.('portrait').catch(()=>{});}catch(_){}stopBriefingVoice();initAudio();world=createWorld();player=freshPlayer();coyle=freshCoyle();particles=[];projectiles=[];noisePulse=[];elapsed=0;completed=false;failed=false;paused=false;running=true;
+    ui.title.classList.remove('visible');ui.characterScreen.classList.remove('visible');ui.missionBriefing.classList.remove('visible');ui.settingsScreen.classList.remove('visible');ui.faqScreen.classList.remove('visible');ui.pause.classList.remove('visible');ui.fail.classList.remove('visible');ui.complete.classList.remove('visible');ui.hud.classList.remove('hidden');
     ui.cont.classList.toggle('hidden',!hasSave());showToast('FIND THREE POWER FUSES. STAY OUT OF COYLE’S SIGHT.',2500);updateHud();saveGame();lastTime=performance.now();requestAnimationFrame(loop);}
-  function continueGame(){mapOpen=false;ui.mapOverlay?.classList.remove('visible');try{screen.orientation?.lock?.('portrait').catch(()=>{});}catch(_){}initAudio();world=createWorld();if(!loadGame()){startNew();return;}particles=[];projectiles=[];noisePulse=[];completed=false;failed=false;paused=false;running=true;
-    ui.title.classList.remove('visible');ui.hud.classList.remove('hidden');ui.pause.classList.remove('visible');ui.cont.classList.toggle('hidden',!hasSave());showToast('TRIAL RESUMED. KEEP MOVING.',1800);updateHud();lastTime=performance.now();requestAnimationFrame(loop);}
+  function continueGame(){try{screen.orientation?.lock?.('portrait').catch(()=>{});}catch(_){}stopBriefingVoice();initAudio();world=createWorld();if(!loadGame()){openCharacterSelect();return;}particles=[];projectiles=[];noisePulse=[];completed=false;failed=false;paused=false;running=true;
+    ui.title.classList.remove('visible');ui.missionBriefing.classList.remove('visible');ui.hud.classList.remove('hidden');ui.pause.classList.remove('visible');ui.cont.classList.toggle('hidden',!hasSave());showToast('TRIAL RESUMED. KEEP MOVING.',1800);updateHud();lastTime=performance.now();requestAnimationFrame(loop);}
   function pauseGame(){if(!running||paused||completed||failed)return;paused=true;saveGame();ui.pause.classList.add('visible');}
   function resumeGame(){if(!paused)return;initAudio();paused=false;ui.pause.classList.remove('visible');lastTime=performance.now();requestAnimationFrame(loop);}
   function restartGame(){try{localStorage.removeItem(SAVE_KEY);}catch(_){}startNew();}
@@ -279,6 +286,7 @@
     player.crouched=moving&&len<.38;
     const sprint=(len>.82||runHeld||keys.Shift)&&!player.crouched&&player.stamina>2&&moving;
     const speed=(player.crouched?1.12:(sprint?3.35:2.25))*(player.slowTimer>0?.68:1);
+    player.moveAmount=moving?(sprint?1:(player.crouched?.34:.66)):0;player.sprinting=!!sprint;player.animPhase=(player.animPhase||0)+dt*(sprint?15.5:(moving?10.5:2.2));
     if(moving){moveEntity(player,ix*speed*dt,iy*speed*dt,.2);player.footTimer-=dt;if(player.footTimer<=0){player.footTimer=sprint?.28:(player.crouched?.78:.48);soundStep();if(!player.crouched)setNoise(player.x,player.y,sprint?5.7:3.3,'footstep');}}
     if(sprint)player.stamina=Math.max(0,player.stamina-27*dt);else player.stamina=Math.min(100,player.stamina+17*dt);
     if(player.flashlight&&player.battery>0){player.battery=Math.max(0,player.battery-.24*dt);if(player.battery===0){player.flashlight=false;showToast('FLASHLIGHT BATTERY DEPLETED.',1700);}}
@@ -289,8 +297,8 @@
       if(!isFloor(nx,ny)||p.t<=0){noisePulse.push({x:p.x,y:p.y,r:.1,max:p.type==='bottle'?8.5:6.5,t:0,kind:p.type});if(coyle.state!=='chase'){coyle.state='investigate';coyle.target={x:p.x,y:p.y};coyle.investigateTimer=7;coyle.pathTimer=0;}if(p.type==='bottle'){soundGlass();}else{playTone(118,.13,'triangle',.05,-72);playNoiseBurst(.06,120,520,.022);}particles.push({x:p.x,y:p.y,t:.55,max:.55,type:'impact'});projectiles.splice(i,1);continue;}
       p.x=nx;p.y=ny;}}
 
-  function updateCoyle(dt){if(coyle.stun>0){coyle.stun-=dt;return;}
-    coyle.anim+=dt;coyle.attackTimer=Math.max(0,coyle.attackTimer-dt);coyle.voiceTimer-=dt;
+  function updateCoyle(dt){if(coyle.stun>0){coyle.stun-=dt;coyle.moving=false;return;}
+    coyle.moving=false;coyle.anim+=dt*(coyle.state==='chase'?15:8);coyle.attackTimer=Math.max(0,coyle.attackTimer-dt);coyle.voiceTimer-=dt;
     if(coyle.voiceTimer<=0){coyle.voiceTimer=rand(13,22);if(coyle.state==='patrol'||coyle.state==='investigate'){playTone(rand(62,78),.22,'sine',.009,-8);playNoiseBurst(.055,120,340,.004);}}
     const d=dist(coyle,player);const sightRange=player.crouched?4.1:(player.flashlight?7.2:5.3);const lookAngle=Math.abs(Math.atan2(Math.sin(angleTo(coyle,player)-coyle.dir),Math.cos(angleTo(coyle,player)-coyle.dir)));const canSee=!player.hidden&&d<sightRange&&lineOfSight(coyle.x,coyle.y,player.x,player.y)&&(!player.crouched||d<2.5)&&(lookAngle<1.22||d<1.4);
     if(canSee){coyle.alertLevel=Math.min(1,coyle.alertLevel+dt*1.6);if(coyle.alertLevel>.35){if(coyle.state!=='chase'){showAlert('COYLE HAS SPOTTED YOU',1800);soundScare();}coyle.state='chase';coyle.lastSeen={x:player.x,y:player.y};coyle.target={x:player.x,y:player.y};coyle.pathTimer=0;}}
@@ -309,30 +317,13 @@
     if(coyle.state==='search'&&coyle.searchTimer>0){coyle.target={x:coyle.x+Math.cos(elapsed*1.7)*1.5,y:coyle.y+Math.sin(elapsed*1.7)*1.5};}
     coyle.pathTimer-=dt;if(coyle.pathTimer<=0){coyle.path=findPath(coyle.x,coyle.y,coyle.target.x,coyle.target.y);coyle.pathIndex=0;coyle.pathTimer=coyle.state==='chase'?.34:.75;}
     let next=coyle.path[coyle.pathIndex];if(next&&Math.hypot(coyle.x-next.x,coyle.y-next.y)<.22){coyle.pathIndex++;next=coyle.path[coyle.pathIndex];}
-    if(next){const a=Math.atan2(next.y-coyle.y,next.x-coyle.x);coyle.dir=a;const speed=coyle.state==='chase'?2.48:(coyle.state==='investigate'?1.75:1.23);moveEntity(coyle,Math.cos(a)*speed*dt,Math.sin(a)*speed*dt,.22);}
+    if(next){const a=Math.atan2(next.y-coyle.y,next.x-coyle.x);coyle.dir=a;const speed=coyle.state==='chase'?2.48:(coyle.state==='investigate'?1.75:1.23);coyle.moving=true;moveEntity(coyle,Math.cos(a)*speed*dt,Math.sin(a)*speed*dt,.22);}
     if(!player.hidden&&d<.73&&coyle.attackTimer<=0){coyle.attackTimer=1.18;player.health--;player.hitCooldown=.7;player.x+=Math.cos(coyle.dir+Math.PI)*.34;player.y+=Math.sin(coyle.dir+Math.PI)*.34;ui.damageFx.classList.add('hit');damageTimer=230;soundHit();showAlert('COYLE STRUCK YOU',1200);if(player.health<=0)failGame();updateHud();}
   }
 
   function updateHazards(){if(player.hidden)return;for(const o of world.objects){if(o.type==='glass'&&!o.triggered&&dist(player,o)<.55){o.triggered=true;player.slowTimer=1.6;setNoise(o.x,o.y,9,'glass');showAlert('BROKEN GLASS · YOU MADE A NOISE',1800);particles.push({x:o.x,y:o.y,t:.6,max:.6,type:'glass'});soundGlass();}
       if(o.type==='wire'&&!o.triggered&&dist(player,o)<.48){o.triggered=true;player.slowTimer=2.0;setNoise(o.x,o.y,12,'wire');showAlert('TRIPWIRE TRIGGERED',1900);soundWire();}}
   }
-  function openMap(){if(!running||paused||!world||!player)return;mapOpen=true;ui.mapOverlay.classList.add('visible');ui.mapOverlay.setAttribute('aria-hidden','false');drawMapOverlay();}
-  function closeMap(){mapOpen=false;ui.mapOverlay.classList.remove('visible');ui.mapOverlay.setAttribute('aria-hidden','true');lastTime=performance.now();}
-  function drawMapToCanvas(target,showMarkers=true){if(!target||!world)return;const c=target.getContext('2d');if(!c)return;const w=target.width,h=target.height,pad=20,scale=Math.min((w-pad*2)/MAP_W,(h-pad*2)/MAP_H),ox=(w-MAP_W*scale)/2,oy=(h-MAP_H*scale)/2;
-    c.clearRect(0,0,w,h);c.fillStyle='#080b09';c.fillRect(0,0,w,h);
-    for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const floor=world.map[y][x]==='.',xx=ox+x*scale,yy=oy+y*scale;c.fillStyle=floor?'#414a42':'#1b2420';c.fillRect(xx,yy,scale-.6,scale-.6);if(floor){c.strokeStyle='rgba(194,184,158,.18)';c.strokeRect(xx+.3,yy+.3,scale-1.2,scale-1.2);c.fillStyle='rgba(211,211,183,.22)';c.beginPath();c.arc(xx+scale*.5,yy+scale*.5,Math.max(.7,scale*.13),0,Math.PI*2);c.fill();}else{c.fillStyle='rgba(0,0,0,.32)';c.fillRect(xx+1,yy+scale*.68,scale-2,Math.max(1,scale*.22));}}
-    const rooms=[['MAIN OFFICE',5,4],['DISPATCH',16,4],['RECORDS',27,4],['HOLDING CELLS',5,16],['EVIDENCE',16,16],['INTERROGATION',27,16],['STORAGE',5,24],['GENERATOR',16,24],['LOADING BAY',27,24]];
-    c.textAlign='center';c.textBaseline='middle';c.font=`bold ${Math.max(7,scale*.27)}px Arial`;c.fillStyle='rgba(222,212,190,.65)';for(const [name,x,y] of rooms)c.fillText(name,ox+x*scale,oy+y*scale);
-    // Fixtures and cells are drawn as clear dark blocks so the layout is easy to read.
-    for(const f of world.furniture){c.fillStyle=f.type==='cell'?'#77766a':'#202620';c.fillRect(ox+(f.x-f.w/2)*scale,oy+(f.y-f.h/2)*scale,f.w*scale,f.h*scale);if(f.type==='cell'){c.strokeStyle='#a5a18e';c.lineWidth=Math.max(1,scale*.045);for(let k=1;k<5;k++){const xx=ox+(f.x-f.w/2+f.w*k/5)*scale;c.beginPath();c.moveTo(xx,oy+(f.y-f.h/2)*scale);c.lineTo(xx,oy+(f.y+f.h/2)*scale);c.stroke();}}}
-    for(const o of world.objects){if(o.type==='fuse'&&!o.collected){c.fillStyle='#d3b879';c.beginPath();c.arc(ox+o.x*scale,oy+o.y*scale,Math.max(2.5,scale*.13),0,Math.PI*2);c.fill();}else if(o.type==='exit'){c.fillStyle=player?.generatorOn?'#a6c58e':'#8a4b41';c.fillRect(ox+(o.x-.22)*scale,oy+(o.y-.22)*scale,scale*.44,scale*.44);}}
-    if(showMarkers&&player){c.fillStyle='#a8ded7';c.strokeStyle='#172724';c.lineWidth=2;c.beginPath();c.arc(ox+player.x*scale,oy+player.y*scale,Math.max(4,scale*.2),0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.moveTo(ox+player.x*scale,oy+player.y*scale);c.lineTo(ox+(player.x+Math.cos(player.dir)*.7)*scale,oy+(player.y+Math.sin(player.dir)*.7)*scale);c.stroke();}
-    if(showMarkers&&coyle){c.fillStyle='#bd5147';c.beginPath();c.arc(ox+coyle.x*scale,oy+coyle.y*scale,Math.max(4,scale*.2),0,Math.PI*2);c.fill();c.strokeStyle='rgba(210,91,74,.55)';c.lineWidth=1.5;c.beginPath();c.arc(ox+coyle.x*scale,oy+coyle.y*scale,Math.max(7,scale*.38),0,Math.PI*2);c.stroke();}
-    c.strokeStyle='rgba(192,168,119,.5)';c.lineWidth=2;c.strokeRect(ox,oy,MAP_W*scale,MAP_H*scale);
-  }
-  function drawMapOverlay(){drawMapToCanvas(ui.mapCanvas,true);}
-  function drawMenuMapPreview(){if(!ui.menuMap)return;const previous=world;world=createWorld();drawMapToCanvas(ui.menuMap,false);world=previous;}
-
   function updateHud(){if(!player)return;ui.fuseCount.textContent=`${player.fuses} / 3 FUSES`;ui.progress.style.width=`${player.fuses/3*100}%`;
     ui.objective.textContent=player.generatorOn?'REACH THE LOADING BAY EXIT':player.fuses>=3?'RESTORE THE BASEMENT GENERATOR':'FIND THE THREE POWER FUSES';
     ui.health.textContent='♥ '.repeat(Math.max(0,player.health)).trim()||'—';ui.battery.textContent=`${Math.ceil(player.battery)}%`;
@@ -478,61 +469,96 @@
     else if(o.type==='wire'){ctx.strokeStyle='#8a8b7b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-17,y-5);ctx.lineTo(x+17,y+5);ctx.stroke();ctx.fillStyle='#aa4b3b';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();}
     ctx.restore();}
 
-  function drawPerson(x,y,dir,kind,camX,camY,anim=0){
-    const sx=x*TILE-camX,sy=y*TILE-camY;ctx.save();ctx.translate(sx,sy);ctx.rotate(dir);
-    const bob=Math.sin(anim*8.5)*.8,enemy=kind==='enemy';
-    ctx.fillStyle='rgba(0,0,0,.62)';ctx.beginPath();ctx.ellipse(-1,10,enemy?21:17,enemy?13:11,0,0,Math.PI*2);ctx.fill();
-    // Legs and heavy boots: separate block pieces with visible moulded studs.
-    const legA=enemy?'#171d1c':(player?.skin==='female'?'#27313a':'#27302d');
-    ctx.fillStyle='#090d0c';ctx.beginPath();ctx.roundRect(-17,-8+bob,12,10,3);ctx.fill();ctx.beginPath();ctx.roundRect(-17,2+bob,12,10,3);ctx.fill();
-    ctx.fillStyle=legA;ctx.beginPath();ctx.roundRect(-16,-7+bob,10,8,2);ctx.fill();ctx.beginPath();ctx.roundRect(-16,3+bob,10,8,2);ctx.fill();
-    ctx.fillStyle='rgba(224,220,194,.24)';ctx.fillRect(-15,-6+bob,7,1.3);ctx.fillRect(-15,4+bob,7,1.3);
-    drawStud(-11,-3+bob,1.9,'#737b70');drawStud(-11,7+bob,1.9,'#737b70');
-    // Torso is a rounded rectangular brick with shoulder sockets and printed details.
-    const torso=enemy?'#202a27':(player?.skin==='female'?'#8b4e3d':'#315c58');
-    ctx.fillStyle='#090d0c';ctx.beginPath();ctx.roundRect(-8,-11+bob,19,23,5);ctx.fill();
-    ctx.fillStyle=torso;ctx.beginPath();ctx.roundRect(-9,-12+bob,18,22,4);ctx.fill();
-    ctx.fillStyle='rgba(245,239,211,.25)';ctx.fillRect(-6,-10+bob,12,1.6);
-    ctx.fillStyle=enemy?'#9c8b62':(player?.skin==='female'?'#d7b17d':'#b9c9b0');ctx.fillRect(-3,-5+bob,6,7);
-    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-2,-4+bob,4,5);
-    drawStud(0,-8+bob,3,enemy?'#646b5b':(player?.skin==='female'?'#bf8766':'#6e9280'));
-    // Arms are short, rounded brick pieces with C-shaped hands.
-    ctx.fillStyle=enemy?'#29312d':(player?.skin==='female'?'#a56b51':'#456d68');
-    ctx.beginPath();ctx.roundRect(-4,-17+bob,9,10,4);ctx.fill();ctx.beginPath();ctx.roundRect(-4,7+bob,9,10,4);ctx.fill();
-    ctx.fillStyle=enemy?'#b18d72':'#c69b7a';ctx.beginPath();ctx.arc(0,-13+bob,3.8,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(0,12+bob,3.8,0,Math.PI*2);ctx.fill();
-    // Head is a distinct cylindrical toy head, turned toward the direction of travel.
-    const skin=enemy?'#a77b68':'#c79a79';
-    ctx.fillStyle='#0a0e0d';ctx.beginPath();ctx.arc(13,-1+bob,9.5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(13,-2+bob,8.6,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(255,230,200,.22)';ctx.beginPath();ctx.arc(10,-6+bob,3.1,0,Math.PI*2);ctx.fill();
-    // Small facial print readable from above.
-    ctx.fillStyle='#28211d';ctx.fillRect(16,-5+bob,2.2,1.5);ctx.fillRect(16,0+bob,2.2,1.5);
-    ctx.fillStyle='#5e3028';ctx.fillRect(18,-2+bob,1.8,2.4);
+  function drawPerson(x,y,dir,kind,camX,camY,anim=0,motion=0,sprinting=false){
+    const sx=x*TILE-camX,sy=y*TILE-camY,enemy=kind==='enemy';
+    ctx.save();ctx.translate(sx,sy);ctx.rotate(dir);
+    const gait=motion>0?Math.sin(anim):0;
+    const stride=gait*(sprinting?7.2:4.2)*motion;
+    const bob=motion>0?Math.abs(Math.sin(anim*2))*(sprinting?2.2:1.25):Math.sin(anim*1.4)*.35;
+    const skin=enemy?'#d0a437':'#e0b945';
+    const torso=enemy?'#252d2a':(player?.skin==='female'?'#9c4938':'#315f70');
+    const limb=enemy?'#222b28':(player?.skin==='female'?'#a6513d':'#31515b');
+    const dark='#101613';
+    // Soft contact shadow and a subtle toy-plastic rim light.
+    ctx.fillStyle='rgba(0,0,0,.62)';ctx.beginPath();ctx.ellipse(-1,11,enemy?22:19,enemy?14:12,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(214,190,126,.13)';ctx.beginPath();ctx.ellipse(-1,7,enemy?17:15,9,0,0,Math.PI*2);ctx.fill();
+    // Two separately articulated minifigure legs. Opposite swing creates a readable run cycle.
+    const drawLeg=(yOff,phase)=>{
+      ctx.save();ctx.translate(-9,yOff);ctx.rotate(phase);
+      ctx.fillStyle='#080c0b';ctx.beginPath();ctx.roundRect(-12,-4.8,20,10.5,3.8);ctx.fill();
+      const g=ctx.createLinearGradient(-10,-5,7,5);g.addColorStop(0,enemy?'#50554b':(player?.skin==='female'?'#53616a':'#536b70'));g.addColorStop(.38,enemy?'#202824':'#293b43');g.addColorStop(1,dark);
+      ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-11,-4.4,18,8.8,3);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(-8,-3.3,9,1.1);
+      ctx.fillStyle='#090d0b';ctx.fillRect(3,-3.8,4,7.6);
+      drawStud(-5,0,1.7,enemy?'#737b69':'#83938b');
+      ctx.restore();
+    };
+    drawLeg(-7, stride*.045);drawLeg(7,-stride*.045);
+    // Back pack and waist block add a recognisable studded toy silhouette.
     if(enemy){
-      // Coyle-inspired police minifigure: black patrol cap, dark aviators, badge and shock baton.
-      ctx.fillStyle='#101615';ctx.beginPath();ctx.ellipse(12,-5+bob,10,7,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#343b35';ctx.beginPath();ctx.ellipse(12,-7+bob,8.2,5.2,0,Math.PI,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#bba06a';ctx.beginPath();ctx.arc(13,-10+bob,2.2,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#0b1313';ctx.beginPath();ctx.roundRect(15,-4+bob,7,3.3,1.3);ctx.fill();
-      ctx.fillStyle='#6f9390';ctx.fillRect(16,-3.3+bob,2.2,1.3);ctx.fillRect(19,-3.3+bob,2.2,1.3);
-      ctx.fillStyle='#b2a06c';ctx.fillRect(4,-4+bob,3.5,4);
-      ctx.fillStyle='#111816';ctx.beginPath();ctx.roundRect(-20,-8+bob,10,17,3);ctx.fill();
-      ctx.fillStyle='#465046';ctx.fillRect(-18,-5+bob,6,10);drawStud(-15,-2+bob,2,'#8e8059');
-      // Shock baton with brick-built grip and a small cyan electric spark.
-      ctx.strokeStyle='#151a18';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(4,13+bob);ctx.lineTo(22,22+bob);ctx.stroke();
-      ctx.strokeStyle='#90978a';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(8,15+bob);ctx.lineTo(22,22+bob);ctx.stroke();
-      ctx.fillStyle='#6fb8b1';ctx.beginPath();ctx.arc(23,22+bob,3.7,0,Math.PI*2);ctx.fill();drawStud(23,22+bob,2.1,'#b4e2d9');
+      const pack=ctx.createLinearGradient(-23,-8,-10,8);pack.addColorStop(0,'#596052');pack.addColorStop(.5,'#303a32');pack.addColorStop(1,'#151c18');
+      ctx.fillStyle='#070b09';ctx.beginPath();ctx.roundRect(-23,-8+bob,12,17,3);ctx.fill();ctx.fillStyle=pack;ctx.beginPath();ctx.roundRect(-22,-7+bob,10,15,2.5);ctx.fill();
+      ctx.fillStyle='#a18e5d';ctx.fillRect(-20,-3+bob,6,2);drawStud(-17,3+bob,2.1,'#9b8b61');
+    }else{
+      ctx.fillStyle='#0a100f';ctx.beginPath();ctx.roundRect(-22,-6+bob,8,13,2.8);ctx.fill();ctx.fillStyle='#3d514e';ctx.fillRect(-21,-5+bob,6,11);drawStud(-18,-1+bob,2,'#9aa991');
+    }
+    // Minifigure torso: bevelled moulding, printed uniform and a glossy shoulder line.
+    const bodyGrad=ctx.createLinearGradient(-10,-12,10,13);bodyGrad.addColorStop(0,enemy?'#647066':(player?.skin==='female'?'#d1785e':'#6793a0'));bodyGrad.addColorStop(.24,torso);bodyGrad.addColorStop(.72,enemy?'#202824':(player?.skin==='female'?'#78362f':'#244754'));bodyGrad.addColorStop(1,'#111a17');
+    ctx.fillStyle='#070b09';ctx.beginPath();ctx.roundRect(-10,-12+bob,21,24,5.2);ctx.fill();
+    ctx.fillStyle=bodyGrad;ctx.beginPath();ctx.roundRect(-10.5,-13+bob,20,23,4.7);ctx.fill();
+    ctx.strokeStyle='rgba(239,231,201,.24)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-6,-10+bob);ctx.lineTo(5,-10+bob);ctx.stroke();
+    // Printed chest plate, seams, buttons and pocket studs.
+    if(enemy){
+      ctx.fillStyle='#b9a16c';ctx.fillRect(-3,-8+bob,5,7);ctx.fillStyle='#252b25';ctx.fillRect(-2,-7+bob,3,5);ctx.fillStyle='#bba36e';ctx.fillRect(4,-8+bob,3,5);ctx.fillRect(4,3+bob,3,5);
+      ctx.fillStyle='#0c1311';ctx.fillRect(-5,-2+bob,8,7);ctx.fillStyle='#d2b579';ctx.fillRect(-4,-1+bob,6,1.5);ctx.fillRect(-4,2+bob,4,1.2);
+    }else{
+      ctx.fillStyle=player?.skin==='female'?'#e7c89a':'#b8c5b5';ctx.fillRect(-3,-8+bob,6,10);ctx.fillStyle='#26312e';ctx.fillRect(-2,-6+bob,4,7);
+      ctx.fillStyle='#d4bd7d';ctx.fillRect(4,-8+bob,3,4);ctx.fillRect(4,3+bob,3,4);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(-7,-10+bob,2,17);
+    }
+    drawStud(0,-10+bob,2.7,enemy?'#6c796d':(player?.skin==='female'?'#df987d':'#8ab5b4'));
+    // Hinged arms swing opposite to the legs; round C-hands have a moulded toy-plastic finish.
+    const armColor=enemy?'#303a33':(player?.skin==='female'?'#ba6b52':'#3e7180');
+    const handColor=enemy?'#cba23a':'#e3b844';
+    const drawArm=(side,angle)=>{
+      ctx.save();ctx.translate(-1,side*8+bob);ctx.rotate(angle*side);
+      ctx.fillStyle='#080c0b';ctx.beginPath();ctx.roundRect(-5,side*0,11,14,4.5);ctx.fill();
+      const ag=ctx.createLinearGradient(-5,0,6,13);ag.addColorStop(0,'rgba(255,255,255,.22)');ag.addColorStop(.22,armColor);ag.addColorStop(1,'#111815');
+      ctx.fillStyle=ag;ctx.beginPath();ctx.roundRect(-4.5,side*1,10,12,4);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(-2,side>0?2:-2,5,1.2);
+      ctx.fillStyle=handColor;ctx.beginPath();ctx.arc(0,side*13,4.2,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(114,77,28,.8)';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(1,side*13,2.1,-.8,2.4);ctx.stroke();
+      ctx.restore();
+    };
+    const armSwing=stride*.06;drawArm(-1,armSwing);drawArm(1,-armSwing);
+    // Classic cylindrical minifigure head with printed face and glossy mould seams.
+    ctx.fillStyle='#080c0b';ctx.beginPath();ctx.arc(13,-1+bob,10.3,0,Math.PI*2);ctx.fill();
+    const headGrad=ctx.createRadialGradient(10,-6+bob,1,14,0,12);headGrad.addColorStop(0,'#ffe07a');headGrad.addColorStop(.34,skin);headGrad.addColorStop(.78,enemy?'#a47725':'#ad7f2c');headGrad.addColorStop(1,'#4e3818');
+    ctx.fillStyle=headGrad;ctx.beginPath();ctx.arc(13,-1+bob,9.1,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,239,157,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(13,-1+bob,8.5,-1.7,1.4);ctx.stroke();
+    // Face print faces forward (+x) and stays readable at the chosen direction.
+    ctx.fillStyle='#211c17';ctx.beginPath();ctx.arc(17,-4+bob,1.1,0,Math.PI*2);ctx.arc(17,2+bob,1.1,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#5b3820';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(18,-1+bob);ctx.quadraticCurveTo(20,1+bob,18,3+bob);ctx.stroke();
+    if(enemy){
+      // Police cap, visor, aviator lenses and the brick-built shock baton.
+      ctx.fillStyle='#080d0c';ctx.beginPath();ctx.ellipse(11,-5+bob,10.5,7.8,0,0,Math.PI*2);ctx.fill();
+      const cap=ctx.createLinearGradient(4,-12,19,-1);cap.addColorStop(0,'#687064');cap.addColorStop(.35,'#303a32');cap.addColorStop(1,'#101715');ctx.fillStyle=cap;ctx.beginPath();ctx.ellipse(11,-7+bob,8.5,5.8,0,Math.PI,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#c2a15c';ctx.beginPath();ctx.arc(12,-11+bob,2.3,0,Math.PI*2);ctx.fill();drawStud(12,-11+bob,1.2,'#e1c47b');
+      ctx.fillStyle='#101919';ctx.beginPath();ctx.roundRect(15,-4+bob,7.8,4.2,1.4);ctx.fill();
+      ctx.fillStyle='#7db0ad';ctx.fillRect(16,-3.1+bob,2.4,1.4);ctx.fillRect(19.2,-3.1+bob,2.4,1.4);
+      ctx.fillStyle='#191f1b';ctx.beginPath();ctx.roundRect(4,-4+bob,3.6,4.4,1);ctx.fill();
+      ctx.strokeStyle='#111815';ctx.lineWidth=5.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(2,12+bob);ctx.lineTo(21,22+bob);ctx.stroke();
+      ctx.strokeStyle='#a7b0a1';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(7,15+bob);ctx.lineTo(21,22+bob);ctx.stroke();
+      ctx.fillStyle='#69d1c6';ctx.beginPath();ctx.arc(22,22+bob,3.5,0,Math.PI*2);ctx.fill();drawStud(22,22+bob,1.8,'#d7fff2');
       if(coyle.state==='chase'||coyle.stun>0){ctx.strokeStyle='rgba(122,225,211,.95)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(22,19+bob);ctx.lineTo(27,14+bob);ctx.lineTo(28,21+bob);ctx.lineTo(32,16+bob);ctx.stroke();}
     }else if(player?.skin==='female'){
-      // Female subject: auburn hair bun and a sand-coloured utility collar.
-      ctx.fillStyle='#4b2d26';ctx.beginPath();ctx.arc(11,-9+bob,7.2,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#6a3d2c';ctx.beginPath();ctx.arc(19,-7+bob,4.2,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#d5b17b';ctx.fillRect(17,-2+bob,3,1.5);
+      // Auburn moulded hairpiece with a swept fringe and side bun.
+      const hair=ctx.createLinearGradient(6,-14,18,1);hair.addColorStop(0,'#d27a4d');hair.addColorStop(.45,'#7c3d2c');hair.addColorStop(1,'#3f241e');ctx.fillStyle=hair;ctx.beginPath();ctx.arc(11,-8+bob,7.4,Math.PI,Math.PI*2);ctx.lineTo(19,-4+bob);ctx.quadraticCurveTo(17,-11+bob,11,-8+bob);ctx.fill();ctx.beginPath();ctx.arc(8,-11+bob,4.5,0,Math.PI*2);ctx.fill();
     }else{
-      // Male subject: dark moulded hair and a small utility pack.
-      ctx.fillStyle='#352920';ctx.beginPath();ctx.arc(11,-9+bob,7.4,Math.PI,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#242d2a';ctx.beginPath();ctx.roundRect(-21,-6+bob,7,12,2);ctx.fill();drawStud(-17,-2+bob,1.8,'#81918a');
+      // Dark swept hairpiece and a small side lock.
+      const hair=ctx.createLinearGradient(6,-13,17,-2);hair.addColorStop(0,'#806044');hair.addColorStop(.42,'#493324');hair.addColorStop(1,'#211b17');ctx.fillStyle=hair;ctx.beginPath();ctx.arc(11,-8+bob,7.2,Math.PI,Math.PI*2);ctx.lineTo(18,-4+bob);ctx.quadraticCurveTo(14,-7+bob,11,-7+bob);ctx.fill();
     }
+    // Upper plastic highlights and subtle joint rings make the figure read as a physical minifigure.
+    ctx.strokeStyle='rgba(255,242,193,.2)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(-1,-10+bob,4.5,3.4,5.7);ctx.stroke();
     ctx.restore();
   }
   function drawProjectiles(camX,camY){for(const p of projectiles){const x=p.x*TILE-camX,y=p.y*TILE-camY;ctx.save();ctx.translate(x,y);ctx.rotate(elapsed*9);ctx.fillStyle=p.type==='bottle'?'#7b9b87':'#9a765c';ctx.fillRect(-4,-6,8,12);ctx.restore();}}
@@ -577,20 +603,20 @@
     for(const f of world.furniture){if(f.x*TILE-camera.x>-100&&f.x*TILE-camera.x<viewW+100&&f.y*TILE-camera.y>-100&&f.y*TILE-camera.y<viewH+100)drawFurniture(f,camera.x,camera.y);}
     for(const o of world.objects)drawObject(o,camera.x,camera.y);
     // Threats and loose items sit under the low-light layer; the subject remains readable above it.
-    if(coyle){const ex=coyle.x*TILE-camera.x,ey=coyle.y*TILE-camera.y;ctx.fillStyle=coyle.state==='chase'?'rgba(153,45,36,.20)':'rgba(0,0,0,0)';ctx.beginPath();ctx.arc(ex,ey,30,0,Math.PI*2);ctx.fill();drawPerson(coyle.x,coyle.y,coyle.dir,'enemy',camera.x,camera.y,coyle.anim);}
+    if(coyle){const ex=coyle.x*TILE-camera.x,ey=coyle.y*TILE-camera.y;ctx.fillStyle=coyle.state==='chase'?'rgba(153,45,36,.20)':'rgba(0,0,0,0)';ctx.beginPath();ctx.arc(ex,ey,30,0,Math.PI*2);ctx.fill();drawPerson(coyle.x,coyle.y,coyle.dir,'enemy',camera.x,camera.y,coyle.anim,coyle.moving?(coyle.state==='chase'?1:.58):0,coyle.state==='chase');}
     drawProjectiles(camera.x,camera.y);drawParticles(camera.x,camera.y);drawLighting(camera.x,camera.y);
-    drawPerson(player.x,player.y,player.dir,'player',camera.x,camera.y,elapsed);drawNoise();
+    drawPerson(player.x,player.y,player.dir,'player',camera.x,camera.y,player.animPhase,player.moveAmount,player.sprinting);drawNoise();
     // Objective direction marker when generator is powered.
     if(player.generatorOn){const ex=29.7*TILE-camera.x,ey=24*TILE-camera.y;if(ex>0&&ex<viewW&&ey>0&&ey<viewH){ctx.fillStyle='rgba(163,190,132,.8)';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('EXIT',ex,ey-27);}}
   }
-  function loop(now){if(!running||paused)return;const portrait=window.innerHeight>=window.innerWidth;if(!portrait){lastTime=now;requestAnimationFrame(loop);return;}if(mapOpen){lastTime=now;requestAnimationFrame(loop);return;}const dt=Math.min(.04,(now-lastTime)/1000||.016);lastTime=now;update(dt);render();if(running&&!paused)requestAnimationFrame(loop);}
+  function loop(now){if(!running||paused)return;const portrait=window.innerHeight>=window.innerWidth;if(!portrait){lastTime=now;requestAnimationFrame(loop);return;}const dt=Math.min(.04,(now-lastTime)/1000||.016);lastTime=now;update(dt);render();if(running&&!paused)requestAnimationFrame(loop);}
 
   function bindControls(){
-    ui.start.addEventListener('click',openCharacterSelect);ui.cont.addEventListener('click',continueGame);ui.beginSelected.addEventListener('click',startNew);ui.backCharacter.addEventListener('click',returnToMenu);ui.characterCards.forEach(card=>card.addEventListener('click',()=>{selectedSkin=card.dataset.skin==='female'?'female':'male';updateCharacterCards();}));ui.resume.addEventListener('click',resumeGame);ui.restart.addEventListener('click',restartGame);ui.retry.addEventListener('click',startNew);ui.again.addEventListener('click',startNew);ui.pauseBtn.addEventListener('click',pauseGame);
-    ui.settingsBtn.addEventListener('click',openSettings);ui.faqBtn.addEventListener('click',openFaq);ui.backSettings.addEventListener('click',returnToMenu);ui.backFaq.addEventListener('click',returnToMenu);ui.soundToggle.addEventListener('click',()=>setSoundEnabled(!soundEnabled));ui.checkVersion.addEventListener('click',checkForUpdates);ui.closeMap.addEventListener('click',closeMap);
+    ui.start.addEventListener('click',openCharacterSelect);ui.cont.addEventListener('click',continueGame);ui.beginSelected.addEventListener('click',openMissionBriefing);ui.missionContinue.addEventListener('click',continueFromBriefing);ui.backCharacter.addEventListener('click',returnToMenu);ui.characterCards.forEach(card=>card.addEventListener('click',()=>{selectedSkin=card.dataset.skin==='female'?'female':'male';updateCharacterCards();}));ui.resume.addEventListener('click',resumeGame);ui.restart.addEventListener('click',restartGame);ui.retry.addEventListener('click',startNew);ui.again.addEventListener('click',startNew);ui.pauseBtn.addEventListener('click',pauseGame);
+    ui.settingsBtn.addEventListener('click',openSettings);ui.faqBtn.addEventListener('click',openFaq);ui.backSettings.addEventListener('click',returnToMenu);ui.backFaq.addEventListener('click',returnToMenu);ui.soundToggle.addEventListener('click',()=>setSoundEnabled(!soundEnabled));ui.checkVersion.addEventListener('click',checkForUpdates);
     document.querySelectorAll('.action').forEach(btn=>{const a=btn.dataset.action;
       btn.addEventListener('click',()=>{if(!running||paused)return;initAudio();if(a==='lamp'){player.flashlight=!player.flashlight;if(player.flashlight&&player.battery<=0){player.battery=2;}showToast(player.flashlight?'FLASHLIGHT ON':'FLASHLIGHT OFF',700);updateHud();}
-        else if(a==='throw')throwItem();else if(a==='interact'){if(player.hidden)hideAction();else interact();}else if(a==='map')openMap();});
+        else if(a==='throw')throwItem();else if(a==='interact'){if(player.hidden)hideAction();else interact();}});
     });
     ui.joystick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;ui.joystick.setPointerCapture?.(e.pointerId);updateStick(e);initAudio();});
     ui.joystick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e);}});
@@ -602,5 +628,5 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)pauseGame();});
   }
   bindControls();
-  ui.cont.classList.toggle('hidden',!hasSave());updateSoundButton();drawMenuMapPreview();
+  ui.cont.classList.toggle('hidden',!hasSave());updateSoundButton();
 })();

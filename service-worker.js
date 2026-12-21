@@ -1,5 +1,5 @@
-/* OUTLAST TRIALS PWA updater — build 1.3.0 */
-const CACHE_NAME = 'outlast-trials-v1-3-0';
+/* OUTLAST TRIALS PWA updater — build 1.4.0 */
+const CACHE_NAME = 'outlast-trials-v1-4-0';
 const CACHE_PREFIX = 'outlast-trials-';
 const APP_FILES = [
   './',
