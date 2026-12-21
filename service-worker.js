@@ -1,4 +1,4 @@
-const CACHE_NAME = 'outlast-trials-v1-0-0-portrait';
+const CACHE_NAME = 'outlast-trials-v1-0-1-portrait';
 const FILES = ['./','./index.html','./styles.css','./game.js','./manifest.json','./version.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

@@ -97,3 +97,46 @@
   .action{height:40px}.action small{font-size:5.5px}
   .topHud{left:5px;right:5px}
 }
+
+
+/* PATCH 1.0.1 — richer briefing, map overlay and revised horror atmosphere */
+.briefing{position:relative;overflow:hidden}
+#menuMapPreview{display:block;width:100%;height:auto;max-height:138px;margin:12px 0 8px;border:1px solid rgba(201,188,154,.16);background:rgba(4,6,6,.68);image-rendering:auto}
+.briefingStats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:7px 0 9px}
+.briefingStats>div{padding:7px 4px;background:rgba(0,0,0,.24);border:1px solid rgba(221,214,195,.09);text-align:center}
+.briefingStats b{display:block;color:#d0b782;font-size:12px;letter-spacing:1px}
+.briefingStats small{display:block;margin-top:3px;color:#77776f;font-size:6px;letter-spacing:1px}
+.missionList{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 10px;background:rgba(0,0,0,.25);border-left:2px solid rgba(166,56,48,.65)}
+.missionList span{font-size:7px;letter-spacing:1px;color:#b5aea0}
+.mapAction{border-color:rgba(187,161,107,.4)!important}
+.mapOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);pointer-events:auto}
+.mapOverlay.visible{display:flex}
+.mapPanel{width:min(560px,96vw);max-height:calc(100dvh - 28px);overflow:auto;padding:14px;background:linear-gradient(145deg,rgba(26,29,26,.98),rgba(4,6,6,.99));border:1px solid rgba(193,170,123,.32);box-shadow:0 20px 70px #000d}
+.mapPanelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mapPanelHead small{display:block;color:#9c927e;font-size:7px;letter-spacing:1.6px}
+.mapPanelHead b{display:block;margin-top:4px;font-size:15px;letter-spacing:2px}
+.mapPanelHead button{padding:8px 11px;background:#282c26;color:#e3ddcf;border:1px solid rgba(221,214,195,.2);font-size:8px;letter-spacing:1px}
+#mapCanvas{display:block;width:100%;height:auto;max-height:60dvh;object-fit:contain;background:#090c0a;border:1px solid rgba(221,214,195,.15)}
+.mapLegend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 2px 6px}
+.mapLegend span{display:flex;align-items:center;gap:5px;color:#c3bcae;font-size:7px;letter-spacing:1px}
+.mapLegend i{width:8px;height:8px;display:inline-block;border-radius:50%}
+.legendPlayer{background:#a7d6d1;box-shadow:0 0 7px #a7d6d1}.legendThreat{background:#c4493e;box-shadow:0 0 7px #c4493e}.legendFuse{background:#c7ae70}.legendExit{background:#9cb881}
+.mapPanel>p{margin:8px 2px 0;color:#7e8078;font-size:8px;line-height:1.45}
+@media (orientation:portrait){
+ .briefing{padding:13px 14px 12px}
+ .briefing h2{margin-top:24px}
+ #menuMapPreview{max-height:112px;margin:8px 0 6px}
+ .briefingStats{margin:5px 0 7px}
+ .briefingStats>div{padding:5px 2px}
+ .briefingStats b{font-size:10px}
+ .missionList{padding:6px 8px;gap:3px}
+ .missionList span{font-size:6px}
+ .briefingDivider{margin:8px 0}
+ .briefingFoot{margin-top:8px;padding-top:7px}
+ .actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .mapOverlay{padding:9px}
+ .mapPanel{padding:10px}
+ .mapPanelHead b{font-size:13px}
+ #mapCanvas{max-height:56dvh}
+}
+@media (max-width:380px) and (orientation:portrait){#menuMapPreview{max-height:88px}.briefingStats small{font-size:5px}.missionList span{font-size:5.5px}}

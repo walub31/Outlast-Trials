@@ -1,7 +1,7 @@
 {
   "name": "OUTLAST TRIALS \u2014 Trial 001",
   "short_name": "OUTLAST TRIALS",
-  "description": "A portrait-first top-down survival horror mini-trial.",
+  "description": "A portrait-first top-down psychological survival horror mini-trial.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

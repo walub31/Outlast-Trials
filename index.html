@@ -22,7 +22,7 @@
       <header class="topHud">
         <div class="brand panel">
           <div class="brandIcon">OT<span>01</span></div>
-          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.0.0</small></div>
+          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.0.1</small></div>
         </div>
         <div class="objective panel">
           <div class="objectiveTop"><span>RECOVERY ORDER</span><strong id="fuseCount">0 / 3 FUSES</strong></div>
@@ -56,7 +56,17 @@
           <button class="action" data-action="throw"><span>↗</span><small>THROW</small></button>
           <button class="action interact" data-action="interact"><span>◎</span><small>USE</small></button>
           <button class="action" data-action="hide"><span>▣</span><small>HIDE</small></button>
+          <button class="action mapAction" data-action="map"><span>⌖</span><small>MAP</small></button>
         </div>
+      </footer>
+      <div id="mapOverlay" class="mapOverlay" aria-hidden="true">
+        <div class="mapPanel">
+          <div class="mapPanelHead"><div><small>FACILITY BLUEPRINT · FILE 001-A</small><b>PRECINCT MAP</b></div><button id="closeMapBtn" type="button">CLOSE ×</button></div>
+          <canvas id="mapCanvas" width="680" height="560" aria-label="Police station map with your location and threat location"></canvas>
+          <div class="mapLegend"><span><i class="legendPlayer"></i> YOU</span><span><i class="legendThreat"></i> COYLE</span><span><i class="legendFuse"></i> FUSE</span><span><i class="legendExit"></i> EXIT</span></div>
+          <p>Map pauses the trial while open. Close it to continue.</p>
+        </div>
+      </div>
       </footer>
     </div>
 
@@ -82,8 +92,11 @@
         <div class="briefing">
           <div class="briefingHead"><span>SUBJECT BRIEFING</span><b>FILE 001-A</b></div>
           <div class="stamp">RESTRICTED</div>
-          <h2>RECOVERY ORDER</h2>
-          <p>Locate three missing power fuses inside the precinct. Restore the basement generator and reach the loading bay exit.</p>
+          <h2>POLICE STATION</h2>
+          <p>Recover three power fuses, restart the basement generator and escape through the loading bay. The precinct is under emergency lockdown.</p>
+          <canvas id="menuMapPreview" width="420" height="190" aria-label="Police station floor plan preview"></canvas>
+          <div class="briefingStats"><div><b>01</b><small>SUBJECT</small></div><div><b>03</b><small>FUSES</small></div><div><b>09</b><small>SECTORS</small></div><div><b>15 MIN</b><small>EST. TIME</small></div></div>
+          <div class="missionList"><span>01 · SEARCH RECORDS</span><span>02 · RESTORE POWER</span><span>03 · REACH THE EXIT</span></div>
           <div class="briefingDivider"></div>
           <div class="threat"><span class="threatDot"></span><div><b>KNOWN THREAT</b><small>SERGEANT COYLE · ACTIVE PATROL</small></div></div>
           <div class="briefingFoot">KEEP YOUR DISTANCE. KEEP YOUR NOISE DOWN.</div>
@@ -99,7 +112,7 @@
         <p>Adjust your trial experience.</p>
         <div class="settingRow"><div><b>SOUND</b><small>Atmosphere, effects and footsteps</small></div><button id="soundToggleBtn" class="toggleBtn" type="button">SOUND ON</button></div>
         <div class="settingRow"><div><b>LANGUAGE</b><small>English only in this build</small></div><strong class="settingValue">ENGLISH</strong></div>
-        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.0.0</small></div><strong class="settingValue">1.0.0</strong></div>
+        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.0.1</small></div><strong class="settingValue">1.0.1</strong></div>
         <button id="checkVersionBtn" class="secondary wideBtn" type="button">CHECK FOR UPDATES</button>
         <p id="versionStatus" class="versionStatus" aria-live="polite">Update check has not been run.</p>
         <button id="backSettingsBtn" class="primary wideBtn" type="button">BACK TO MENU</button>
@@ -114,6 +127,7 @@
           <article><b>YOUR OBJECTIVE</b><p>Search the police station and recover all three power fuses. Install them in the basement generator, then escape through the loading bay.</p></article>
           <article><b>MOVEMENT</b><p>Use the left joystick to move. Tap RUN to sprint, or CROUCH to move quietly and reduce the distance at which Coyle can detect you.</p></article>
           <article><b>STAY ALIVE</b><p>Use LIGHT to control your flashlight. Tap THROW to send a bottle or brick in the direction you are facing and lure the patrol away.</p></article>
+          <article><b>MAP</b><p>Tap MAP to open the precinct blueprint. Your position, Coyle and the remaining objectives are marked. The trial pauses while the map is open.</p></article>
           <article><b>HIDE</b><p>Move close to a locker or an empty barrel and tap HIDE. Stay still while concealed. Tap HIDE again to leave.</p></article>
           <article><b>WATCH YOUR STEP</b><p>Broken glass and tripwires make noise. Coyle investigates sounds, searches your last known location and chases when he spots you.</p></article>
           <article><b>AUTOSAVE</b><p>Your progress is saved automatically on this device. Choose CONTINUE TRIAL from the main menu to resume.</p></article>

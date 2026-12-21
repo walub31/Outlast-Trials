@@ -1,6 +1,6 @@
 # OUTLAST TRIALS — Trial 001: Police Station
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Format:** HTML5 / PWA  
 **Target:** iPhone Safari / Home Screen, portrait orientation  
 **Language:** English
@@ -36,18 +36,21 @@ Recover three power fuses from Records, Holding Cells and Interrogation. Install
 - Top-down survival-horror view designed for portrait iPhone play.
 - Landscape-orientation warning screen; gameplay is portrait-only.
 - Main menu, Settings, English FAQ / How to Play.
-- Procedural atmospheric audio and sound ON/OFF setting.
+- Original synthesized sound effects for footsteps, impacts, throwables, alarms and sparse room ambience. No continuous white-noise background. Sound ON/OFF setting.
 - Installed-version display and online comparison against `version.json` on GitHub Pages.
 - Responsive layout for different iPhone screen sizes.
 - Flashlight with battery, crouching, sprint stamina and throwable distractions.
 - Hiding lockers and empty barrels, sound-reactive enemy AI, patrol and chase states.
 - Three fuses, generator objective, loading bay escape.
 - Broken-glass and tripwire hazards.
+- In-game precinct map overlay showing player position, Coyle and remaining objectives; the trial pauses while the map is open.
+- Enhanced procedural blood pools, smears, splatter and handprint decals.
+- Custom original top-down patrolman character artwork inspired by retro police-horror silhouettes.
 - Autosave using local storage and offline PWA caching after first successful load.
 
 ## Update check
 
-The Settings menu fetches `version.json` from the same GitHub Pages site. When you upload a newer build, update the version in both the game and `version.json` so the checker can compare them. The current build remains **1.0.0**.
+The Settings menu fetches `version.json` from the same GitHub Pages site. When you upload a newer build, update the version in both the game and `version.json` so the checker can compare them. The current build is **1.0.1**.
 
 ## Notes
 
