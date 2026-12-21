@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="OUTLAST TRIALS">
   <meta name="description" content="A brick-built top-down survival horror mini-trial.">
-  <title>OUTLAST TRIALS — Brick Edition · Trial 001</title>
+  <title>OUTLAST TRIALS — Brick Edition · Trial 001 · Easterman Transmission</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -22,7 +22,7 @@
       <header class="topHud">
         <div class="brand panel">
           <div class="brandIcon">OT<span>01</span></div>
-          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.4.0</small></div>
+          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.5.0</small></div>
         </div>
         <div class="objective panel">
           <div class="objectiveTop"><span>RECOVERY ORDER</span><strong id="fuseCount">0 / 3 FUSES</strong></div>
@@ -68,7 +68,7 @@
           <h1>BUILT TO SURVIVE.<br>MADE TO FRIGHTEN.</h1>
           <p class="lead">A brick-built nightmare. A locked police station.<br>One patrolman is still hunting.</p>
           <div class="titleButtons">
-            <button id="startBtn" class="primary">CHOOSE YOUR SUBJECT <span>→</span></button>
+            <button id="startBtn" class="primary">CHOOSE YOUR REAGENT <span>→</span></button>
             <button id="continueBtn" class="secondary hidden">CONTINUE TRIAL</button>
           </div>
           <div class="menuTools">
@@ -78,7 +78,7 @@
           <div class="footerTags"><span>HEADPHONES RECOMMENDED</span><span>PORTRAIT ONLY</span><span>AUTOSAVE ON</span></div>
         </div>
         <div class="briefing">
-          <div class="briefingHead"><span>SUBJECT BRIEFING</span><b>FILE 001-A</b></div>
+          <div class="briefingHead"><span>REAGENT BRIEFING</span><b>FILE 001-A</b></div>
           <div class="stamp">RESTRICTED</div>
           <h2>POLICE STATION</h2>
           <p>Recover three power fuses, restart the basement generator and escape through the loading bay. The precinct is under emergency lockdown. Every room, prop and figure is built from dark, worn toy bricks.</p>
@@ -89,7 +89,7 @@
             <div class="dioWing dioRight"><span class="dioWindow"></span><span class="dioWindow"></span><span class="dioWindow"></span><b>RECORDS</b></div>
             <div class="dioBase"></div>
           </div>
-          <div class="briefingStats"><div><b>01</b><small>SUBJECT</small></div><div><b>03</b><small>FUSES</small></div><div><b>09</b><small>SECTORS</small></div><div><b>15 MIN</b><small>EST. TIME</small></div></div>
+          <div class="briefingStats"><div><b>01</b><small>REAGENT</small></div><div><b>03</b><small>FUSES</small></div><div><b>09</b><small>SECTORS</small></div><div><b>15 MIN</b><small>EST. TIME</small></div></div>
           <div class="missionList"><span>01 · SEARCH RECORDS</span><span>02 · RESTORE POWER</span><span>03 · REACH THE EXIT</span></div>
           <div class="briefingDivider"></div>
           <div class="threat"><span class="threatDot"></span><div><b>KNOWN THREAT</b><small>LELAND COYLE · ACTIVE PATROL</small></div></div>
@@ -101,20 +101,20 @@
 
     <section id="characterScreen" class="screen">
       <div class="modal characterModal">
-        <div class="eyebrow">SUBJECT INTAKE · FILE 001-A</div>
+        <div class="eyebrow">REAGENT INTAKE · FILE 001-A</div>
         <h2>CHOOSE YOUR SURVIVOR</h2>
-        <p>Pick one of two brick-built minifigure subjects. Your choice is saved with the trial.</p>
+        <p>Select one of two brick-built Reagents. Your choice is saved with the trial.</p>
         <div class="characterChoices">
           <button class="characterCard selected" type="button" data-skin="male" aria-pressed="true">
             <div class="figPreview maleFig"><i class="figHair"></i><i class="figHead"></i><i class="figBody"></i><i class="figArm left"></i><i class="figArm right"></i><i class="figLeg left"></i><i class="figLeg right"></i><i class="figStud"></i></div>
-            <div class="characterCopy"><b>SUBJECT A</b><small>MALE SURVIVOR</small><em>SELECTED</em></div>
+            <div class="characterCopy"><b>REAGENT A</b><small>MALE REAGENT</small><em>SELECTED</em></div>
           </button>
           <button class="characterCard" type="button" data-skin="female" aria-pressed="false">
             <div class="figPreview femaleFig"><i class="figHair"></i><i class="figHead"></i><i class="figBody"></i><i class="figArm left"></i><i class="figArm right"></i><i class="figLeg left"></i><i class="figLeg right"></i><i class="figStud"></i></div>
-            <div class="characterCopy"><b>SUBJECT B</b><small>FEMALE SURVIVOR</small><em>SELECT</em></div>
+            <div class="characterCopy"><b>REAGENT B</b><small>FEMALE REAGENT</small><em>SELECT</em></div>
           </button>
         </div>
-        <div class="characterHint">BOTH SUBJECTS SHARE THE SAME ABILITIES AND STORY.</div>
+        <div class="characterHint">BOTH REAGENTS SHARE THE SAME ABILITIES AND STORY.</div>
         <button id="beginSelectedBtn" class="primary wideBtn" type="button">BEGIN TRIAL <span>→</span></button>
         <button id="backCharacterBtn" class="secondary wideBtn" type="button">BACK TO MAIN MENU</button>
       </div>
@@ -127,7 +127,7 @@
           <div class="crtShell">
             <div class="crtGlass">
               <div class="crtPicture">
-                <div class="crtHeader"><span>MURKOFF CORPORATION</span><b>SHINYALA FACILITY</b></div>
+                <div class="crtHeader"><span>MURKOFF CORPORATION</span><b>SINYALA FACILITY</b></div>
                 <div class="doctorSilhouette" aria-hidden="true">
                   <div class="doctorChair"></div>
                   <div class="doctorTorso"></div>
@@ -136,7 +136,7 @@
                   <div class="doctorArm doctorArmLeft"></div><div class="doctorArm doctorArmRight"></div>
                   <div class="doctorDesk"></div>
                 </div>
-                <div class="crtLowerThird"><small>DR. HENDRICK J. EASTERMAN</small><b>PROGRAM DIRECTOR</b></div>
+                <div class="crtLowerThird"><small>DR. EASTERMAN</small><b>PROGRAM DIRECTOR</b></div>
                 <div class="crtScanlines"></div><div class="crtFlicker"></div><div class="crtVignette"></div>
                 <div class="crtCorner">REC <i></i></div>
               </div>
@@ -146,10 +146,10 @@
           <div class="crtStand"></div>
         </div>
         <div class="transmissionCopy">
-          <div class="eyebrow">DR. HENDRICK JOLIET EASTERMAN · RECORDED BRIEFING</div>
+          <div class="eyebrow">DR. EASTERMAN · RECORDED BRIEFING</div>
           <h2>YOUR TREATMENT CONTINUES.</h2>
           <p id="briefingText" aria-live="polite">Establishing secure transmission…</p>
-          <div class="transmissionMeta"><span>TRIAL 001</span><span>POLICE STATION</span><span>SUBJECT: <b id="briefingSubject">A</b></span></div>
+          <div class="transmissionMeta"><span>TRIAL 001</span><span>POLICE STATION</span><span>REAGENT: <b id="briefingSubject">A</b></span></div>
         </div>
         <button id="missionContinueBtn" class="primary transmissionContinue" type="button">CONTINUE <span>→</span></button>
         <div class="broadcastFooter">YOUR PROGRESS IS BEING OBSERVED. DO NOT DISAPPOINT US.</div>
@@ -158,12 +158,12 @@
 
     <section id="settingsScreen" class="screen">
       <div class="modal settingsModal">
-        <div class="eyebrow">SUBJECT CONFIGURATION</div>
+        <div class="eyebrow">REAGENT CONFIGURATION</div>
         <h2>SETTINGS</h2>
         <p>Adjust your trial experience.</p>
         <div class="settingRow"><div><b>SOUND</b><small>Atmosphere, effects and footsteps</small></div><button id="soundToggleBtn" class="toggleBtn" type="button">SOUND ON</button></div>
         <div class="settingRow"><div><b>LANGUAGE</b><small>English only in this build</small></div><strong class="settingValue">ENGLISH</strong></div>
-        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.4.0</small></div><strong class="settingValue">1.4.0</strong></div>
+        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.5.0</small></div><strong class="settingValue">1.5.0</strong></div>
         <button id="checkVersionBtn" class="secondary wideBtn" type="button">CHECK FOR UPDATES</button>
         <p id="versionStatus" class="versionStatus" aria-live="polite">Update check has not been run.</p>
         <button id="backSettingsBtn" class="primary wideBtn" type="button">BACK TO MENU</button>
@@ -172,7 +172,7 @@
 
     <section id="faqScreen" class="screen">
       <div class="modal faqModal">
-        <div class="eyebrow">SUBJECT ORIENTATION</div>
+        <div class="eyebrow">REAGENT ORIENTATION</div>
         <h2>HOW TO PLAY</h2>
         <div class="faqContent">
           <article><b>YOUR OBJECTIVE</b><p>Search the police station and recover all three power fuses. Install them in the basement generator, then escape through the loading bay.</p></article>
@@ -190,10 +190,10 @@
       <div class="modal"><div class="eyebrow">TRIAL SUSPENDED</div><h2>TAKE A BREATH.</h2><p>The station is still waiting.</p><button id="resumeBtn" class="primary">RESUME TRIAL <span>→</span></button><button id="restartBtn" class="secondary">RESTART TRIAL</button></div>
     </section>
     <section id="failScreen" class="screen">
-      <div class="modal"><div class="eyebrow danger">SUBJECT TERMINATED</div><h2>TRIAL FAILED</h2><p>Sergeant Coyle caught you. The recovery order remains incomplete.</p><button id="retryBtn" class="primary">TRY AGAIN <span>↻</span></button></div>
+      <div class="modal"><div class="eyebrow danger">REAGENT TERMINATED</div><h2>TRIAL FAILED</h2><p>Sergeant Coyle caught you. The recovery order remains incomplete.</p><button id="retryBtn" class="primary">TRY AGAIN <span>↻</span></button></div>
     </section>
     <section id="completeScreen" class="screen">
-      <div class="modal"><div class="eyebrow success">RECOVERY ORDER COMPLETE</div><h2>YOU MADE IT OUT.</h2><p id="completionText">Trial 001 cleared.</p><div class="completionStamp">SUBJECT RELEASED<br><b>001</b></div><button id="againBtn" class="primary">PLAY AGAIN <span>↻</span></button></div>
+      <div class="modal"><div class="eyebrow success">RECOVERY ORDER COMPLETE</div><h2>YOU MADE IT OUT.</h2><p id="completionText">Trial 001 cleared.</p><div class="completionStamp">REAGENT RELEASED<br><b>001</b></div><button id="againBtn" class="primary">PLAY AGAIN <span>↻</span></button></div>
     </section>
     <section id="rotateScreen" class="rotateScreen"><div class="rotateIcon">▯<span>↻</span></div><b>PLEASE USE PORTRAIT MODE</b><p>OUTLAST TRIALS · BRICK EDITION is designed to be played upright.</p></section>
   </main>

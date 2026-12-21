@@ -1,10 +1,11 @@
 # OUTLAST TRIALS — Brick Edition · Trial 001: Police Station
 
-**Version:** 1.4.0  
+**Version:** 1.5.0  
 **Format:** HTML5 / PWA  
-**Target:** iPhone Safari / Home Screen, portrait orientation  
+**Target:** iPhone Safari / Home Screen and Android Chrome / Installable PWA  
+**Orientation:** Portrait  
 **Language:** English  
-**Visual style:** Dark, toy-brick minifigure horror with glossy plastic, studs and moulded character pieces
+**Visual style:** Dark, glossy toy-brick/minifigure survival horror
 
 ## Upload to GitHub Pages
 
@@ -13,17 +14,21 @@
 3. Upload/replace those files directly in the root of your GitHub repository.
 4. Do not create an `assets` folder or another project folder. Every required file is at the repository root.
 5. In GitHub, open **Settings → Pages** and publish from the desired branch and `/ (root)`.
-6. Open the published URL in Safari on the iPhone. Use portrait orientation and choose **Add to Home Screen** from the Share menu.
+6. Open the published URL in Safari on iPhone or Chrome on Android. Add it to the Home Screen / Install app for the best full-screen experience.
 
-## Version 1.4.0 changes
+## Version 1.5.0 changes
 
-- Stronger toy-brick finish across the main menu, mission panels, controls, props and environment: glossy moulded plastic, rounded brick edges, studded surfaces and a miniature police-station diorama.
-- Survivor and Sergeant Leland Coyle are drawn as articulated minifigure-style characters with cylindrical yellow heads, printed torsos, hair/cap pieces, C-shaped hands and separate legs.
-- Actual walk, creep and sprint animation cycles: alternating leg stride, counter-swinging arms, body bob and faster cadence while sprinting. Coyle also has a moving patrol/chase cycle.
-- Removed the MAP button, map overlay and map instructions. Objectives are delivered through the pre-trial broadcast and the in-game recovery order HUD.
-- Added a pre-trial CRT broadcast featuring an original, shadowed brick-built doctor presentation labelled Dr. Hendrick Joliet Easterman. The briefing text types onto the screen; compatible browsers may read it with the device's English text-to-speech voice when sound is enabled. Captions remain available if speech synthesis is unavailable.
-- Simplified in-trial controls to three large actions: ACTION, THROW and LIGHT. Movement stick pressure controls quiet movement and sprinting.
-- Retained two selectable survivor skins, autosave, sound settings and the automatic PWA update system.
+- Rebuilt the Dr. Easterman mission transmission to occupy the full device viewport, including safe-area-aware top and bottom padding. It adapts to short, tall, narrow and wide portrait displays, with internal scrolling only as a fallback on very short screens.
+- Simplified all broadcast labels to **DR. EASTERMAN**. Removed the long-form name from the on-screen television labels.
+- Corrected the facility label to **SINYALA FACILITY**. The top-right TV indicator remains a simple **REC** indicator with a recording light.
+- Updated player terminology to **REAGENT**, the term used in official Outlast Trials communication, replacing Subject/Agent labels in player-facing menus and mission metadata.
+- Expanded the recorded briefing with psychological-conditioning language: the Reagent's former identity is framed as a burden and obedience as a sign of recovery, while retaining the practical mission objectives.
+- Updated the optional English device text-to-speech preference to favour a deeper, measured voice where the platform exposes a suitable English voice. Actual voice availability and timbre depend on the iPhone/Android system voice catalog; this build does not contain the original game's voice recording or reproduce its voice actor.
+- Preserved the Brick Edition minifigures, movement animations, Police Station mission, three-action mobile controls, autosave and PWA automatic-update flow.
+
+## Recorded mission briefing
+
+The Reagent is instructed to recover three power fuses from Records, Holding Cells and Interrogation, restart the basement generator and reach the loading bay while avoiding Sergeant Leland Coyle. Dr. Easterman's transmission adds a short psychological-conditioning message before **CONTINUE** starts the trial. The in-game HUD repeats the active recovery order; no floorplan overlay is required.
 
 ## Controls
 
@@ -33,19 +38,14 @@
 - LIGHT: toggle the flashlight.
 - Pause icon: pause and save.
 
-Keyboard testing: WASD / arrow keys to move, Shift to sprint, E / Enter to interact, Space to throw, P / Escape to pause.
-
-## Recorded mission briefing
-
-The new trial begins with a CRT broadcast and a short briefing. The message instructs the subject to recover three power fuses from Records, Holding Cells and Interrogation, restart the basement generator and escape through the loading bay while avoiding Sergeant Leland Coyle. Press **CONTINUE** to enter the trial. The in-game HUD repeats the active objective, so no floorplan is needed.
-
 ## Automatic updates
 
-The app checks for new Service Worker and version metadata on launch, when returning to the foreground and when the device comes online. The Settings screen also has **CHECK FOR UPDATES**. For every release, update `version.json`, `CURRENT_VERSION` in `game.js` and `update-manager.js`, the visible build number in `index.html`, and the versioned cache name in `service-worker.js`. iOS can defer checks while the Home Screen app is suspended; the check runs when it next resumes.
+The app checks for new Service Worker and version metadata on launch, when returning to the foreground and when the device comes online. The Settings screen also has **CHECK FOR UPDATES**. For every release, update `version.json`, `CURRENT_VERSION` in `game.js` and `update-manager.js`, the visible build number in `index.html`, and the versioned cache name in `service-worker.js`. iOS and Android can defer checks while the Home Screen app is suspended; the check runs when it next resumes.
 
 ## Technical notes
 
 - All game artwork is drawn procedurally in Canvas/CSS; no remote assets or asset folders are required.
-- Footsteps, doors, impacts, generator and CRT broadcast sounds are synthesized locally with Web Audio after the first user interaction. The doctor briefing can use the device's own speech synthesis if available and enabled.
-- Progress and selected character are stored locally on the device.
+- Footsteps, doors, impacts, generator and CRT broadcast sounds are synthesized locally with Web Audio after the first user interaction.
+- The Dr. Easterman briefing can use the device's English text-to-speech voice if available and enabled. A system male-sounding voice is preferred by name where possible, but browsers do not guarantee a voice gender or the exact same voice across devices. The original game's actor recording is not included.
+- Progress and selected Reagent skin are stored locally on the device.
 - This private fan-inspired tribute build uses original procedural artwork and does not contain original game assets, models or voice recordings.

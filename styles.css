@@ -232,3 +232,122 @@ button{font-family:inherit;touch-action:manipulation}
 /* No in-trial floorplan: objectives are delivered by the recorded briefing and HUD. */
 .actions{grid-template-columns:repeat(3,minmax(0,1fr));max-width:178px}
 @media (orientation:portrait){.actions{grid-template-columns:repeat(3,minmax(0,1fr));max-width:178px}}
+
+
+/* VERSION 1.5.0 — full-viewport Murkoff broadcast and Reagent terminology */
+#missionBriefingScreen.screen.visible{
+  display:flex;
+  align-items:stretch;
+  justify-content:stretch;
+  overflow:hidden;
+  padding:0;
+}
+#missionBriefingScreen .broadcastStage{
+  width:100%;
+  height:100%;
+  min-height:100dvh;
+  max-height:none;
+  max-width:none;
+  margin:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  padding: max(12px, env(safe-area-inset-top)) clamp(16px, 4vw, 42px) max(14px, env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:stretch;
+  gap:clamp(8px, 1.45vh, 17px);
+  text-align:left;
+  background:
+    radial-gradient(ellipse at 50% 21%, rgba(108,105,73,.18), transparent 43%),
+    radial-gradient(ellipse at 50% 100%, rgba(25,36,29,.7), transparent 55%),
+    linear-gradient(160deg, #121a15 0%, #080c09 54%, #030504 100%);
+}
+#missionBriefingScreen .broadcastTop{
+  flex:none;
+  width:100%;
+  min-height:20px;
+  font-size:clamp(7px, 1.05vh, 9px);
+  letter-spacing:clamp(1px, .28vw, 1.7px);
+}
+#missionBriefingScreen .broadcastTop b{font-size:clamp(6px, .92vh, 8px);letter-spacing:1px}
+#missionBriefingScreen .crtSet{
+  flex:0 1 auto;
+  width:min(620px, 100%);
+  margin:clamp(5px, 1.5vh, 15px) auto clamp(4px, 1vh, 10px);
+}
+#missionBriefingScreen .crtPicture{
+  height:clamp(185px, 28vh, 310px);
+  max-height:34vh;
+}
+#missionBriefingScreen .doctorSilhouette{
+  transform:translateX(-50%) scale(clamp(.9, 1.15, 1.18));
+  transform-origin:bottom center;
+}
+#missionBriefingScreen .transmissionCopy{
+  flex:0 0 auto;
+  width:min(680px, 100%);
+  max-width:680px;
+  margin:0 auto;
+  text-align:left;
+}
+#missionBriefingScreen .transmissionCopy .eyebrow{
+  font-size:clamp(7px, 1.05vh, 9px);
+  letter-spacing:clamp(1px, .28vw, 1.8px);
+}
+#missionBriefingScreen .transmissionCopy h2{
+  margin:clamp(6px, 1.1vh, 11px) 0;
+  font-size:clamp(20px, 5.4vw, 30px);
+  line-height:1.08;
+  letter-spacing:clamp(1px, .28vw, 2px);
+}
+#missionBriefingScreen .transmissionCopy p{
+  min-height:0;
+  margin:0;
+  color:#d5cbb7;
+  font-size:clamp(12px, 1.75vh, 16px);
+  line-height:1.57;
+  letter-spacing:.12px;
+  max-width:760px;
+}
+#missionBriefingScreen .transmissionMeta{
+  margin-top:clamp(9px, 1.6vh, 15px);
+  padding-top:clamp(8px, 1.25vh, 12px);
+  font-size:clamp(7px, .95vh, 9px);
+  gap:8px 18px;
+}
+#missionBriefingScreen .transmissionContinue{
+  flex:none;
+  width:min(680px, 100%);
+  height:clamp(48px, 6.4vh, 58px);
+  align-self:center;
+  margin:clamp(3px, .6vh, 8px) auto 0;
+  font-size:clamp(10px, 1.3vh, 12px);
+}
+#missionBriefingScreen .broadcastFooter{
+  flex:none;
+  width:100%;
+  margin:0 auto;
+  padding-bottom:2px;
+  text-align:center;
+  font-size:clamp(6px, .85vh, 8px);
+  letter-spacing:clamp(.8px, .24vw, 1.5px);
+}
+@media (max-height:740px){
+  #missionBriefingScreen .broadcastStage{gap:7px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom))}
+  #missionBriefingScreen .crtSet{margin:2px auto 3px}
+  #missionBriefingScreen .crtPicture{height:clamp(145px,24vh,195px);max-height:26vh}
+  #missionBriefingScreen .transmissionCopy h2{margin:4px 0;font-size:clamp(18px,4.8vw,25px)}
+  #missionBriefingScreen .transmissionCopy p{font-size:clamp(11px,1.65vh,13px);line-height:1.48}
+  #missionBriefingScreen .transmissionMeta{margin-top:6px;padding-top:6px}
+  #missionBriefingScreen .transmissionContinue{height:44px;margin-top:1px}
+}
+@media (min-width:700px){
+  #missionBriefingScreen .broadcastStage{padding-left:max(34px,calc((100vw - 760px)/2));padding-right:max(34px,calc((100vw - 760px)/2))}
+}
+@media (prefers-reduced-motion:reduce){
+  #missionBriefingScreen .crtFlicker{animation:none}
+}

@@ -1,8 +1,8 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "name": "OUTLAST TRIALS \u00b7 BRICK EDITION",
   "trial": "001",
   "map": "POLICE STATION",
   "update_mode": "service-worker-auto",
-  "release_notes": "Articulated minifigure walk/run animations, brighter toy-plastic LEGO-like brick finish, removed map overlay, Dr. Easterman-style CRT mission briefing, captioned and optional device TTS briefing, simplified three-action controls."
+  "release_notes": "Full-screen responsive Murkoff briefing for iPhone and Android; Dr. Easterman labels simplified; correct Sinyala Facility text; Reagent terminology aligned with The Outlast Trials; expanded psychological-conditioning briefing; deeper measured English system TTS preference; preserved Brick Edition visuals, mission flow, autosave and automatic updates."
 }
