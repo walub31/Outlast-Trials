@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.2.0';
+const VERSION='0.2.1';
 const subjects=[
 {id:'coyle',name:'Sergeant Leland Coyle',short:'COYLE',tag:'THE POLICEMAN',description:'Ein korrupter Sergeant. Lederuniform, Polizeimütze und ein elektrisch verstärkter Schlagstock.',strength:66,skill:46,portrait:'./assets/characters/coyle.svg'},
 {id:'gooseberry',name:'Mother Gooseberry',short:'GOOSEBERRY',tag:'THE DOCTOR',description:'Phyllis Futterman – eine verstörende Kinder-Show-Ikone mit Doctor Futterman an ihrer Seite.',strength:73,skill:58,portrait:'./assets/characters/gooseberry.svg'},
@@ -18,7 +18,7 @@ const save=()=>{try{localStorage.setItem('murkoffArmWrestling',JSON.stringify({w
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderRoster(){
  $('opponentGrid').innerHTML=subjects.map(s=>'<button class="opponent-card '+(state.selected===s.id?'selected':'')+'" data-subject="'+s.id+'" aria-pressed="'+(state.selected===s.id)+'"><div class="portrait"><img src="'+s.portrait+'" alt="'+safe(s.name)+'"></div><span class="card-info"><strong class="card-name">'+safe(s.name.replace('Sergeant ',''))+'</strong><span class="card-role">'+s.tag+'</span><span class="difficulty"><span style="width:'+s.strength+'%"></span></span></span></button>').join('');
- $('opponentGrid').querySelectorAll('[data-subject]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.subject;renderRoster();}));
+ $('opponentGrid').querySelectorAll('[data-subject]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.subject;renderRoster();if(state.online?.connected){send({type:'hello',id:state.online.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT',character:state.selected});}}));
  const s=subject();$('selectedPortrait').src=s.portrait;$('selectedPortrait').alt=s.name;$('selectedName').textContent=s.name.toUpperCase();$('selectedDescription').textContent=s.description;$('selectedRating').innerHTML='THREAT<br><b>'+s.strength+'</b>';$('rosterCount').textContent='06 SUBJECTS';
 }
 function setMode(m){state.mode=m;const solo=m==='solo';$('soloModeButton').classList.toggle('active',solo);$('onlineModeButton').classList.toggle('active',!solo);$('soloModeButton').setAttribute('aria-selected',String(solo));$('onlineModeButton').setAttribute('aria-selected',String(!solo));$('soloPanel').classList.toggle('hidden',!solo);$('onlinePanel').classList.toggle('hidden',solo);$('startButton').classList.toggle('hidden',!solo);$('rosterHeading').textContent=solo?'Wähle deinen Gegner':'Wähle deinen Charakter';$('selectionDetail').querySelector('.micro-label').textContent=solo?'SELECTED PRIME ASSET':'YOUR FIGHTER';}
@@ -141,6 +141,6 @@ $('rematchButton').addEventListener('click',()=>{if(state.mode==='online'&&state
 $('chooseAgainButton').addEventListener('click',()=>{closePeer();showScreen('homeScreen');});$('createRoomButton').addEventListener('click',createRoom);$('showJoinButton').addEventListener('click',()=>{$('guestStep').classList.remove('hidden');$('hostStep').classList.add('hidden');});
 $('prepareAnswerButton').addEventListener('click',prepareJoin);$('connectHostButton').addEventListener('click',connectHost);$('onlineStartButton').addEventListener('click',()=>{if(state.online?.role==='host'&&state.online.remote)showOnlineMatch();});
 $('copyOfferButton').addEventListener('click',()=>copy($('offerCodeOutput').value));$('copyAnswerButton').addEventListener('click',()=>copy($('answerCodeOutput').value));
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.running){stopLoop();state.paused=true;$('roundFeedback').textContent='MATCH PAUSIERT · APP IM HINTERGRUND';$('timingTitle').textContent='Pause durch Murkoff.';$('timingHint').textContent='Tippe auf Fortsetzen, wenn du zurück bist.';$('tapButton').disabled=true;$('nextRoundButton').classList.remove('hidden');$('nextRoundButton').disabled=false;$('nextRoundButton').textContent='FORTSETZEN · RUNDE NEU STARTEN →';}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.running&&state.mode!=='online'){stopLoop();state.paused=true;$('roundFeedback').textContent='MATCH PAUSIERT · APP IM HINTERGRUND';$('timingTitle').textContent='Pause durch Murkoff.';$('timingHint').textContent='Tippe auf Fortsetzen, wenn du zurück bist.';$('tapButton').disabled=true;$('nextRoundButton').classList.remove('hidden');$('nextRoundButton').disabled=false;$('nextRoundButton').textContent='FORTSETZEN · RUNDE NEU STARTEN →';}});
 $('versionLabel').textContent='v'+VERSION;$('footerVersion').textContent='VERSION '+VERSION;renderRoster();setMode('solo');
 })();

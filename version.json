@@ -1,8 +1,18 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.2.1",
+      "date": "2026-12-22",
+      "changes": [
+        "Reagent-Avatar ersetzt und Charakterdateien kontrolliert",
+        "Hintergrundebenen der animierten Arena korrigiert",
+        "Online-Duelle laufen bei App-Wechsel ohne lokale Pausenschleife weiter",
+        "Charakterwahl wird während einer bestehenden P2P-Verbindung synchronisiert"
+      ]
+    },
     {
       "version": "0.2.0",
       "date": "2026-12-22",

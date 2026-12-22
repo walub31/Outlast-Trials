@@ -2,7 +2,7 @@
 
 Ein inoffizielles Fanprojekt für ein eigenständiges Armdrück-Spiel im Look eines düsteren, industriellen Murkoff-Sleep-Rooms.
 
-**Version:** 0.2.0  
+**Version:** 0.2.1  
 **Plattform:** HTML5 / PWA · iPhone · Android · Desktop-Browser  
 **Sprache:** Deutsch · **Ausrichtung:** Hochkant
 
@@ -39,6 +39,10 @@ Der Code implementiert WebRTC-P2P ohne zentralen Signalisierungs-, Lobby- oder T
 Vor einem Release sind Browser-/Gerätetests auf iOS Safari, Android Chrome und Desktop sowie Tests mit zwei separaten Geräten/Netzwerken erforderlich. Ein erfolgreicher GitHub-Commit ist kein Ersatz für diese Tests.
 
 ## Versionshistorie
+### 0.2.1 — 22.12.2026
+- Arena-Layering, Reagent-Avatar und Online-Hintergrundverhalten korrigiert
+- Charakterauswahl wird mit Peer synchronisiert
+
 ### 0.2.0 — 22.12.2026
 - Sleep-Room-Redesign, Charakterillustrationen und Animationen
 - Direkter 1-gegen-1-WebRTC-Modus
