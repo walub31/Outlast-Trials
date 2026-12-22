@@ -1,5 +1,5 @@
-const CACHE_NAME='murkoff-arm-wrestling-v0-5-2';
-const APP_SHELL=['./','./index.html','./styles.css','./game.js','./update-manager.js','./manifest.json','./icon.svg','./version.json','./assets/sleep-room.svg','./assets/arm-wrestling-menu.webp','./assets/characters/reagent.svg','./assets/characters/coyle.webp','./assets/characters/gooseberry.webp','./assets/characters/franco.webp','./assets/characters/kress.webp','./assets/characters/liliya.webp','./assets/characters/whitehorn.webp'];
+const CACHE_NAME='murkoff-arm-wrestling-v0-5-3';
+const APP_SHELL=['./','./index.html','./styles.css','./game.js','./update-manager.js','./manifest.json','./icon.svg','./version.json','./assets/sleep-room.svg','./assets/arm-wrestling-menu.webp','./assets/menu-background.webp','./assets/characters/reagent.svg','./assets/characters/coyle.webp','./assets/characters/gooseberry.webp','./assets/characters/franco.webp','./assets/characters/kress.webp','./assets/characters/liliya.webp','./assets/characters/whitehorn.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting();});

@@ -2,7 +2,7 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.5.2  
+**Version:** 0.5.3  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
@@ -37,7 +37,9 @@ This GitHub Pages app does not have a central backend or public matchmaking serv
 JavaScript syntax, menu button references, screen IDs, version alignment, portrait manifest setting and cached local asset paths are checked statically. Device-level visual testing on iOS Safari and Android Chrome is still required.
 
 ## Version history
-### 0.5.2
+### 0.5.3
+- Replaced the title-screen background with a full-screen portrait arm-wrestling scene focused on the two fighters and Murkoff table.
+- Restyled the main menu to follow the supplied reference while leaving multiplayer and other screens separate.
 - Corrected the menu backdrop upload to use the verified WebP asset.
 - Main menu composition aligned to the supplied portrait reference.
 - Removed the download icon from the menu.

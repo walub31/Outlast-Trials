@@ -198,3 +198,48 @@
 @media(min-width:650px){.main-menu-stage{max-width:620px;margin:0 auto;box-shadow:0 0 60px #000}.main-menu-actions{width:365px;bottom:7%}}
 @media(max-height:730px){.main-menu-stage{min-height:590px}.main-menu-title{top:10.4%}.main-menu-actions{bottom:6%;gap:7px}.main-menu-button{height:43px}}
 @media(max-width:370px){.main-menu-logo{left:4%;top:2.4%}.main-menu-logo strong{font-size:35px}.main-menu-murkoff{right:4%;top:2.4%}.main-menu-title{top:11.5%;font-size:21px;padding:6px 12px}.main-menu-actions{width:77%;bottom:7%;gap:7px}.main-menu-button{height:43px;grid-template-columns:35px 1fr;padding:0 9px}.menu-button-label{font-size:20px}}
+
+/* v0.5.3 — cinematic portrait main menu based on the approved reference */
+.main-menu-stage{position:relative;width:100%;height:100svh;min-height:650px;overflow:hidden;background:#050b07}
+.main-menu-backdrop{
+ position:absolute;inset:0;
+ background-image:
+  linear-gradient(180deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.02) 36%,rgba(0,0,0,.08) 57%,rgba(0,0,0,.48) 100%),
+  url('./assets/menu-background.webp');
+ background-size:cover;background-position:center center;background-repeat:no-repeat;
+}
+.main-menu-stage:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,#00000010 4px),radial-gradient(ellipse at center,transparent 37%,#0007 100%);
+}
+.main-menu-branding{position:absolute;inset:0;z-index:3;pointer-events:none}
+.main-menu-logo{left:5%;top:2.2%;color:#e7e8d8;text-shadow:0 2px 6px #000,0 0 16px #000}
+.main-menu-murkoff{right:5%;top:2.3%;color:#d9ddcf;text-shadow:0 2px 8px #000}
+.main-menu-title{
+ position:absolute;left:50%;top:13%;transform:translateX(-50%) rotate(-1.5deg);
+ white-space:nowrap;padding:7px 18px 5px;background:#b9b49b;color:#171a13;
+ border:2px solid #e8e1c8;box-shadow:0 4px 14px #000b;
+ font:900 clamp(21px,6.3vw,35px)/1 var(--display);letter-spacing:2.1px;
+}
+.main-menu-actions{
+ position:absolute;z-index:5;left:50%;bottom:7.3%;transform:translateX(-50%);
+ width:min(73%,390px);display:grid;gap:8px;margin:0;
+}
+.main-menu-button{
+ width:100%;height:clamp(46px,5.8vh,58px);
+ border:1px solid #b7c0a8c9;border-radius:4px;
+ background:linear-gradient(105deg,rgba(5,13,8,.93),rgba(12,21,14,.91));
+ color:#e5e6d9;box-shadow:0 4px 14px #000a,inset 0 1px #ffffff18;
+}
+.main-menu-button.featured{
+ background:linear-gradient(105deg,rgba(216,210,183,.97),rgba(160,166,141,.96));
+ border-color:#eee7ce;color:#171b14;
+}
+.menu-icon{color:#e1e4d7}
+.main-menu-button.featured .menu-icon{color:#20251c}
+.menu-button-label{color:#e3e5d9}
+.main-menu-button.featured .menu-button-label{color:#1b2018}
+.menu-version{left:3.2%;bottom:2.5%;color:#c8cdbd;text-shadow:0 2px 6px #000}
+@media(min-width:650px){.main-menu-stage{max-width:620px;margin:0 auto}.main-menu-actions{width:365px;bottom:7.1%}}
+@media(max-height:730px){.main-menu-title{top:12%}.main-menu-actions{bottom:6%;gap:7px}.main-menu-button{height:43px}}
+@media(max-width:370px){.main-menu-logo{left:4%;top:2.4%}.main-menu-murkoff{right:4%;top:2.4%}.main-menu-title{top:12.5%;font-size:20px;padding:6px 12px}.main-menu-actions{width:77%;bottom:7%;gap:7px}.main-menu-button{height:42px}.menu-button-label{font-size:20px}}

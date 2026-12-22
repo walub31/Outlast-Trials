@@ -1,8 +1,18 @@
 {
-  "version": "0.5.2",
+  "version": "0.5.3",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.5.3",
+      "date": "2026-12-23",
+      "changes": [
+        "Replaced the main-menu background with a full-height portrait arm-wrestling scene featuring the two fighters, clasped hands, Murkoff table, spectators and CRT monitor",
+        "Restyled the title screen to keep the large cinematic artwork as the focus, with Outlast Trials and Murkoff branding above four functional menu buttons",
+        "Kept the Multiplayer, Characters, Settings and gameplay screens separate and unchanged",
+        "Kept portrait-only behaviour, English-only UI, no sound playback and the Settings copyright notice"
+      ]
+    },
     {
       "version": "0.5.2",
       "date": "2026-12-23",
