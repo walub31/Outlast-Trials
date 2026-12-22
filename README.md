@@ -1,8 +1,8 @@
-# OUTLAST TRIALS — SLEEP ROOM ARM WRESTLING
+# THE OUTLAST TRIALS — ARM WRESTLING
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.5.3  
+**Version:** 0.5.4  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
@@ -13,9 +13,9 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Ro
 - Original gritty arm-wrestling artwork fills the screen.
 - OUTLAST TRIALS branding at upper left and MURKOFF CORPORATION at upper right.
 - Four simple menu entries: Play, Multiplayer, Characters and Settings.
-- Version number at lower left.
-- No download button on the main menu.
-- Copyright and fan-project notice are located inside Settings.
+- Centered vertical title, four central menu buttons and Zen Idle-style copyright/version/update footer.
+- High-resolution portrait main-menu artwork; no pinch-to-zoom; portrait only.
+- Settings also contains the full copyright and fan-project notice.
 
 ## Game modes
 - Solo Therapy: continuous arm-wrestling struggle against a selected Prime Asset.
@@ -37,7 +37,11 @@ This GitHub Pages app does not have a central backend or public matchmaking serv
 JavaScript syntax, menu button references, screen IDs, version alignment, portrait manifest setting and cached local asset paths are checked statically. Device-level visual testing on iOS Safari and Android Chrome is still required.
 
 ## Version history
-### 0.5.3
+### 0.5.4
+- Centered vertical title stack and clean portrait main-menu layout.
+- High-resolution 640 × 1352 menu artwork displayed without cropping.
+- Zen Idle-style copyright footer, version number and manual update-check button.
+- iOS gesture zoom disabled; portrait-only behaviour retained.
 - Replaced the title-screen background with a full-screen portrait arm-wrestling scene focused on the two fighters and Murkoff table.
 - Restyled the main menu to follow the supplied reference while leaving multiplayer and other screens separate.
 - Corrected the menu backdrop upload to use the verified WebP asset.

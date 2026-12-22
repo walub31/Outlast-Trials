@@ -1,8 +1,20 @@
 {
-  "version": "0.5.3",
+  "version": "0.5.4",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.5.4",
+      "date": "2026-12-23",
+      "changes": [
+        "Rebuilt the title screen as a clean centered vertical wordmark: THE / OUTLAST / TRIALS / ARM WRESTLING",
+        "Added high-resolution 640 × 1352 portrait menu artwork and displayed the full image without cover cropping",
+        "Removed split top-corner branding and aligned all four menu buttons centrally",
+        "Added a Zen Idle-style centered copyright footer with version and a manual update-check button",
+        "Disabled iOS gesture zoom and retained portrait-only orientation",
+        "Kept English-only interface, no sound playback, Settings copyright and existing multiplayer/gameplay screens"
+      ]
+    },
     {
       "version": "0.5.3",
       "date": "2026-12-23",

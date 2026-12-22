@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d0a"><meta name="description" content="Unofficial fan-made arm-wrestling game set in the dark Murkoff Sleep Room.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d0a"><meta name="description" content="THE OUTLAST TRIALS™ — ARM WRESTLING. Unofficial portrait fan project.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>OUTLAST TRIALS — SLEEP ROOM ARM WRESTLING</title>
+<title>THE OUTLAST TRIALS™ — ARM WRESTLING</title>
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,18 +15,26 @@
 <section id="homeScreen" class="screen home-screen">
  <div class="main-menu-stage">
   <div class="main-menu-backdrop" aria-hidden="true"></div>
-  <div class="main-menu-branding">
-   <div class="main-menu-logo" aria-label="The Outlast Trials"><span>THE</span><strong>OUTLAST</strong><b>TRIALS™</b></div>
-   <div class="main-menu-murkoff" aria-label="Murkoff Corporation"><span class="murkoff-mark" aria-hidden="true"><i></i></span><b>MURKOFF</b><small>CORPORATION</small></div>
-   <div class="main-menu-title">ARM WRESTLING</div>
-  </div>
+  <header class="main-menu-branding" aria-label="The Outlast Trials Arm Wrestling">
+   <div class="main-menu-wordmark">
+    <span class="wordmark-the">THE</span><strong class="wordmark-outlast">OUTLAST</strong>
+    <span class="wordmark-trials">TRIALS™</span><h1 class="main-menu-title">ARM WRESTLING</h1>
+   </div>
+  </header>
   <nav class="main-menu-actions" aria-label="Main menu">
    <button id="startButton" class="main-menu-button featured" type="button"><span class="menu-icon" aria-hidden="true">▶</span><span class="menu-button-label">PLAY</span></button>
-   <button id="onlineMenuButton" class="main-menu-button" type="button"><span class="menu-icon two-person-icon" aria-hidden="true">♟♟</span><span class="menu-button-label">MULTIPLAYER</span></button>
-   <button id="charactersMenuButton" class="main-menu-button" type="button"><span class="menu-icon card-menu-icon" aria-hidden="true">▤</span><span class="menu-button-label">CHARACTERS</span></button>
-   <button id="settingsMenuButton" class="main-menu-button" type="button"><span class="menu-icon gear-menu-icon" aria-hidden="true">⚙</span><span class="menu-button-label">SETTINGS</span></button>
+   <button id="onlineMenuButton" class="main-menu-button" type="button"><span class="menu-icon" aria-hidden="true">♟♟</span><span class="menu-button-label">MULTIPLAYER</span></button>
+   <button id="charactersMenuButton" class="main-menu-button" type="button"><span class="menu-icon" aria-hidden="true">▤</span><span class="menu-button-label">CHARACTERS</span></button>
+   <button id="settingsMenuButton" class="main-menu-button" type="button"><span class="menu-icon" aria-hidden="true">⚙</span><span class="menu-button-label">SETTINGS</span></button>
   </nav>
-  <span class="menu-version" id="menuVersionLabel">v0.5.3</span>
+  <footer class="main-menu-footer">
+   <div class="menu-copyright">© 2026 OUTLAST TRIALS ARM WRESTLING · FAN PROJECT</div>
+   <div class="menu-disclaimer">OUTLAST TRIALS™ IS A TRADEMARK OF RED BARRELS INC. · UNOFFICIAL FAN PROJECT</div>
+   <div class="menu-footer-controls">
+    <span class="menu-version" id="menuVersionLabel">v0.5.4</span>
+    <button id="menuUpdateButton" class="menu-update-button" type="button"><span aria-hidden="true">↻</span> CHECK FOR UPDATES</button>
+   </div>
+  </footer>
  </div>
 </section>
 <section id="charactersScreen" class="screen characters-screen hidden"><div class="page-heading">

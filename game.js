@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.5.3';
+const VERSION='0.5.4';
 const subjects=[
 {id:'coyle',name:'Sergeant Leland Coyle',short:'COYLE',tag:'THE POLICEMAN',description:'A corrupt police sergeant in a worn uniform and cap, with his signature electric cattle prod.',strength:66,skill:46,portrait:'./assets/characters/coyle.webp'},
 {id:'gooseberry',name:'Mother Gooseberry',short:'GOOSEBERRY',tag:'THE DOCTOR',description:'Phyllis Futterman, the unsettling television host, with Doctor Futterman at her side.',strength:73,skill:58,portrait:'./assets/characters/gooseberry.webp'},
@@ -191,6 +191,32 @@ $('connectHostButton').addEventListener('click',connectHost);
 $('onlineStartButton').addEventListener('click',()=>{if(state.online?.role==='host'&&state.online.remote)showOnlineMatch();});
 $('copyOfferButton').addEventListener('click',()=>copy($('offerCodeOutput').value));
 $('copyAnswerButton').addEventListener('click',()=>copy($('answerCodeOutput').value));
+
+// Disable iOS gesture zoom while keeping game controls touch responsive.
+['gesturestart','gesturechange','gestureend'].forEach(type=>document.addEventListener(type,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+
+// Build the high-resolution menu artwork from cacheable base64 chunks.
+async function loadMenuArtwork(){
+ try{
+  const paths=Array.from({length:11},(_,i)=>'./assets/menu-bg-'+String(i+1).padStart(2,'0')+'.b64');
+  const chunks=await Promise.all(paths.map(async path=>{
+   const response=await fetch(path,{cache:'force-cache'});
+   if(!response.ok)throw new Error('Artwork chunk unavailable: '+path);
+   return (await response.text()).trim();
+  }));
+  const encoded=chunks.join('');
+  if(encoded.length!==32808)throw new Error('Artwork data length mismatch.');
+  const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const objectUrl=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+  const backdrop=document.querySelector('.main-menu-backdrop');
+  if(backdrop)backdrop.style.backgroundImage='linear-gradient(180deg,rgba(0,0,0,.2) 0%,rgba(0,0,0,.02) 38%,rgba(0,0,0,.06) 57%,rgba(0,0,0,.62) 100%),url("'+objectUrl+'")';
+ }catch(error){console.warn('High-resolution menu artwork could not be loaded.',error);}
+}
+loadMenuArtwork();
+$('menuUpdateButton').addEventListener('click',()=>{window.checkMurkoffUpdate?.();toast('CHECKING FOR UPDATES');});
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='solo'&&state.running)pauseArmFight();else if(!document.hidden&&state.paused&&!$('matchScreen').classList.contains('hidden'))resumeArmFight();});
 $('versionLabel').textContent='v'+VERSION;$('menuVersionLabel').textContent='v'+VERSION;$('footerVersion').textContent='VERSION '+VERSION;renderRoster();setMode('solo');
 })();
