@@ -2,17 +2,20 @@
 
 Unofficial fan-made mobile arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Platforms:** HTML5 / PWA · iPhone · Android · Desktop browsers  
 **Language:** English  
-**Orientation:** Portrait
+**Orientation:** Portrait only
+
+## Main menu
+- Portrait-first cinematic Sleep Room artwork.
+- Main navigation: Play Solo, Multiplayer, Characters and Settings.
+- Six-character horizontal portrait carousel, designed for touch scrolling.
+- Reduced-motion setting stored locally on the device.
 
 ## Game modes
 - Solo Therapy: five timing rounds against a selected Prime Asset.
 - Online Duel: direct 1v1 match using a WebRTC data channel and manually exchanged room codes.
-
-## Visual direction
-The arena uses a restrained dark-green industrial palette inspired by the Sleep Room. Character portraits are original fan-art interpretations; no commercial game models, textures, animations or audio are extracted from the original game. The arm-wrestling pose uses a layered SVG rig with skin shading, forearm contours, sleeve cuffs, interlocked hands and pressure-driven movement.
 
 ## Controls
 Tap when the needle enters the green zone. More accurate timing yields more force. Perfect and strong hits build a combo. The five-round total determines the winner.
@@ -27,14 +30,20 @@ This GitHub Pages app does not have a backend or central matchmaking server. Pla
 - The service worker uses versioned caches and pre-caches the app shell and all local art.
 
 ## Test status
-The current change has been statically checked for JavaScript syntax, HTML element references, local asset paths, PWA manifest consistency and version alignment. Real device testing on iOS Safari, Android Chrome and a two-device network test are still required. Static checks do not prove that a live multiplayer session will connect across every network.
+JavaScript syntax, menu button references, roster element references, local asset paths, PWA manifest values and version alignment are checked statically. A full live visual pass and device interaction test on iOS Safari and Android Chrome are still required.
 
 ## Version history
+### 0.4.0
+- New portrait-first cinematic main menu based on the approved reference direction
+- New arm-wrestling scene artwork and matching Gooseberry portrait
+- Play Solo, Multiplayer, Characters and Settings navigation
+- Swipeable character portrait carousel
+- Persistent reduced-motion option
+
 ### 0.3.0
-- English-only UI
+- English UI and game messages
 - Realistic fan-art character portraits for selected Prime Assets
-- Layered arm-wrestling rig with opponent pressure and impact animation
-- Cleaner match screen and revised mobile arena layout
+- Layered SVG arm-wrestling rig with opponent pressure and impact animation
 
 ### 0.2.3
 - Arena impact reference and version labels fixed

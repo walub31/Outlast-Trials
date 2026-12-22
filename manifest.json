@@ -1,8 +1,20 @@
 {
- "name":"OUTLAST TRIALS — Sleep Room Arm Wrestling",
- "short_name":"Arm Wrestling",
- "description":"Unofficial fan-made solo and 1v1 arm-wrestling game set in the Murkoff Sleep Room.",
- "lang":"en","start_url":"./","scope":"./","display":"standalone","orientation":"portrait",
- "background_color":"#070b09","theme_color":"#0b120d",
- "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "OUTLAST TRIALS — Arm Wrestling",
+  "short_name": "Arm Wrestling",
+  "description": "Unofficial fan-made portrait arm-wrestling game set in the Murkoff Sleep Room.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b09",
+  "theme_color": "#0b120d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

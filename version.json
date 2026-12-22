@@ -1,8 +1,20 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.4.0",
+      "date": "2026-12-22",
+      "changes": [
+        "Redesigned portrait-first cinematic main menu inspired by the supplied second and third references",
+        "Added original hyper-realistic Sleep Room arm-wrestling backdrop and matching Mother Gooseberry portrait",
+        "Rebuilt main navigation with Play Solo, Multiplayer, Characters and Settings",
+        "Character roster changed to a touch-friendly horizontal portrait carousel",
+        "Added a persistent reduced-motion option",
+        "Updated service-worker cache, PWA shell and version metadata"
+      ]
+    },
     {
       "version": "0.3.0",
       "date": "2026-12-22",
