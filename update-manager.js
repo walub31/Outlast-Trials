@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const CURRENT_VERSION = '1.9.0';
+  const CURRENT_VERSION = '2.0.0';
   const SW_URL = './service-worker.js';
   const VERSION_URL = './version.json';
   let registration = null;
