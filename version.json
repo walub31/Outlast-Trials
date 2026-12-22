@@ -7,7 +7,8 @@
       "version": "0.2.3",
       "date": "2026-12-22",
       "changes": [
-        "Arena-Element-ID für Trefferimpuls ergänzt; Trefferanimation löst keinen Null-Referenz-Fehler mehr aus"
+        "Arena-Element-ID für Trefferimpuls ergänzt; Trefferanimation löst keinen Null-Referenz-Fehler mehr aus",
+        "Initiale Versionsanzeige im HTML mit der Laufzeit- und Update-Version abgeglichen"
       ]
     },
     {
