@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.5.0';
+const VERSION='0.5.1';
 const subjects=[
 {id:'coyle',name:'Sergeant Leland Coyle',short:'COYLE',tag:'THE POLICEMAN',description:'A corrupt police sergeant in a worn uniform and cap, with his signature electric cattle prod.',strength:66,skill:46,portrait:'./assets/characters/coyle.webp'},
 {id:'gooseberry',name:'Mother Gooseberry',short:'GOOSEBERRY',tag:'THE DOCTOR',description:'Phyllis Futterman, the unsettling television host, with Doctor Futterman at her side.',strength:73,skill:58,portrait:'./assets/characters/gooseberry.webp'},
@@ -191,7 +191,6 @@ $('connectHostButton').addEventListener('click',connectHost);
 $('onlineStartButton').addEventListener('click',()=>{if(state.online?.role==='host'&&state.online.remote)showOnlineMatch();});
 $('copyOfferButton').addEventListener('click',()=>copy($('offerCodeOutput').value));
 $('copyAnswerButton').addEventListener('click',()=>copy($('answerCodeOutput').value));
-$('menuUpdateButton').addEventListener('click',()=>{window.checkMurkoffUpdate?.();toast('CHECKING FOR MURKOFF UPDATES');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='solo'&&state.running)pauseArmFight();else if(!document.hidden&&state.paused&&!$('matchScreen').classList.contains('hidden'))resumeArmFight();});
 $('versionLabel').textContent='v'+VERSION;$('menuVersionLabel').textContent='v'+VERSION;$('footerVersion').textContent='VERSION '+VERSION;renderRoster();setMode('solo');
 })();

@@ -144,3 +144,57 @@
 @media(min-width:650px){.main-menu-stage{max-width:620px;margin:0 auto;box-shadow:0 0 55px #000}.main-menu-actions{width:360px;bottom:7%}.characters-screen,.multiplayer-screen{padding-left:24px;padding-right:24px}}
 @media(max-height:730px){.main-menu-stage{min-height:590px}.main-menu-title{top:12.5%}.main-menu-actions{bottom:6%;gap:6px}.main-menu-button{height:41px}.menu-update-button{width:42px;height:42px}}
 @media(max-width:370px){.main-menu-logo strong{font-size:33px}.main-menu-title{font-size:20px;padding:6px 12px}.main-menu-actions{width:78%;bottom:7%;gap:6px}.main-menu-button{height:40px}.menu-icon{font-size:22px}.menu-button-label{font-size:19px}.menu-update-button{width:42px;height:42px}.page-heading h2{font-size:24px}}
+
+/* 0.5.1 — reference-matched portrait main menu */
+.app-shell:has(.home-screen:not(.hidden)){width:100%;max-width:none;min-height:100svh;padding:0;display:block}
+.app-shell:has(.home-screen:not(.hidden))>.topbar,
+.app-shell:has(.home-screen:not(.hidden))>.footer{display:none!important}
+.app-shell:has(.home-screen:not(.hidden)) #app{width:100%;min-height:100svh}
+.home-screen{width:100%;max-width:none;min-height:100svh;margin:0;padding:0;animation:none}
+.main-menu-stage{position:relative;width:100%;height:100svh;min-height:650px;overflow:hidden;background:#050906}
+.main-menu-backdrop{
+ position:absolute;inset:0;
+ background-image:linear-gradient(180deg,#02050222 0%,#02050208 36%,#03070318 58%,#03070388 100%),url('./assets/arm-wrestling-menu.webp');
+ background-size:cover;background-position:center 43%;background-repeat:no-repeat;
+}
+.main-menu-stage:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,#00000010 4px),radial-gradient(ellipse at center,transparent 35%,#0007 100%);
+}
+.main-menu-branding{position:absolute;inset:0;z-index:3;pointer-events:none}
+.main-menu-logo{position:absolute;left:5.5%;top:2.1%;display:flex;flex-direction:column;align-items:center;color:#e4e6d9;text-shadow:0 2px 6px #000,0 0 15px #000;line-height:.83}
+.main-menu-logo span{font:800 clamp(12px,3.8vw,20px)/1 var(--display);letter-spacing:5.5px}
+.main-menu-logo strong{font:900 clamp(37px,10.8vw,62px)/.79 var(--display);letter-spacing:.6px}
+.main-menu-logo b{font:800 clamp(19px,5.5vw,31px)/1 var(--display);letter-spacing:6.5px;margin-top:3px}
+.main-menu-murkoff{position:absolute;right:5.2%;top:2.1%;display:flex;flex-direction:column;align-items:center;color:#d5d9ca;text-shadow:0 2px 8px #000;line-height:1}
+.murkoff-mark{width:38px;height:38px;border:2px solid #c7cdbc;display:grid;place-items:center;margin-bottom:5px;position:relative;background:#0b100d65}
+.murkoff-mark:before,.murkoff-mark:after{content:"";position:absolute;background:#c7cdbc;opacity:.8}
+.murkoff-mark:before{width:2px;height:29px;left:17px;top:3px;transform:rotate(44deg)}
+.murkoff-mark:after{height:2px;width:28px;left:4px;top:17px;transform:rotate(-44deg)}
+.murkoff-mark i{width:16px;height:16px;border:2px solid #d5d9ca;transform:rotate(45deg);z-index:1}
+.main-menu-murkoff b{font:700 clamp(10px,2.7vw,15px)/1 var(--display);letter-spacing:3.2px}
+.main-menu-murkoff small{font:600 7px/1.5 var(--mono);letter-spacing:2.5px}
+.main-menu-title{position:absolute;left:50%;top:11.2%;transform:translateX(-50%) rotate(-1.6deg);white-space:nowrap;padding:7px 19px 5px;background:#b9b49b;color:#171a13;border:2px solid #e8e1c8;box-shadow:0 4px 14px #000b;font:900 clamp(22px,6.6vw,36px)/1 var(--display);letter-spacing:2.1px}
+.main-menu-actions{position:absolute;z-index:5;left:50%;bottom:7.1%;transform:translateX(-50%);width:min(73%,390px);display:grid;gap:9px;margin:0}
+.main-menu-button{width:100%;height:clamp(47px,5.7vh,58px);display:grid;grid-template-columns:42px 1fr;align-items:center;gap:7px;padding:0 13px;border:1px solid #aeb8a1b8;border-radius:4px;background:linear-gradient(105deg,#07100dea,#101810e8);color:#e2e4d8;text-align:center;box-shadow:0 4px 14px #000a,inset 0 1px #ffffff18;transition:transform .14s,background .14s,border-color .14s}
+.main-menu-button:active{transform:scale(.985)}
+.main-menu-button.featured{background:linear-gradient(105deg,#c8c3a9f2,#9fa48eef);border-color:#e2dfc5;color:#181d16;box-shadow:0 0 0 1px #e4e0c866,0 5px 16px #000b}
+.menu-icon{font:700 25px/1 var(--display);color:#d8dfce;text-align:center}
+.main-menu-button.featured .menu-icon{color:#20251c}
+.menu-button-label{font:800 clamp(20px,5.6vw,29px)/1 var(--display);letter-spacing:1.9px;color:#e3e5d9;text-align:center}
+.main-menu-button.featured .menu-button-label{color:#1b2018}
+.menu-version{position:absolute;z-index:6;left:3.2%;bottom:2.5%;color:#c0c5b7;text-shadow:0 2px 6px #000;font:11px var(--mono)}
+.main-menu-actions,.main-menu-button{touch-action:manipulation}
+.legal-notice{margin:14px 0 16px;padding:12px;border:1px solid #4d5b48;background:linear-gradient(145deg,#131c15,#0a100c)}
+.legal-notice>.micro-label{display:block;color:#bbc8a8;letter-spacing:1.2px}
+.legal-notice p{font-size:8px;line-height:1.65;color:#aab5a1;margin:7px 0 0}
+.legal-notice strong{color:#e0e4d8}
+.legal-notice .legal-code{padding-top:8px;border-top:1px solid #45513f;color:#87917e;font-size:6px;letter-spacing:.65px}
+.orientation-lock{display:none;position:fixed;inset:0;z-index:9999;background:#080e0a;color:#e0e5d8;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:24px}
+.orientation-symbol{font:700 64px/1 var(--display);color:#b4c39f;transform:rotate(-35deg)}
+.orientation-lock strong{font:800 28px var(--display);letter-spacing:1.5px}
+.orientation-lock span{font:9px var(--mono);letter-spacing:1px;color:#a8b59f}
+@media (orientation:landscape){.orientation-lock{display:flex}.app-shell{display:none!important}}
+@media(min-width:650px){.main-menu-stage{max-width:620px;margin:0 auto;box-shadow:0 0 60px #000}.main-menu-actions{width:365px;bottom:7%}}
+@media(max-height:730px){.main-menu-stage{min-height:590px}.main-menu-title{top:10.4%}.main-menu-actions{bottom:6%;gap:7px}.main-menu-button{height:43px}}
+@media(max-width:370px){.main-menu-logo{left:4%;top:2.4%}.main-menu-logo strong{font-size:35px}.main-menu-murkoff{right:4%;top:2.4%}.main-menu-title{top:11.5%;font-size:21px;padding:6px 12px}.main-menu-actions{width:77%;bottom:7%;gap:7px}.main-menu-button{height:43px;grid-template-columns:35px 1fr;padding:0 9px}.menu-button-label{font-size:20px}}

@@ -1,8 +1,20 @@
 {
-  "version": "0.5.0",
+  "version": "0.5.1",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
-  "released": "2026-12-22",
+  "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.5.1",
+      "date": "2026-12-23",
+      "changes": [
+        "Rebuilt only the main-menu composition to follow the supplied portrait reference more closely",
+        "Restored full-screen arm-wrestling artwork with Outlast Trials at upper left and Murkoff Corporation at upper right",
+        "Simplified the menu to Play, Multiplayer, Characters and Settings; removed the download icon",
+        "Added copyright and fan-project attribution inside Settings",
+        "Added a landscape-orientation blocker while keeping the PWA manifest portrait-only",
+        "Kept the interface English-only and added no sound playback"
+      ]
+    },
     {
       "version": "0.5.0",
       "date": "2026-12-22",
