@@ -1,8 +1,18 @@
 {
-  "version": "2.0.0",
-  "name": "OUTLAST TRIALS \u00b7 BRICK EDITION",
-  "trial": "001",
-  "map": "POLICE STATION",
-  "update_mode": "service-worker-auto",
-  "release_notes": "Version 2.0.0: Added an optional FIELD TEST 01 diagnostic popup to the main menu, with an ON/OFF toggle and red pulsing display. Bumped the app build and update cache to 2.0.0. Previous release details:  refined the Easterman CRT composition so the broadcast image fills the inner screen without rectangular inset corners; moved MURKOFF CORPORATION and DR. EASTERMAN / PROGRAM DIRECTOR labels to the left; retained REC at upper right. Removed the Reagent subject ID and footer watermark. The closing warning is now part of Easterman's final spoken line. Rebuilt the briefing as five original male English radio-filtered audio clips, each paired with its exact on-screen caption and played sequentially for line-level synchronization. Updated version metadata and the Service Worker cache."
+  "version": "0.1.0",
+  "name": "Outlast Trials — Arm Wrestling",
+  "released": "2026-12-22",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-22",
+      "changes": [
+        "Neustart des Repositorys als eigenständiges Armdrück-Mobilegame",
+        "Gegnerauswahl mit sechs Prime Assets",
+        "Fünf-Runden-Timing-Duelle gegen CPU-Gegner",
+        "Responsive Hochkant-Oberfläche für iPhone und Android",
+        "PWA-Grundgerüst mit Offline-Cache und eigenem App-Symbol"
+      ]
+    }
+  ]
 }

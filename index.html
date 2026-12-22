@@ -1,225 +1,110 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#090b0b">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Ein inoffizielles Fanprojekt: Armdrück-Duelle im düsteren Murkoff-Recreation-Room.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="OUTLAST TRIALS">
-  <meta name="description" content="A brick-built top-down survival horror mini-trial.">
-  <title>OUTLAST TRIALS — Brick Edition · Trial 001 · Version 2.0.0</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css">
+  <title>Outlast Trials — Arm Wrestling</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main id="app">
-    <canvas id="gameCanvas" aria-label="Top-down survival horror game"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span></div>
+        <div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">RECREATION DEPT.</div></div>
+      </div>
+      <div class="top-meta"><span class="live-dot"></span><span>FACILITY CONNECTED</span><span class="version" id="versionLabel">v0.1.0</span></div>
+    </header>
 
-    <div id="gameHud" class="hud hidden">
-      <header class="topHud">
-        <div class="brand panel">
-          <div class="brandIcon">OT<span>01</span></div>
-          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 2.0.0</small></div>
+    <main id="app">
+      <section id="homeScreen" class="screen home-screen">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> SLEEP ROOM ACTIVITY / 01</div>
+          <h1>ARM<br><em>WRESTLING</em></h1>
+          <p class="hero-sub">Eine kleine Pause zwischen den Therapien.<br>Zeig ihnen, wer hier die Kontrolle hat.</p>
         </div>
-        <div class="objective panel">
-          <div class="objectiveTop"><span>RECOVERY ORDER</span><strong id="fuseCount">0 / 3 FUSES</strong></div>
-          <div class="objectiveText" id="objectiveText">FIND THE THREE POWER FUSES</div>
-          <div class="progress"><i id="objectiveProgress"></i></div>
-        </div>
-        <div class="status panel">
-          <div class="stat"><small>VITALS</small><b id="health">♥ ♥ ♥</b></div>
-          <div class="stat"><small>BATTERY</small><b id="battery">100%</b></div>
-          <button id="pauseBtn" class="pauseBtn" aria-label="Pause">Ⅱ</button>
-        </div>
-      </header>
-      <div id="alert" class="alert"></div>
-      <div id="toast" class="toast"></div>
-      <div id="prompt" class="prompt"></div>
-      <div id="hiddenNotice" class="hiddenNotice">HIDDEN — STAY QUIET</div>
-      <div id="damageFx" class="damageFx"></div>
-      <footer class="bottomHud">
-        <div class="moveZone">
-          <div id="joystick" class="joystick"><div id="stickKnob"></div></div>
-          <span>MOVE</span>
-        </div>
-        <div class="quickInfo compactGear">
-          <div><small>POCKET GEAR</small><b id="throwables">BOTTLE 1 · BRICK 1</b></div>
-          <div class="stamina"><small>STAMINA</small><i><em id="staminaFill"></em></i></div>
-        </div>
-        <div class="actions">
-          <button class="action interact" data-action="interact"><span>✚</span><small id="actionLabel">ACTION</small></button>
-          <button class="action" data-action="throw"><span>↗</span><small>THROW</small></button>
-          <button class="action" data-action="lamp"><span>◉</span><small>LIGHT</small></button>
-        </div>
-      </footer>
 
-    </div>
-
-    <section id="titleScreen" class="screen visible">
-      <div class="grain"></div>
-      <div class="titleLayout">
-        <div class="titleLeft">
-          <div class="eyebrow">MURKOFF · BRICK-BUILT FIELD OPERATIONS</div>
-          <div class="logo"><span>OUTLAST</span><b>TRIALS</b><i>TRIAL 001 / POLICE STATION · BRICK EDITION</i></div>
-          <div class="redRule"></div>
-          <h1>BUILT TO SURVIVE.<br>MADE TO FRIGHTEN.</h1>
-          <p class="lead">A brick-built nightmare. A locked police station.<br>One patrolman is still hunting.</p>
-          <button id="fieldTestToggleBtn" class="secondary fieldTestToggle" type="button" aria-expanded="false">FIELD TEST <strong>OFF</strong></button>
-          <div id="fieldTestPopup" class="fieldTestPopup hidden" role="dialog" aria-modal="false" aria-labelledby="fieldTestPopupTitle">
-            <div class="fieldTestPopupEyebrow">MURKOFF SYSTEM DIAGNOSTIC</div>
-            <h2 id="fieldTestPopupTitle">FIELD TEST 01</h2>
-            <p>GITHUB CONNECTION ACTIVE</p>
-            <button id="fieldTestCloseBtn" class="secondary fieldTestClose" type="button">TURN OFF</button>
+        <section class="selection-panel">
+          <div class="section-heading">
+            <div><span class="micro-label">OPPONENT SELECTION</span><h2>Wähle deinen Gegner</h2></div>
+            <span class="roster-count" id="rosterCount">06 SUBJECTS</span>
           </div>
-          <div class="titleButtons">
-            <button id="startBtn" class="primary">CHOOSE YOUR REAGENT <span>→</span></button>
-            <button id="continueBtn" class="secondary hidden">CONTINUE TRIAL</button>
+          <div class="opponent-grid" id="opponentGrid"></div>
+        </section>
+
+        <section class="briefing-card">
+          <div class="briefing-stamp">MURKOFF<br>INTERNAL</div>
+          <div class="briefing-text"><span class="micro-label">MATCH BRIEFING</span><p>Triff den dunklen Bereich des Rings, baue deine Kombo auf und dränge deinen Gegner zurück. Je genauer dein Timing, desto mehr Kraft bringst du auf den Tisch.</p></div>
+        </section>
+
+        <button id="startButton" class="primary-button"><span>DUELL STARTEN</span><b>↗</b></button>
+        <p class="small-print">INOFFIZIELLES FANPROJEKT · NICHT MIT RED BARRELS VERBUNDEN</p>
+      </section>
+
+      <section id="matchScreen" class="screen match-screen hidden">
+        <div class="match-heading">
+          <button class="back-button" id="backButton" aria-label="Zurück zur Auswahl">←</button>
+          <div><span class="micro-label">RECREATION ROOM / MATCH IN PROGRESS</span><h2>ARM WRESTLING</h2></div>
+          <div class="round-chip" id="roundLabel">RUNDE 1/5</div>
+        </div>
+
+        <div class="versus-row">
+          <div class="fighter-tag player-tag"><span class="tag-caption">REAGENT</span><strong>DU</strong></div>
+          <div class="versus-mark">VS</div>
+          <div class="fighter-tag enemy-tag"><span class="tag-caption">OPPONENT</span><strong id="enemyShortName">COYLE</strong></div>
+        </div>
+
+        <div class="arena">
+          <div class="arena-topline"><span>CAM 04 · LIVE FEED</span><span id="arenaStatus">MATCH READY</span></div>
+          <div class="arena-light"></div>
+          <div class="fighter-silhouette player-figure"><div class="figure-head"></div><div class="figure-body"></div><div class="figure-arm"></div></div>
+          <div class="fighter-silhouette enemy-figure"><div class="figure-head"></div><div class="figure-body"></div><div class="figure-arm"></div></div>
+          <div class="grip-wrap"><div class="grip-hand hand-left"></div><div class="grip-hand hand-right"></div><div class="grip-spark">✦</div></div>
+          <div class="table-top"><span class="table-bolt left-bolt"></span><span class="table-bolt right-bolt"></span><span class="table-logo">M</span></div>
+          <div class="table-front"></div>
+          <div class="arena-scanline"></div>
+        </div>
+
+        <div class="strength-block">
+          <div class="strength-labels"><span>YOUR PRESSURE</span><span>OPPONENT PRESSURE</span></div>
+          <div class="strength-track"><div id="strengthFill" class="strength-fill"></div><div class="strength-center"></div></div>
+          <div class="strength-names"><strong id="playerScore">0</strong><span>POWER BALANCE</span><strong id="enemyScore">0</strong></div>
+        </div>
+
+        <div class="timing-card">
+          <div class="timing-copy"><span class="micro-label" id="phaseLabel">TIMING TEST</span><h3 id="timingTitle">Triff das rote Fenster.</h3><p id="timingHint">Tippe, wenn der Zeiger im markierten Bereich steht.</p></div>
+          <div class="dial-wrap">
+            <div class="dial" id="dial"><div class="dial-center"><span>STOP</span></div><div class="dial-needle" id="needle"></div></div>
           </div>
-          <div class="menuTools">
-            <button id="settingsBtn" class="secondary menuTool" type="button">SETTINGS <span>⚙</span></button>
-            <button id="faqBtn" class="secondary menuTool" type="button">HOW TO PLAY <span>?</span></button>
-          </div>
-          <div class="footerTags"><span>HEADPHONES RECOMMENDED</span><span>PORTRAIT ONLY</span><span>AUTOSAVE ON</span></div>
+          <button id="tapButton" class="tap-button"><span>JETZT DRÜCKEN</span><small>TIPPE IM RICHTIGEN MOMENT</small></button>
+          <div id="roundFeedback" class="round-feedback" aria-live="polite">BEREIT?</div>
+          <button id="nextRoundButton" class="secondary-button hidden">NÄCHSTE RUNDE <span>→</span></button>
         </div>
-        <div class="briefing">
-          <div class="briefingHead"><span>REAGENT BRIEFING</span><b>FILE 001-A</b></div>
-          <div class="stamp">RESTRICTED</div>
-          <h2>POLICE STATION</h2>
-          <p>Recover three power fuses, restart the basement generator and escape through the loading bay. The precinct is under emergency lockdown. Every room, prop and figure is built from dark, worn toy bricks.</p>
-          <div class="precinctDiorama" aria-hidden="true">
-            <div class="dioBack"><i></i><i></i><i></i></div>
-            <div class="dioWing dioLeft"><span class="dioWindow"></span><span class="dioWindow"></span><span class="dioWindow"></span><b>CELLS</b></div>
-            <div class="dioWing dioCenter"><span class="dioSign">POLICE</span><span class="dioDoor"></span><span class="dioLamp"></span></div>
-            <div class="dioWing dioRight"><span class="dioWindow"></span><span class="dioWindow"></span><span class="dioWindow"></span><b>RECORDS</b></div>
-            <div class="dioBase"></div>
-          </div>
-          <div class="briefingStats"><div><b>01</b><small>REAGENT</small></div><div><b>03</b><small>FUSES</small></div><div><b>09</b><small>SECTORS</small></div><div><b>15 MIN</b><small>EST. TIME</small></div></div>
-          <div class="missionList"><span>01 · SEARCH RECORDS</span><span>02 · RESTORE POWER</span><span>03 · REACH THE EXIT</span></div>
-          <div class="briefingDivider"></div>
-          <div class="threat"><span class="threatDot"></span><div><b>KNOWN THREAT</b><small>LELAND COYLE · ACTIVE PATROL</small></div></div>
-          <div class="briefingFoot">KEEP YOUR DISTANCE. KEEP YOUR NOISE DOWN.</div>
-        </div>
-      </div>
-      <div class="cornerCode">OT / PS-001 / 1968</div>
-    </section>
+        <p class="small-print match-footnote">MURKOFF RECREATION DEPT. · SUBJECT PERFORMANCE RECORDED</p>
+      </section>
 
-    <section id="characterScreen" class="screen">
-      <div class="modal characterModal">
-        <div class="eyebrow">REAGENT INTAKE · FILE 001-A</div>
-        <h2>CHOOSE YOUR SURVIVOR</h2>
-        <p>Select one of two brick-built Reagents. Your choice is saved with the trial.</p>
-        <div class="characterChoices">
-          <button class="characterCard selected" type="button" data-skin="male" aria-pressed="true">
-            <div class="figPreview maleFig"><i class="figHair"></i><i class="figHead"></i><i class="figBody"></i><i class="figArm left"></i><i class="figArm right"></i><i class="figLeg left"></i><i class="figLeg right"></i><i class="figStud"></i></div>
-            <div class="characterCopy"><b>REAGENT A</b><small>MALE REAGENT</small><em>SELECTED</em></div>
-          </button>
-          <button class="characterCard" type="button" data-skin="female" aria-pressed="false">
-            <div class="figPreview femaleFig"><i class="figHair"></i><i class="figHead"></i><i class="figBody"></i><i class="figArm left"></i><i class="figArm right"></i><i class="figLeg left"></i><i class="figLeg right"></i><i class="figStud"></i></div>
-            <div class="characterCopy"><b>REAGENT B</b><small>FEMALE REAGENT</small><em>SELECT</em></div>
-          </button>
-        </div>
-        <div class="characterHint">BOTH REAGENTS SHARE THE SAME ABILITIES AND STORY.</div>
-        <button id="beginSelectedBtn" class="primary wideBtn" type="button">BEGIN TRIAL <span>→</span></button>
-        <button id="backCharacterBtn" class="secondary wideBtn" type="button">BACK TO MAIN MENU</button>
-      </div>
-    </section>
+      <section id="resultScreen" class="screen result-screen hidden">
+        <div class="result-stamp" id="resultStamp">SUBJECT REPORT</div>
+        <span class="micro-label">MATCH COMPLETE / FILE CLOSED</span>
+        <h1 id="resultTitle">DU HAST<br><em>GEWONNEN.</em></h1>
+        <p id="resultDescription" class="result-description"></p>
+        <div class="result-stats"><div><span>DEINE PUNKTE</span><strong id="finalPlayerScore">0</strong></div><div><span>GEGNER</span><strong id="finalEnemyScore">0</strong></div><div><span>GEWONNENE MATCHES</span><strong id="winsCount">0</strong></div></div>
+        <button id="rematchButton" class="primary-button"><span>REVANCHE</span><b>↗</b></button>
+        <button id="chooseAgainButton" class="text-button">ANDEREN GEGNER WÄHLEN</button>
+        <p class="small-print">NO SUBJECTS WERE RELEASED DURING THIS ACTIVITY.</p>
+      </section>
+    </main>
 
-    <section id="missionBriefingScreen" class="screen">
-      <div class="broadcastStage">
-        <div class="broadcastTop"><span>INCOMING MURKOFF TRANSMISSION</span><b>RECORDED MESSAGE · FILE 001-A</b></div>
-        <div class="crtSet">
-          <div class="crtShell">
-            <div class="crtGlass">
-              <div class="crtPicture">
-                <div class="crtHeader"><span>MURKOFF CORPORATION</span><b class="crtRec">REC <i></i></b></div>
-                <div class="eastermanFeed" aria-hidden="true">
-                  <img class="doctorSilhouette" src="./easterman-broadcast.jpg" alt="" draggable="false">
-                  <i class="eastermanMouthPulse"></i>
-                </div>
-                <div class="crtLowerThird"><small>DR. EASTERMAN</small><b>PROGRAM DIRECTOR</b></div>
-                <div class="crtScanlines"></div><div class="crtFlicker"></div><div class="crtVignette"></div>
-                
-              </div>
-            </div>
-            <div class="crtBezel"><span class="crtSpeaker"></span><span class="crtKnob"></span></div>
-          </div>
-          <div class="crtStand"></div>
-        </div>
-        <div class="transmissionCopy">
-          <div class="eyebrow">DR. EASTERMAN · RECORDED PSYCHOLOGICAL BRIEFING</div>
-          <h2>YOUR TREATMENT CONTINUES.</h2>
-          <p id="briefingText" aria-live="polite">Establishing secure transmission…</p>
-          <div class="transmissionMeta"><span>TRIAL 001</span><span>POLICE STATION</span></div>
-        </div>
-        <button id="missionContinueBtn" class="primary transmissionContinue" type="button">CONTINUE <span>→</span></button>
-      </div>
-    </section>
-
-    <section id="settingsScreen" class="screen">
-      <div class="modal settingsModal">
-        <div class="eyebrow">REAGENT CONFIGURATION</div>
-        <h2>SETTINGS</h2>
-        <p>Adjust your trial experience.</p>
-        <div class="settingRow"><div><b>SOUND</b><small>Atmosphere, effects and footsteps</small></div><button id="soundToggleBtn" class="toggleBtn" type="button">SOUND ON</button></div>
-        <div class="settingRow"><div><b>LANGUAGE</b><small>English only in this build</small></div><strong class="settingValue">ENGLISH</strong></div>
-        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 2.0.0</small></div><strong class="settingValue">2.0.0</strong></div>
-        <button id="checkVersionBtn" class="secondary wideBtn" type="button">CHECK FOR UPDATES</button>
-        <p id="versionStatus" class="versionStatus" aria-live="polite">Update check has not been run.</p>
-        <button id="backSettingsBtn" class="primary wideBtn" type="button">BACK TO MENU</button>
-      </div>
-    </section>
-
-    <section id="faqScreen" class="screen">
-      <div class="modal faqModal">
-        <div class="eyebrow">REAGENT ORIENTATION</div>
-        <h2>HOW TO PLAY</h2>
-        <div class="faqContent">
-          <article><b>YOUR OBJECTIVE</b><p>Search the police station and recover all three power fuses. Install them in the basement generator, then escape through the loading bay.</p></article>
-          <article><b>MOVEMENT</b><p>Use the left stick to move. Push it almost fully outward to sprint. A gentle push makes you creep quietly.</p></article>
-          <article><b>STAY ALIVE</b><p>Use LIGHT to control your flashlight. Tap THROW to launch a bottle or brick in the direction you are facing and lure the patrol away.</p></article>
-          <article><b>HIDE</b><p>Move close to a locker or empty barrel and tap ACTION to hide. Tap ACTION again to leave your hiding place. The same ACTION button is used for nearby objects.</p></article>
-          <article><b>WATCH YOUR STEP</b><p>Broken glass and tripwires make noise. Coyle investigates sounds, searches your last known location and chases when he spots you.</p></article>
-          <article><b>AUTOSAVE</b><p>Your progress is saved automatically on this device. Choose CONTINUE TRIAL from the main menu to resume.</p></article>
-          <article><b>POST-TRIAL GRADE</b><p>Your final grade runs from A+ to D. Recover all fuses and escape, while avoiding damage, detection and traps. Helpful actions such as using distractions and hiding can improve your report. Completion time is shown but does not change your grade.</p></article>
-        </div>
-        <button id="backFaqBtn" class="primary wideBtn" type="button">BACK TO MENU</button>
-      </div>
-    </section>
-
-    <section id="pauseScreen" class="screen">
-      <div class="modal"><div class="eyebrow">TRIAL SUSPENDED</div><h2>TAKE A BREATH.</h2><p>The station is still waiting.</p><button id="resumeBtn" class="primary">RESUME TRIAL <span>→</span></button><button id="restartBtn" class="secondary">RESTART TRIAL</button></div>
-    </section>
-    <section id="failScreen" class="screen">
-      <div class="modal"><div class="eyebrow danger">REAGENT TERMINATED</div><h2>TRIAL FAILED</h2><p>Sergeant Coyle caught you. The recovery order remains incomplete.</p><button id="retryBtn" class="primary">TRY AGAIN <span>↻</span></button></div>
-    </section>
-    <section id="completeScreen" class="screen">
-      <div class="modal gradeModal">
-        <div class="eyebrow success">MURKOFF PERFORMANCE REPORT · TRIAL 001</div>
-        <h2>YOU MADE IT OUT.</h2>
-        <div class="gradeHero">
-          <div class="gradeLetter" id="gradeLetter">A+</div>
-          <div class="gradeSummary"><small>FINAL REAGENT GRADE</small><b id="gradeLabel">EXEMPLARY</b><span id="gradeScore">980 / 1000 POINTS</span></div>
-        </div>
-        <p id="completionText">Trial 001 cleared.</p>
-        <div class="gradeStats">
-          <div><small>POWER FUSES</small><b id="statFuses">3 / 3</b></div>
-          <div><small>DAMAGE TAKEN</small><b id="statDamage">0</b></div>
-          <div><small>COYLE SPOTTINGS</small><b id="statDetections">0</b></div>
-          <div><small>TRAPS TRIGGERED</small><b id="statTraps">0</b></div>
-          <div><small>ITEMS THROWN</small><b id="statThrows">0</b></div>
-          <div><small>HIDING PLACES USED</small><b id="statHides">0</b></div>
-        </div>
-        <div class="gradeComment" id="gradeComment">MURKOFF APPROVES.</div>
-        <div class="completionStamp">REAGENT RELEASED<br><b>001</b></div>
-        <button id="againBtn" class="primary">PLAY AGAIN <span>↻</span></button>
-      </div>
-    </section>
-    <section id="rotateScreen" class="rotateScreen"><div class="rotateIcon">▯<span>↻</span></div><b>PLEASE USE PORTRAIT MODE</b><p>OUTLAST TRIALS · BRICK EDITION is designed to be played upright.</p></section>
-  </main>
-  <script src="update-manager.js"></script>
-  <script src="game.js"></script>
+    <footer class="footer"><span>© MURKOFF RECREATION DEPT. · FAN PROJECT</span><span id="footerVersion">VERSION 0.1.0</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./game.js"></script>
 </body>
 </html>
