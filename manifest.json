@@ -1,15 +1,1 @@
-{
-  "name": "The Outlast Trials — Arm Wrestling",
-  "short_name": "Arm Wrestling",
-  "description": "Inoffizielles Fanprojekt: Murkoff-Armdrück-Duelle.",
-  "lang": "de",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#090909",
-  "theme_color": "#090909",
-  "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ]
-}
+{"name":"OUTLAST TRIALS — Sleep Room Arm Wrestling","short_name":"Sleep Room Arm Wrestling","description":"Inoffizielles Fanprojekt: Solo- und Online-Armdrück-Duelle im Murkoff Sleep Room.","lang":"de","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#070b09","theme_color":"#0b120d","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

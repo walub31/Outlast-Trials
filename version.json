@@ -1,26 +1,35 @@
 {
-  "version": "0.1.1",
-  "name": "Outlast Trials — Arm Wrestling",
+  "version": "0.2.0",
+  "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-22",
+      "changes": [
+        "Murkoff Sleep-Room-Redesign mit schwarz-grüner Industrieästhetik",
+        "Sechs individuelle SVG-Charakterillustrationen und Reagent-Avatar",
+        "Animierte Duellarena, Figurenbewegungen, Tischimpakte und Licht-/CRT-Effekte",
+        "Direkter 1-gegen-1-Online-Modus über WebRTC DataChannel mit Raumcode-Austausch",
+        "Automatische Update-Prüfung alle 30 Sekunden und Update-Dialog",
+        "Service-Worker-Cache, PWA-Manifest und Offline-App-Shell aktualisiert"
+      ]
+    },
     {
       "version": "0.1.1",
       "date": "2026-12-22",
       "changes": [
-        "Timing-Trefferzone optisch und rechnerisch aufeinander abgestimmt",
-        "Korrektes Fortsetzen nach Wechsel in den Hintergrund",
-        "Service-Worker-Cache für Version 0.1.1 aktualisiert"
+        "Timing-Fenster und Trefferbewertung abgeglichen",
+        "Match-Pause beim Wechsel in den Hintergrund repariert",
+        "Cache-Version aktualisiert"
       ]
     },
     {
       "version": "0.1.0",
       "date": "2026-12-22",
       "changes": [
-        "Neustart des Repositorys als eigenständiges Armdrück-Mobilegame",
-        "Gegnerauswahl mit sechs Prime Assets",
-        "Fünf-Runden-Timing-Duelle gegen CPU-Gegner",
-        "Responsive Hochkant-Oberfläche für iPhone und Android",
-        "PWA-Grundgerüst mit Offline-Cache und eigenem App-Symbol"
+        "Erstes Armdrück-Spiel-Grundgerüst",
+        "Gegnerauswahl, fünf Runden und Timing-System"
       ]
     }
   ]

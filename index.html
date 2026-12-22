@@ -1,110 +1,48 @@
 <!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="Ein inoffizielles Fanprojekt: Armdrück-Duelle im düsteren Murkoff-Recreation-Room.">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Outlast Trials — Arm Wrestling</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand-lockup">
-        <div class="brand-mark" aria-hidden="true"><span></span><span></span></div>
-        <div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">RECREATION DEPT.</div></div>
-      </div>
-      <div class="top-meta"><span class="live-dot"></span><span>FACILITY CONNECTED</span><span class="version" id="versionLabel">v0.1.1</span></div>
-    </header>
-
-    <main id="app">
-      <section id="homeScreen" class="screen home-screen">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span> SLEEP ROOM ACTIVITY / 01</div>
-          <h1>ARM<br><em>WRESTLING</em></h1>
-          <p class="hero-sub">Eine kleine Pause zwischen den Therapien.<br>Zeig ihnen, wer hier die Kontrolle hat.</p>
-        </div>
-
-        <section class="selection-panel">
-          <div class="section-heading">
-            <div><span class="micro-label">OPPONENT SELECTION</span><h2>Wähle deinen Gegner</h2></div>
-            <span class="roster-count" id="rosterCount">06 SUBJECTS</span>
-          </div>
-          <div class="opponent-grid" id="opponentGrid"></div>
-        </section>
-
-        <section class="briefing-card">
-          <div class="briefing-stamp">MURKOFF<br>INTERNAL</div>
-          <div class="briefing-text"><span class="micro-label">MATCH BRIEFING</span><p>Triff den dunklen Bereich des Rings, baue deine Kombo auf und dränge deinen Gegner zurück. Je genauer dein Timing, desto mehr Kraft bringst du auf den Tisch.</p></div>
-        </section>
-
-        <button id="startButton" class="primary-button"><span>DUELL STARTEN</span><b>↗</b></button>
-        <p class="small-print">INOFFIZIELLES FANPROJEKT · NICHT MIT RED BARRELS VERBUNDEN</p>
-      </section>
-
-      <section id="matchScreen" class="screen match-screen hidden">
-        <div class="match-heading">
-          <button class="back-button" id="backButton" aria-label="Zurück zur Auswahl">←</button>
-          <div><span class="micro-label">RECREATION ROOM / MATCH IN PROGRESS</span><h2>ARM WRESTLING</h2></div>
-          <div class="round-chip" id="roundLabel">RUNDE 1/5</div>
-        </div>
-
-        <div class="versus-row">
-          <div class="fighter-tag player-tag"><span class="tag-caption">REAGENT</span><strong>DU</strong></div>
-          <div class="versus-mark">VS</div>
-          <div class="fighter-tag enemy-tag"><span class="tag-caption">OPPONENT</span><strong id="enemyShortName">COYLE</strong></div>
-        </div>
-
-        <div class="arena">
-          <div class="arena-topline"><span>CAM 04 · LIVE FEED</span><span id="arenaStatus">MATCH READY</span></div>
-          <div class="arena-light"></div>
-          <div class="fighter-silhouette player-figure"><div class="figure-head"></div><div class="figure-body"></div><div class="figure-arm"></div></div>
-          <div class="fighter-silhouette enemy-figure"><div class="figure-head"></div><div class="figure-body"></div><div class="figure-arm"></div></div>
-          <div class="grip-wrap"><div class="grip-hand hand-left"></div><div class="grip-hand hand-right"></div><div class="grip-spark">✦</div></div>
-          <div class="table-top"><span class="table-bolt left-bolt"></span><span class="table-bolt right-bolt"></span><span class="table-logo">M</span></div>
-          <div class="table-front"></div>
-          <div class="arena-scanline"></div>
-        </div>
-
-        <div class="strength-block">
-          <div class="strength-labels"><span>YOUR PRESSURE</span><span>OPPONENT PRESSURE</span></div>
-          <div class="strength-track"><div id="strengthFill" class="strength-fill"></div><div class="strength-center"></div></div>
-          <div class="strength-names"><strong id="playerScore">0</strong><span>POWER BALANCE</span><strong id="enemyScore">0</strong></div>
-        </div>
-
-        <div class="timing-card">
-          <div class="timing-copy"><span class="micro-label" id="phaseLabel">TIMING TEST</span><h3 id="timingTitle">Triff das rote Fenster.</h3><p id="timingHint">Tippe, wenn der Zeiger im markierten Bereich steht.</p></div>
-          <div class="dial-wrap">
-            <div class="dial" id="dial"><div class="dial-center"><span>STOP</span></div><div class="dial-needle" id="needle"></div></div>
-          </div>
-          <button id="tapButton" class="tap-button"><span>JETZT DRÜCKEN</span><small>TIPPE IM RICHTIGEN MOMENT</small></button>
-          <div id="roundFeedback" class="round-feedback" aria-live="polite">BEREIT?</div>
-          <button id="nextRoundButton" class="secondary-button hidden">NÄCHSTE RUNDE <span>→</span></button>
-        </div>
-        <p class="small-print match-footnote">MURKOFF RECREATION DEPT. · SUBJECT PERFORMANCE RECORDED</p>
-      </section>
-
-      <section id="resultScreen" class="screen result-screen hidden">
-        <div class="result-stamp" id="resultStamp">SUBJECT REPORT</div>
-        <span class="micro-label">MATCH COMPLETE / FILE CLOSED</span>
-        <h1 id="resultTitle">DU HAST<br><em>GEWONNEN.</em></h1>
-        <p id="resultDescription" class="result-description"></p>
-        <div class="result-stats"><div><span>DEINE PUNKTE</span><strong id="finalPlayerScore">0</strong></div><div><span>GEGNER</span><strong id="finalEnemyScore">0</strong></div><div><span>GEWONNENE MATCHES</span><strong id="winsCount">0</strong></div></div>
-        <button id="rematchButton" class="primary-button"><span>REVANCHE</span><b>↗</b></button>
-        <button id="chooseAgainButton" class="text-button">ANDEREN GEGNER WÄHLEN</button>
-        <p class="small-print">NO SUBJECTS WERE RELEASED DURING THIS ACTIVITY.</p>
-      </section>
-    </main>
-
-    <footer class="footer"><span>© MURKOFF RECREATION DEPT. · FAN PROJECT</span><span id="footerVersion">VERSION 0.1.1</span></footer>
-  </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="./game.js"></script>
-</body>
-</html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d0a"><meta name="description" content="Inoffizielles Fanprojekt: Arm Wrestling im Murkoff Sleep Room.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OUTLAST TRIALS — SLEEP ROOM ARM WRESTLING</title>
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css"></head>
+<body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grain"></div>
+<div class="app-shell">
+<header class="topbar"><div class="brand-lockup"><div class="brand-mark"><span></span><i></i></div><div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">SLEEP ROOM <b>·</b> RECREATION</div></div></div><div class="top-meta"><span class="live-dot"></span><span id="connectionLabel">FACILITY ONLINE</span><span class="version" id="versionLabel">v0.2.0</span></div></header>
+<main id="app">
+<section id="homeScreen" class="screen home-screen">
+<div class="hero-scene"><div class="hero-image"></div><div class="hero-content"><div class="eyebrow"><span class="eyebrow-line"></span> SLEEP ROOM ACTIVITY / 01</div><p class="hero-overline">YOUR THERAPY. YOUR RULES.</p><h1>ARM<br><em>WRESTLING</em></h1><p class="hero-sub">Die Lichter flackern. Der Tisch wartet.<br>Wer behält die Kontrolle?</p><div class="hero-stats"><span><i></i> LIVE RECREATION</span><span>NO ESCAPE. JUST GRIP.</span></div></div><div class="hero-stamp">MURKOFF<br><b>PROPERTY</b><br>OF FACILITY 02</div></div>
+<div class="mode-switch" role="tablist" aria-label="Spielmodus">
+<button id="soloModeButton" class="mode-tab active" role="tab" aria-selected="true"><span class="mode-icon">01</span><span><b>SOLO THERAPY</b><small>GEGEN EINEN PRIME ASSET</small></span></button>
+<button id="onlineModeButton" class="mode-tab" role="tab" aria-selected="false"><span class="mode-icon">02</span><span><b>ONLINE DUEL</b><small>1 VS 1 · ECHTER SPIELER</small></span></button></div>
+<section class="selection-panel"><div class="section-heading"><div><span class="micro-label">SUBJECT DATABASE / SELECT</span><h2 id="rosterHeading">Wähle deinen Gegner</h2></div><span class="roster-count" id="rosterCount">06 SUBJECTS</span></div><div class="opponent-grid" id="opponentGrid"></div>
+<div class="selection-detail" id="selectionDetail"><img id="selectedPortrait" src="./assets/characters/coyle.svg" alt=""><div><span class="micro-label">SELECTED PRIME ASSET</span><strong id="selectedName">SERGEANT LELAND COYLE</strong><p id="selectedDescription"></p></div><span class="danger-rating" id="selectedRating">THREAT<br><b>66</b></span></div></section>
+<section id="soloPanel" class="briefing-card"><div class="briefing-stamp">MURKOFF<br>INTERNAL</div><div class="briefing-text"><span class="micro-label">MATCH BRIEFING</span><p>Fünf intensive Runden. Triff das Timing-Fenster, baue Druck auf und zwinge deinen Gegner in die Knie. Jeder Treffer zählt.</p></div></section>
+<section id="onlinePanel" class="online-panel hidden"><div class="online-heading"><span class="micro-label">DIRECT CONNECTION / PEER TO PEER</span><h2>Finde deinen Gegner.</h2><p>Erstelle einen Raum oder tritt mit einem Raumcode bei. Beide Spieler wählen oben ihren Charakter.</p></div>
+<label class="field-label" for="playerName">DEIN SPIELERNAME</label><input id="playerName" class="text-field" maxlength="18" value="REAGENT" autocomplete="nickname">
+<div class="online-actions"><button id="createRoomButton" class="secondary-action"><b>＋</b><span>RAUM ERSTELLEN<small>Du bist Gastgeber</small></span></button><button id="showJoinButton" class="secondary-action"><b>↗</b><span>RAUM BEITRETEN<small>Du hast einen Code</small></span></button></div>
+<div id="hostStep" class="signal-step hidden"><div class="step-title"><b>01</b><span>TEILE DIESEN RAUMCODE</span></div><textarea id="offerCodeOutput" class="code-field" readonly placeholder="Verbindungscode wird erstellt …"></textarea><button id="copyOfferButton" class="outline-button">RAUMCODE KOPIEREN</button><label class="field-label" for="answerCodeInput">ANTWORTCODE DES GEGNERS EINFÜGEN</label><textarea id="answerCodeInput" class="code-field" placeholder="Antwortcode hier einfügen …"></textarea><button id="connectHostButton" class="primary-button compact-button">ANTWORT VERBINDEN <b>→</b></button></div>
+<div id="guestStep" class="signal-step hidden"><div class="step-title"><b>01</b><span>FÜGE DEN RAUMCODE DES HOSTS EIN</span></div><textarea id="offerCodeInput" class="code-field" placeholder="Raumcode hier einfügen …"></textarea><button id="prepareAnswerButton" class="primary-button compact-button">VERBINDUNG VORBEREITEN <b>→</b></button><div id="answerBlock" class="hidden"><div class="step-title"><b>02</b><span>SENDE DIESEN ANTWORTCODE ZURÜCK</span></div><textarea id="answerCodeOutput" class="code-field" readonly></textarea><button id="copyAnswerButton" class="outline-button">ANTWORTCODE KOPIEREN</button></div></div>
+<div class="connection-status"><span class="status-pulse"></span><span id="onlineStatus">Noch nicht verbunden.</span></div><button id="onlineStartButton" class="primary-button hidden">DUELL STARTEN <b>↗</b></button>
+<p class="network-note">Direkte WebRTC-Verbindung. Der Code wird nur zwischen den Spielern ausgetauscht. Ein zentraler Matchmaking-Server ist nicht eingerichtet; manche Netzwerke können eine direkte Verbindung blockieren.</p></section>
+<button id="startButton" class="primary-button"><span>DUELL STARTEN</span><b>↗</b></button><p class="small-print">INOFFIZIELLES FANPROJEKT · NICHT MIT RED BARRELS VERBUNDEN</p>
+</section>
+<section id="matchScreen" class="screen match-screen hidden">
+<div class="match-heading"><button class="back-button" id="backButton" aria-label="Zurück">←</button><div><span class="micro-label" id="matchEyebrow">RECREATION ROOM / MATCH IN PROGRESS</span><h2>ARM WRESTLING</h2></div><div class="round-chip" id="roundLabel">RUNDE 1/5</div></div>
+<div class="versus-row"><div class="fighter-tag player-tag"><span class="tag-caption" id="playerTagLabel">REAGENT</span><strong id="playerTagName">DU</strong></div><div class="versus-mark">VS</div><div class="fighter-tag enemy-tag"><span class="tag-caption" id="enemyTagLabel">PRIME ASSET</span><strong id="enemyShortName">COYLE</strong></div></div>
+<div class="arena"><img class="arena-bg" src="./assets/sleep-room.svg" alt=""><div class="arena-vignette"></div><div class="arena-topline"><span>CAM 04 · LIVE FEED</span><span id="arenaStatus">MATCH READY</span></div>
+<div class="arena-fighter player-figure"><img id="arenaPlayerArt" src="./assets/characters/reagent.svg" alt=""></div><div class="arena-fighter enemy-figure"><img id="arenaEnemyArt" src="./assets/characters/coyle.svg" alt=""></div><div class="arena-arm arm-left"></div><div class="arena-arm arm-right"></div>
+<div class="grip-wrap" id="gripWrap"><div class="grip-hand hand-left"></div><div class="grip-hand hand-right"></div><div class="grip-spark">✦</div></div>
+<div class="table-top"><span class="table-bolt left-bolt"></span><span class="table-bolt right-bolt"></span><span class="table-logo">M</span></div><div class="table-front"></div><div class="impact-ring" id="impactRing"></div><div class="arena-scanline"></div></div>
+<div class="fighter-portraits"><div><img id="playerPortrait" src="./assets/characters/reagent.svg" alt=""><span id="playerPortraitName">REAGENT</span></div><div class="fighter-vs">VS</div><div><img id="enemyPortrait" src="./assets/characters/coyle.svg" alt=""><span id="enemyPortraitName">COYLE</span></div></div>
+<div class="strength-block"><div class="strength-labels"><span>YOUR PRESSURE</span><span id="pressureOpponentLabel">OPPONENT PRESSURE</span></div><div class="strength-track"><div id="strengthFill" class="strength-fill"></div><div class="strength-center"></div></div><div class="strength-names"><strong id="playerScore">0</strong><span>POWER BALANCE</span><strong id="enemyScore">0</strong></div></div>
+<div class="timing-card"><div class="timing-copy"><span class="micro-label" id="phaseLabel">TIMING TEST</span><h3 id="timingTitle">Triff das grüne Fenster.</h3><p id="timingHint">Tippe, wenn der Zeiger im markierten Bereich steht.</p></div><div class="dial-wrap"><div class="dial" id="dial"><div class="dial-center"><span>STOP</span></div><div class="dial-needle" id="needle"></div></div></div>
+<button id="tapButton" class="tap-button"><span>JETZT DRÜCKEN</span><small>TIPPE IM RICHTIGEN MOMENT</small></button><div id="roundFeedback" class="round-feedback" aria-live="polite">BEREIT?</div><button id="nextRoundButton" class="secondary-button hidden">NÄCHSTE RUNDE <span>→</span></button></div>
+<p class="small-print match-footnote">MURKOFF RECREATION DEPT. · SUBJECT PERFORMANCE RECORDED</p></section>
+<section id="resultScreen" class="screen result-screen hidden"><div class="result-stamp" id="resultStamp">SUBJECT REPORT</div><span class="micro-label">MATCH COMPLETE / FILE CLOSED</span><h1 id="resultTitle">DU HAST<br><em>GEWONNEN.</em></h1><p id="resultDescription" class="result-description"></p>
+<div class="result-stats"><div><span>DEINE PUNKTE</span><strong id="finalPlayerScore">0</strong></div><div><span>GEGNER</span><strong id="finalEnemyScore">0</strong></div><div><span>SIEGE GESAMT</span><strong id="winsCount">0</strong></div></div><button id="rematchButton" class="primary-button"><span>REVANCHE</span><b>↗</b></button><button id="chooseAgainButton" class="text-button">ANDEREN MODUS / GEGNER WÄHLEN</button><p class="small-print">NO SUBJECTS WERE RELEASED DURING THIS ACTIVITY.</p></section>
+</main><footer class="footer"><span>© MURKOFF RECREATION DEPT. · FAN PROJECT</span><span id="footerVersion">VERSION 0.2.0</span></footer></div>
+<div id="updateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><div class="modal-card"><span class="micro-label">MURKOFF SYSTEM NOTICE</span><h2 id="updateTitle">UPDATE AVAILABLE</h2><p id="updateMessage">Eine neue Version ist verfügbar.</p><div class="modal-actions"><button id="laterUpdateButton" class="outline-button">SPÄTER</button><button id="applyUpdateButton" class="primary-button compact-button">JETZT AKTUALISIEREN</button></div></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="./game.js"></script><script src="./update-manager.js"></script></body></html>

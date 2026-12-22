@@ -1,17 +1,6 @@
-const CACHE_NAME = 'outlast-arm-wrestling-v0-1-1';
-const APP_SHELL = ['./','./index.html','./styles.css','./game.js','./manifest.json','./icon.svg'];
-self.addEventListener('install',event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate',event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch',event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
-      const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(event.request,copy));
-    }
-    return response;
-  }).catch(() => caches.match('./index.html'))));
-});
+const CACHE_NAME='murkoff-arm-wrestling-v0-2-0';
+const APP_SHELL=['./','./index.html','./styles.css','./game.js','./update-manager.js','./manifest.json','./icon.svg','./version.json','./assets/sleep-room.svg','./assets/characters/reagent.svg','./assets/characters/coyle.svg','./assets/characters/gooseberry.svg','./assets/characters/franco.svg','./assets/characters/kress.svg','./assets/characters/liliya.svg','./assets/characters/whitehorn.svg'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting();});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;if(u.pathname.endsWith('/version.json')){e.respondWith(fetch(e.request,{cache:'no-store'}).catch(()=>caches.match(e.request)));return;}e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{if(r?.ok){const copy=r.clone();caches.open(CACHE_NAME).then(cache=>cache.put(e.request,copy));}return r;}).catch(()=>caches.match('./index.html'))));});

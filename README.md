@@ -1,49 +1,55 @@
-# OUTLAST TRIALS — ARM WRESTLING
+# OUTLAST TRIALS — SLEEP ROOM ARM WRESTLING
 
-Ein inoffizielles, nicht kommerzielles Fanprojekt: ein eigenständiges Armdrück-Mobilegame im düsteren Murkoff-Recreation-Room.
+Ein inoffizielles Fanprojekt für ein eigenständiges Armdrück-Spiel im Look eines düsteren, industriellen Murkoff-Sleep-Rooms.
 
-**Version:** 0.1.1  
+**Version:** 0.2.0  
 **Plattform:** HTML5 / PWA · iPhone · Android · Desktop-Browser  
-**Sprache:** Deutsch  
-**Ausrichtung:** Hochkant
+**Sprache:** Deutsch · **Ausrichtung:** Hochkant
 
-## Spielprinzip
+## Spielmodi
+- Solo Therapy: fünf Timing-Runden gegen einen auswählbaren Prime Asset.
+- Online Duel: direktes 1-gegen-1-Duell mit einem zweiten Spieler über WebRTC DataChannel.
 
-Wähle einen Gegner und bestreite ein Duell über fünf Runden. Stoppe den rotierenden Zeiger möglichst genau im roten Trefferfenster. Präzise Treffer bringen mehr Kraft und können eine Kombo aufbauen. Der CPU-Gegner erhält pro Runde einen eigenen Kraftwert. Nach fünf Runden entscheidet der Gesamtwert.
+## Online-Verbindung
+Diese GitHub-Pages-Web-App hat keinen eigenen Backend- oder Matchmaking-Server. Die Verbindung wird daher direkt zwischen zwei Browsern aufgebaut. Der Host erstellt einen Raumcode (WebRTC Offer), sendet ihn an den Gast. Der Gast erzeugt einen Antwortcode (WebRTC Answer) und sendet diesen zurück. Danach laufen die Spieldaten über einen direkten DataChannel.
 
-## Gegnerauswahl in 0.1.0
+Es wird ein öffentlicher STUN-Dienst zur NAT-Erkennung verwendet. Ohne TURN-Server können bestimmte Router-, Mobilfunk- oder Unternehmensnetzwerke direkte P2P-Verbindungen verhindern. Der Code ist ein Verbindungsangebot, kein Zugangspasswort. Teile ihn nur mit deinem Mitspieler.
 
-- Leland Coyle
+## Charaktere
+Die sechs Charakterdarstellungen sind neu erstellte, vektorbasierte Fan-Illustrationen. Es werden keine extrahierten Original-3D-Modelle, Texturen oder Audiodateien aus dem Originalspiel ausgeliefert.
+- Sergeant Leland Coyle
 - Mother Gooseberry
 - Franco Barbi
 - Otto & Arora Kress
 - Liliya Bogomolova
 - Prescott Whitehorn
 
-## Steuerung
+## Spielmechanik
+Der Zeiger läuft durch einen kreisförmigen Timing-Ring. Der Trefferbereich ist grün markiert. Perfekte Treffer erzeugen mehr Kraft und bauen eine Kombo auf. In Online-Duellen erhält jeder Spieler denselben Startwinkel, Zielbereich und Startzeitpunkt; die Trefferpunkte werden über den Datenkanal ausgetauscht.
 
-Das Spiel ist auf Touch-Bedienung ausgelegt. Auf dem Desktop genügt ein Mausklick. Während einer laufenden Runde wird der Zeiger fortlaufend animiert; mit „Jetzt drücken“ wird der Treffer ausgewertet.
+## Update-System
+- version.json ist die zentrale Versionsquelle.
+- update-manager.js prüft alle 30 Sekunden und beim Laden auf neuere Versionen.
+- Bei einer neuen Version erscheint ein Dialog.
+- Der Service Worker verwendet versionierte Cache-Namen und aktiviert die neue App-Shell.
 
-## Technik
+## Technische Grenzen / Teststatus
+Der Code implementiert WebRTC-P2P ohne zentralen Signalisierungs-, Lobby- oder TURN-Server. Verbindungserfolg hängt deshalb von den Netzwerken beider Spieler ab. Für öffentliche Nutzung wäre ein kleiner Signalisierungsserver plus TURN-Relay robuster.
 
-- HTML, CSS und Vanilla JavaScript
-- PWA-Manifest und Service Worker
-- Offline-Caching der App-Shell
-- Lokale Speicherung der Match-Siege und Niederlagen
-- Keine externen Spiel-Assets oder Audiodateien erforderlich
+Vor einem Release sind Browser-/Gerätetests auf iOS Safari, Android Chrome und Desktop sowie Tests mit zwei separaten Geräten/Netzwerken erforderlich. Ein erfolgreicher GitHub-Commit ist kein Ersatz für diese Tests.
 
 ## Versionshistorie
+### 0.2.0 — 22.12.2026
+- Sleep-Room-Redesign, Charakterillustrationen und Animationen
+- Direkter 1-gegen-1-WebRTC-Modus
+- Automatische Update-Prüfung und Update-Dialog
 
 ### 0.1.1 — 22.12.2026
 - Timing-Fenster und Trefferbewertung abgeglichen
-- Match-Pause beim Wechsel in den Hintergrund repariert
-- Cache-Version aktualisiert
+- Hintergrundpause repariert
 
 ### 0.1.0 — 22.12.2026
-- Erstes spielbares Grundgerüst
-- Gegnerauswahl, fünf Runden, Timing-System, Ergebnisanzeige
-- Mobile Layouts und PWA-Grundstruktur
+- Erstes Solo-Grundgerüst
 
 ## Hinweis
-
-Dieses Projekt ist ein inoffizielles Fanprojekt und steht in keiner Verbindung zu Red Barrels. OUTLAST TRIALS, seine Figuren und die zugehörigen Marken sind Eigentum ihrer jeweiligen Rechteinhaber. Die hier verwendeten Namen dienen ausschließlich der Einordnung des Fanprojekts. Es werden keine Original-Spielgrafiken, Musik oder Audiodateien mitgeliefert.
+Inoffizielles Fanprojekt, nicht mit Red Barrels verbunden. OUTLAST TRIALS, seine Figuren und die zugehörigen Marken sind Eigentum ihrer jeweiligen Rechteinhaber.
