@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="OUTLAST TRIALS">
   <meta name="description" content="A brick-built top-down survival horror mini-trial.">
-  <title>OUTLAST TRIALS — Brick Edition · Trial 001 · Easterman Transmission</title>
+  <title>OUTLAST TRIALS — Brick Edition · Trial 001 · Version 2.0.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -22,7 +22,7 @@
       <header class="topHud">
         <div class="brand panel">
           <div class="brandIcon">OT<span>01</span></div>
-          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 1.9.0</small></div>
+          <div><b>OUTLAST TRIALS</b><small>TRIAL 001 · BUILD 2.0.0</small></div>
         </div>
         <div class="objective panel">
           <div class="objectiveTop"><span>RECOVERY ORDER</span><strong id="fuseCount">0 / 3 FUSES</strong></div>
@@ -67,7 +67,13 @@
           <div class="redRule"></div>
           <h1>BUILT TO SURVIVE.<br>MADE TO FRIGHTEN.</h1>
           <p class="lead">A brick-built nightmare. A locked police station.<br>One patrolman is still hunting.</p>
-          <div class="fieldTestMarker" role="status">FIELD TEST 01</div>
+          <button id="fieldTestToggleBtn" class="secondary fieldTestToggle" type="button" aria-expanded="false">FIELD TEST <strong>OFF</strong></button>
+          <div id="fieldTestPopup" class="fieldTestPopup hidden" role="dialog" aria-modal="false" aria-labelledby="fieldTestPopupTitle">
+            <div class="fieldTestPopupEyebrow">MURKOFF SYSTEM DIAGNOSTIC</div>
+            <h2 id="fieldTestPopupTitle">FIELD TEST 01</h2>
+            <p>GITHUB CONNECTION ACTIVE</p>
+            <button id="fieldTestCloseBtn" class="secondary fieldTestClose" type="button">TURN OFF</button>
+          </div>
           <div class="titleButtons">
             <button id="startBtn" class="primary">CHOOSE YOUR REAGENT <span>→</span></button>
             <button id="continueBtn" class="secondary hidden">CONTINUE TRIAL</button>
@@ -159,7 +165,7 @@
         <p>Adjust your trial experience.</p>
         <div class="settingRow"><div><b>SOUND</b><small>Atmosphere, effects and footsteps</small></div><button id="soundToggleBtn" class="toggleBtn" type="button">SOUND ON</button></div>
         <div class="settingRow"><div><b>LANGUAGE</b><small>English only in this build</small></div><strong class="settingValue">ENGLISH</strong></div>
-        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 1.9.0</small></div><strong class="settingValue">1.9.0</strong></div>
+        <div class="settingRow versionRow"><div><b>GAME VERSION</b><small>Installed build 2.0.0</small></div><strong class="settingValue">2.0.0</strong></div>
         <button id="checkVersionBtn" class="secondary wideBtn" type="button">CHECK FOR UPDATES</button>
         <p id="versionStatus" class="versionStatus" aria-live="polite">Update check has not been run.</p>
         <button id="backSettingsBtn" class="primary wideBtn" type="button">BACK TO MENU</button>
