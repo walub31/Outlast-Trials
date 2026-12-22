@@ -15,3 +15,22 @@
 @media(min-width:650px){.app-shell{padding-left:34px;padding-right:34px}.hero-scene{min-height:330px}.hero-content{padding:42px 32px}.opponent-card{min-height:164px}.portrait{height:124px}.arena{height:380px}.arena-fighter{bottom:59px}}
 @media(max-width:370px){.app-shell{padding-left:12px;padding-right:12px}.opponent-grid{gap:5px}.opponent-card{min-height:119px}.portrait{height:81px}.card-name{font-size:12px}.card-info{padding:6px}.top-meta{font-size:6px;gap:5px}.timing-card{padding:10px;grid-template-columns:1fr 92px}.dial{width:88px;height:88px}.dial-needle{height:35px;transform-origin:1px 38px}.selection-detail{grid-template-columns:53px 1fr auto;gap:7px}.selection-detail img{width:53px;height:62px}.selection-detail strong{font-size:15px}.mode-tab{gap:6px;padding:9px 6px}.mode-tab b{font-size:13px}.mode-tab small{font-size:5px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.hero-stamp{display:none}.hero-scene{min-height:230px;margin:12px 0 11px}.hero-content{padding:21px 17px 18px}.hero-content h1{font-size:clamp(54px,14vw,82px);margin:8px 0 10px}
+.mode-switch{margin-bottom:12px}.selection-panel{padding:12px 0}.briefing-card{margin:11px 0;padding:10px}.selection-detail{margin-top:8px}
+.arena{height:clamp(260px,68vw,420px);background:#09110b}
+.arena-fighter{bottom:42px;width:47%;height:78%;z-index:2;filter:drop-shadow(0 14px 14px #000d)}
+.arena-fighter img{width:100%;height:100%;object-fit:contain;object-position:center bottom;mix-blend-mode:lighten;filter:contrast(1.12) saturate(.78) drop-shadow(0 5px 12px #000a);animation:fighterBreath 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.player-figure{left:-7%;transform:rotate(var(--player-lean,0deg))}.enemy-figure{right:-7%;transform:rotate(var(--enemy-lean,0deg))}
+.enemy-figure img{animation-delay:-1.4s;transform:scaleX(-1)}
+.arm-rig{position:absolute;left:0;bottom:2px;width:100%;height:86%;z-index:5;overflow:visible;pointer-events:none;filter:drop-shadow(0 8px 8px #000b)}
+.arm-rig .left-arm-rig,.arm-rig .right-arm-rig{transform-box:fill-box;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.arm-rig .left-arm-rig{transform-origin:99% 80%;transform:rotate(var(--left-arm-rotation,0deg))}
+.arm-rig .right-arm-rig{transform-origin:1% 80%;transform:rotate(var(--right-arm-rotation,0deg))}
+.arm-rig .clasped-hands{transform-box:fill-box;transform-origin:50% 75%;transition:transform .32s cubic-bezier(.2,.8,.2,1);transform:rotate(var(--grip-tilt,0deg))}
+.grip-wrap{position:absolute;left:50%;top:43%;width:2px;height:2px;z-index:8;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotate(var(--grip-tilt,0deg));transition:transform .32s}
+.arena.push-left .player-figure{transform:translateX(-1%) rotate(-2.2deg)}.arena.push-left .enemy-figure{transform:translateX(1%) rotate(2.2deg)}
+.arena.push-right .player-figure{transform:translateX(1%) rotate(2.2deg)}.arena.push-right .enemy-figure{transform:translateX(-1%) rotate(-2.2deg)}
+.fighter-portraits{display:none!important}.table-top{z-index:7}.table-front{z-index:8}
+.strength-block{padding:10px 0}.timing-card{padding:11px 12px 9px}.round-feedback{font-size:8px}.small-print{margin-top:8px}
+@keyframes fighterBreath{0%,100%{translate:0 0;scale:1}50%{translate:0 -3px;scale:1.008}}
+@media(max-width:370px){.arena{height:255px}.arena-fighter{width:49%;height:76%}.arm-rig{height:88%}.hero-scene{min-height:220px}}

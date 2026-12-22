@@ -1,65 +1,53 @@
 # OUTLAST TRIALS — SLEEP ROOM ARM WRESTLING
 
-Ein inoffizielles Fanprojekt für ein eigenständiges Armdrück-Spiel im Look eines düsteren, industriellen Murkoff-Sleep-Rooms.
+Unofficial fan-made mobile arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.2.3  
-**Plattform:** HTML5 / PWA · iPhone · Android · Desktop-Browser  
-**Sprache:** Deutsch · **Ausrichtung:** Hochkant
+**Version:** 0.3.0  
+**Platforms:** HTML5 / PWA · iPhone · Android · Desktop browsers  
+**Language:** English  
+**Orientation:** Portrait
 
-## Spielmodi
-- Solo Therapy: fünf Timing-Runden gegen einen auswählbaren Prime Asset.
-- Online Duel: direktes 1-gegen-1-Duell mit einem zweiten Spieler über WebRTC DataChannel.
+## Game modes
+- Solo Therapy: five timing rounds against a selected Prime Asset.
+- Online Duel: direct 1v1 match using a WebRTC data channel and manually exchanged room codes.
 
-## Online-Verbindung
-Diese GitHub-Pages-Web-App hat keinen eigenen Backend- oder Matchmaking-Server. Die Verbindung wird daher direkt zwischen zwei Browsern aufgebaut. Der Host erstellt einen Raumcode (WebRTC Offer), sendet ihn an den Gast. Der Gast erzeugt einen Antwortcode (WebRTC Answer) und sendet diesen zurück. Danach laufen die Spieldaten über einen direkten DataChannel.
+## Visual direction
+The arena uses a restrained dark-green industrial palette inspired by the Sleep Room. Character portraits are original fan-art interpretations; no commercial game models, textures, animations or audio are extracted from the original game. The arm-wrestling pose uses a layered SVG rig with skin shading, forearm contours, sleeve cuffs, interlocked hands and pressure-driven movement.
 
-Es wird ein öffentlicher STUN-Dienst zur NAT-Erkennung verwendet. Ohne TURN-Server können bestimmte Router-, Mobilfunk- oder Unternehmensnetzwerke direkte P2P-Verbindungen verhindern. Der Code ist ein Verbindungsangebot, kein Zugangspasswort. Teile ihn nur mit deinem Mitspieler.
+## Controls
+Tap when the needle enters the green zone. More accurate timing yields more force. Perfect and strong hits build a combo. The five-round total determines the winner.
 
-## Charaktere
-Die sechs Charakterdarstellungen sind neu erstellte, vektorbasierte Fan-Illustrationen. Es werden keine extrahierten Original-3D-Modelle, Texturen oder Audiodateien aus dem Originalspiel ausgeliefert.
-- Sergeant Leland Coyle
-- Mother Gooseberry
-- Franco Barbi
-- Otto & Arora Kress
-- Liliya Bogomolova
-- Prescott Whitehorn
+## Online connection
+This GitHub Pages app does not have a backend or central matchmaking server. Players exchange a WebRTC offer/answer room code manually. Gameplay data is sent over a peer-to-peer data channel. A public STUN service is used; some carrier, router or corporate networks may still require a TURN relay. A hosted signalling service and TURN server would be the next step for smooth public matchmaking.
 
-## Spielmechanik
-Der Zeiger läuft durch einen kreisförmigen Timing-Ring. Der Trefferbereich ist grün markiert. Perfekte Treffer erzeugen mehr Kraft und bauen eine Kombo auf. In Online-Duellen erhält jeder Spieler denselben Startwinkel, Zielbereich und Startzeitpunkt; die Trefferpunkte werden über den Datenkanal ausgetauscht.
+## Update system
+- `version.json` is the release source of truth.
+- `update-manager.js` checks on launch and every 30 seconds.
+- New versions show an update dialog.
+- The service worker uses versioned caches and pre-caches the app shell and all local art.
 
-## Update-System
-- version.json ist die zentrale Versionsquelle.
-- update-manager.js prüft alle 30 Sekunden und beim Laden auf neuere Versionen.
-- Bei einer neuen Version erscheint ein Dialog.
-- Der Service Worker verwendet versionierte Cache-Namen und aktiviert die neue App-Shell.
+## Test status
+The current change has been statically checked for JavaScript syntax, HTML element references, local asset paths, PWA manifest consistency and version alignment. Real device testing on iOS Safari, Android Chrome and a two-device network test are still required. Static checks do not prove that a live multiplayer session will connect across every network.
 
-## Technische Grenzen / Teststatus
-Der Code implementiert WebRTC-P2P ohne zentralen Signalisierungs-, Lobby- oder TURN-Server. Verbindungserfolg hängt deshalb von den Netzwerken beider Spieler ab. Für öffentliche Nutzung wäre ein kleiner Signalisierungsserver plus TURN-Relay robuster.
+## Version history
+### 0.3.0
+- English-only UI
+- Realistic fan-art character portraits for selected Prime Assets
+- Layered arm-wrestling rig with opponent pressure and impact animation
+- Cleaner match screen and revised mobile arena layout
 
-Vor einem Release sind Browser-/Gerätetests auf iOS Safari, Android Chrome und Desktop sowie Tests mit zwei separaten Geräten/Netzwerken erforderlich. Ein erfolgreicher GitHub-Commit ist kein Ersatz für diese Tests.
+### 0.2.3
+- Arena impact reference and version labels fixed
 
-## Versionshistorie
-### 0.2.3 — 22.12.2026
-- Trefferimpuls-Element korrekt mit ID versehen
+### 0.2.2
+- Guest WebRTC connection flow corrected
 
-### 0.2.2 — 22.12.2026
-- Gast-Verbindungsablauf nach der WebRTC-Angebotsannahme korrigiert
+### 0.2.1
+- Arena layering and background behaviour polished
 
-### 0.2.1 — 22.12.2026
-- Arena-Layering, Reagent-Avatar und Online-Hintergrundverhalten korrigiert
-- Charakterauswahl wird mit Peer synchronisiert
+### 0.2.0
+- Sleep Room redesign, character art and WebRTC 1v1 mode
+- Automatic update checks
 
-### 0.2.0 — 22.12.2026
-- Sleep-Room-Redesign, Charakterillustrationen und Animationen
-- Direkter 1-gegen-1-WebRTC-Modus
-- Automatische Update-Prüfung und Update-Dialog
-
-### 0.1.1 — 22.12.2026
-- Timing-Fenster und Trefferbewertung abgeglichen
-- Hintergrundpause repariert
-
-### 0.1.0 — 22.12.2026
-- Erstes Solo-Grundgerüst
-
-## Hinweis
-Inoffizielles Fanprojekt, nicht mit Red Barrels verbunden. OUTLAST TRIALS, seine Figuren und die zugehörigen Marken sind Eigentum ihrer jeweiligen Rechteinhaber.
+## Disclaimer
+Unofficial fan project, not affiliated with Red Barrels. OUTLAST TRIALS and all related names and characters are the property of their respective rights holders.

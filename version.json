@@ -1,8 +1,19 @@
 {
-  "version": "0.2.3",
+  "version": "0.3.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.3.0",
+      "date": "2026-12-22",
+      "changes": [
+        "English-only UI and game messages",
+        "Realistic fan-art character portraits added for Coyle, Franco, Kress, Liliya and Whitehorn",
+        "Layered SVG arm rig with forearm shading, sleeve cuffs, clasped hands and pressure-driven movement",
+        "Cleaner arena layout with fewer decorative elements",
+        "PWA cache and update version synchronized"
+      ]
+    },
     {
       "version": "0.2.3",
       "date": "2026-12-22",
