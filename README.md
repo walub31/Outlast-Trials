@@ -1,27 +1,29 @@
 # OUTLAST TRIALS — SLEEP ROOM ARM WRESTLING
 
-Unofficial fan-made mobile arm-wrestling game inspired by the Murkoff Sleep Room.
+Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.4.2  
+**Version:** 0.5.0  
 **Platforms:** HTML5 / PWA · iPhone · Android · Desktop browsers  
 **Language:** English  
 **Orientation:** Portrait only
 
-## Main menu
-- Portrait-first cinematic Sleep Room artwork.
-- Main navigation: Play Solo, Multiplayer, Characters and Settings.
-- Six-character horizontal portrait carousel, designed for touch scrolling.
-- Reduced-motion setting stored locally on the device.
+## Main menu and navigation
+- Full-screen portrait arm-wrestling artwork and Outlast Trials / Murkoff-style branding.
+- Four main menu entries: Play, Multiplayer, Characters and Settings.
+- Character selection appears only after opening Characters.
+- Multiplayer room setup has its own screen.
 
-## Game modes
-- Solo Therapy: five timing rounds against a selected Prime Asset.
-- Online Duel: direct 1v1 match using a WebRTC data channel and manually exchanged room codes.
+## Arm-wrestling gameplay
+- Solo Therapy is a continuous arm-wrestling struggle, not a timing minigame.
+- Press and hold PUSH to drive the arm, or tap repeatedly for quick force impulses.
+- The opponent applies live counter-pressure based on character strength.
+- The arm moves continuously while the struggle is active. The match ends immediately when one side is pinned.
+- There is no manual Next Round button or timing dial.
 
-## Controls
-Tap when the needle enters the green zone. More accurate timing yields more force. Perfect and strong hits build a combo. The five-round total determines the winner.
-
-## Online connection
-This GitHub Pages app does not have a backend or central matchmaking server. Players exchange a WebRTC offer/answer room code manually. Gameplay data is sent over a peer-to-peer data channel. A public STUN service is used; some carrier, router or corporate networks may still require a TURN relay. A hosted signalling service and TURN server would be the next step for smooth public matchmaking.
+## Multiplayer
+- Direct 1v1 over a WebRTC data channel using manually exchanged room codes.
+- The host relays live push-state and arm-balance updates to the other player.
+- This GitHub Pages app does not have a central matchmaking/signalling backend. A public STUN service is used; some networks may require a TURN relay.
 
 ## Update system
 - `version.json` is the release source of truth.
@@ -30,9 +32,17 @@ This GitHub Pages app does not have a backend or central matchmaking server. Pla
 - The service worker uses versioned caches and pre-caches the app shell and all local art.
 
 ## Test status
-JavaScript syntax, menu button references, roster element references, local asset paths, PWA manifest values and version alignment are checked statically. A full live visual pass and device interaction test on iOS Safari and Android Chrome are still required.
+JavaScript syntax, menu and screen references, event bindings, local asset paths, PWA manifest settings and version alignment are checked statically. Device-level gameplay, multi-device WebRTC behaviour and visual layout on iOS Safari still require a real-device test.
 
 ## Version history
+### 0.5.0
+- Main menu rebuilt to match the supplied portrait reference.
+- Character selection moved to its own screen.
+- Multiplayer setup moved to its own screen.
+- Timing minigame replaced by immediate hold-or-tap arm-wrestling.
+- Continuous arm movement, live opponent pressure and instant pin/result handling.
+- PWA update version and cache synchronized.
+
 ### 0.4.2
 - Recompressed the portrait menu background to a verified mobile-sized WebP.
 - Verified menu backdrop and Mother Gooseberry portrait binary assets.

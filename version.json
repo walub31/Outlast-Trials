@@ -1,8 +1,20 @@
 {
-  "version": "0.4.2",
+  "version": "0.5.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.5.0",
+      "date": "2026-12-22",
+      "changes": [
+        "Rebuilt main menu to match the supplied portrait reference with full-screen art and four simple menu buttons",
+        "Moved character selection to a dedicated Characters screen",
+        "Moved peer-to-peer room setup to a dedicated Multiplayer screen",
+        "Replaced timing dial and manual next-round flow with immediate hold-or-tap arm-wrestling",
+        "Added continuous arm rotation, opponent pressure, live balance feedback and instant pin/result handling",
+        "Synchronized PWA version and service-worker cache"
+      ]
+    },
     {
       "version": "0.4.2",
       "date": "2026-12-22",
