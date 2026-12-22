@@ -6,6 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const ui = {
     hud: $('gameHud'), title: $('titleScreen'), pause: $('pauseScreen'), fail: $('failScreen'), complete: $('completeScreen'),
+    fieldTestToggle: $('fieldTestToggleBtn'), fieldTestPopup: $('fieldTestPopup'), fieldTestClose: $('fieldTestCloseBtn'),
     start: $('startBtn'), cont: $('continueBtn'), resume: $('resumeBtn'), restart: $('restartBtn'), retry: $('retryBtn'), again: $('againBtn'),
     characterScreen: $('characterScreen'), beginSelected: $('beginSelectedBtn'), backCharacter: $('backCharacterBtn'), characterCards: [...document.querySelectorAll('.characterCard')], settingsScreen: $('settingsScreen'), faqScreen: $('faqScreen'), settingsBtn: $('settingsBtn'), faqBtn: $('faqBtn'), soundToggle: $('soundToggleBtn'), checkVersion: $('checkVersionBtn'), versionStatus: $('versionStatus'), backSettings: $('backSettingsBtn'), backFaq: $('backFaqBtn'),
     pauseBtn: $('pauseBtn'), objective: $('objectiveText'), fuseCount: $('fuseCount'), progress: $('objectiveProgress'),
@@ -14,7 +15,7 @@
     joystick: $('joystick'), knob: $('stickKnob'), missionBriefing: $('missionBriefingScreen'), missionContinue: $('missionContinueBtn'), briefingText: $('briefingText')
   };
 
-  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '1.9.0';
+  const TILE = 48, MAP_W = 34, MAP_H = 28, SAVE_KEY = 'outlast_trials_topdown_v1_save', SETTINGS_KEY = 'outlast_trials_settings_v1', CURRENT_VERSION = '2.0.0';
   let dpr = 1, viewW = 0, viewH = 0, lastTime = 0, running = false, paused = false, completed = false, failed = false;
   let world, player, coyle, particles = [], projectiles = [], noisePulse = [], elapsed = 0;
   let audioCtx = null, masterGain = null, sfxBus = null, reverbSend = null, reverbNode = null, ambientTimer = 0, stepTimer = 0, saveTimer = 0, toastTimer = 0, alertTimer = 0, damageTimer = 0;
@@ -413,7 +414,7 @@
     ui.statFuses.textContent=`${player.fuses} / 3`;ui.statDamage.textContent=String(runStats.damageTaken);ui.statDetections.textContent=String(runStats.detections);ui.statTraps.textContent=String(runStats.trapsTriggered);ui.statThrows.textContent=String(runStats.throwablesUsed);ui.statHides.textContent=String(runStats.hidesUsed);
     const comment=grade.letter==='A+'?'MURKOFF APPROVES. A MODEL REAGENT.':grade.letter.startsWith('A')?'ACCEPTABLE PROGRESS. FURTHER CONDITIONING IS ADVISED.':grade.letter.startsWith('B')?'YOU SURVIVED. YOUR PERFORMANCE NEEDS CORRECTION.':'YOU ESCAPED. DO NOT MISTAKE SURVIVAL FOR SUCCESS.';
     ui.gradeComment.textContent=comment;ui.complete.classList.add('visible');playTone(310,.28,'sine',.055,170);
-    try{localStorage.setItem('outlast_trials_trial001_last_result',JSON.stringify({version:'1.9.0',grade:grade.letter,score:grade.score,stats:runStats,time}));}catch(_){}
+    try{localStorage.setItem('outlast_trials_trial001_last_result',JSON.stringify({version:'2.0.0',grade:grade.letter,score:grade.score,stats:runStats,time}));}catch(_){}
   }
 
   function nearestObject(types,maxDist=1.15){let best=null,bestD=maxDist;for(const o of world.objects){if(!types.includes(o.type)||(o.collected)||o.type==='glass'||o.type==='wire')continue;const d=Math.hypot(player.x-o.x,player.y-o.y);if(d<bestD){best=o;bestD=d;}}return best;}
@@ -811,6 +812,15 @@
 
   function bindControls(){
     ui.start.addEventListener('click',openCharacterSelect);ui.cont.addEventListener('click',continueGame);ui.beginSelected.addEventListener('click',openMissionBriefing);ui.missionContinue.addEventListener('click',continueFromBriefing);ui.backCharacter.addEventListener('click',returnToMenu);ui.characterCards.forEach(card=>card.addEventListener('click',()=>{selectedSkin=card.dataset.skin==='female'?'female':'male';updateCharacterCards();}));ui.resume.addEventListener('click',resumeGame);ui.restart.addEventListener('click',restartGame);ui.retry.addEventListener('click',startNew);ui.again.addEventListener('click',startNew);ui.pauseBtn.addEventListener('click',pauseGame);
+    const setFieldTest = enabled => {
+      if (!ui.fieldTestPopup || !ui.fieldTestToggle) return;
+      ui.fieldTestPopup.classList.toggle('hidden', !enabled);
+      ui.fieldTestToggle.classList.toggle('isOn', enabled);
+      ui.fieldTestToggle.setAttribute('aria-expanded', String(enabled));
+      ui.fieldTestToggle.innerHTML = enabled ? 'FIELD TEST <strong>ON</strong>' : 'FIELD TEST <strong>OFF</strong>';
+    };
+    ui.fieldTestToggle?.addEventListener('click', () => setFieldTest(ui.fieldTestPopup.classList.contains('hidden')));
+    ui.fieldTestClose?.addEventListener('click', () => setFieldTest(false));
     ui.settingsBtn.addEventListener('click',openSettings);ui.faqBtn.addEventListener('click',openFaq);ui.backSettings.addEventListener('click',returnToMenu);ui.backFaq.addEventListener('click',returnToMenu);ui.soundToggle.addEventListener('click',()=>setSoundEnabled(!soundEnabled));ui.checkVersion.addEventListener('click',checkForUpdates);
     document.querySelectorAll('.action').forEach(btn=>{const a=btn.dataset.action;
       btn.addEventListener('click',()=>{if(!running||paused)return;initAudio();if(a==='lamp'){player.flashlight=!player.flashlight;if(player.flashlight&&player.battery<=0){player.battery=2;}showToast(player.flashlight?'FLASHLIGHT ON':'FLASHLIGHT OFF',700);updateHud();}
