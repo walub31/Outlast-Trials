@@ -1,8 +1,16 @@
 {
-  "version": "0.5.1",
+  "version": "0.5.2",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.5.2",
+      "date": "2026-12-23",
+      "changes": [
+        "Corrected the main-menu background upload to use a verified, valid WebP asset already present in the repository",
+        "Kept the 0.5.1 reference-matched menu layout, portrait restriction, Settings copyright notice and English-only interface"
+      ]
+    },
     {
       "version": "0.5.1",
       "date": "2026-12-23",
