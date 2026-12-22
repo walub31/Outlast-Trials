@@ -72,7 +72,8 @@ function wire(dc){
 }
 function createPeer(role){
  if(!window.RTCPeerConnection)throw new Error('WebRTC wird von diesem Browser nicht unterstützt.');
- closePeer();const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+ stopLoop();if(state.online?.pc){try{state.online.dc?.close();state.online.pc.close();}catch(_){}}state.online=null;$('connectionLabel').textContent='FACILITY ONLINE';
+ const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
  state.online={role,pc,dc:null,connected:false,remote:null,localId:role==='host'?'A':'B',remoteShot:null,localShot:null,roundAdded:false};
  pc.onconnectionstatechange=()=>{if(['failed','disconnected'].includes(pc.connectionState))status('Verbindung unterbrochen. Versucht es mit einem neuen Raumcode erneut.');};
  if(role==='host'){const dc=pc.createDataChannel('murkoff-arm-duel',{ordered:true});state.online.dc=dc;wire(dc);}else pc.ondatachannel=e=>{state.online.dc=e.channel;wire(e.channel);};return pc;

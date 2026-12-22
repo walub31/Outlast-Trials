@@ -1,8 +1,15 @@
 {
-  "version": "0.2.1",
+  "version": "0.2.2",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.2.2",
+      "date": "2026-12-22",
+      "changes": [
+        "Gast-Verbindungsablauf korrigiert: Der Antwortcode-Bereich bleibt nach der WebRTC-Raumaufnahme sichtbar"
+      ]
+    },
     {
       "version": "0.2.1",
       "date": "2026-12-22",
