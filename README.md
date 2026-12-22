@@ -2,7 +2,7 @@
 
 Unofficial fan-made mobile arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.4.1  
+**Version:** 0.4.2  
 **Platforms:** HTML5 / PWA · iPhone · Android · Desktop browsers  
 **Language:** English  
 **Orientation:** Portrait only
@@ -33,6 +33,11 @@ This GitHub Pages app does not have a backend or central matchmaking server. Pla
 JavaScript syntax, menu button references, roster element references, local asset paths, PWA manifest values and version alignment are checked statically. A full live visual pass and device interaction test on iOS Safari and Android Chrome are still required.
 
 ## Version history
+### 0.4.2
+- Recompressed the portrait menu background to a verified mobile-sized WebP.
+- Verified menu backdrop and Mother Gooseberry portrait binary assets.
+- Refreshed the service-worker cache.
+
 ### 0.4.1
 - Corrected the menu background and Mother Gooseberry WebP uploads.
 - Advanced the service-worker cache and update version to refresh installed web apps.

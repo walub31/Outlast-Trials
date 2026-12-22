@@ -1,8 +1,17 @@
 {
-  "version": "0.4.1",
+  "version": "0.4.2",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.4.2",
+      "date": "2026-12-22",
+      "changes": [
+        "Recompressed the portrait menu background to a verified mobile-sized WebP",
+        "Verified the menu backdrop and Mother Gooseberry portrait as valid WebP binary assets",
+        "Refreshed the service-worker cache for installed PWA clients"
+      ]
+    },
     {
       "version": "0.4.1",
       "date": "2026-12-22",
