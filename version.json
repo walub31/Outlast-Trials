@@ -1,8 +1,16 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.4.1",
+      "date": "2026-12-22",
+      "changes": [
+        "Corrected the two WebP image uploads so the menu background and Mother Gooseberry portrait are stored as real image files",
+        "Advanced service-worker cache and update version to refresh existing installed web apps"
+      ]
+    },
     {
       "version": "0.4.0",
       "date": "2026-12-22",
