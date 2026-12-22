@@ -622,22 +622,38 @@ button{font-family:inherit;touch-action:manipulation}
 }
 
 
-/* Temporary GitHub integration test marker */
-.fieldTestMarker {
+
+
+/* FIELD TEST 01 — optional main-menu diagnostic popup */
+.fieldTestToggle {
   display: block;
-  width: fit-content;
-  margin: 18px auto 0;
-  padding: 8px 18px;
-  color: #ff3434;
-  border: 1px solid rgba(255, 52, 52, .75);
-  letter-spacing: .22em;
-  font-weight: 800;
-  text-align: center;
-  text-shadow: 0 0 6px rgba(255, 30, 30, .95), 0 0 18px rgba(255, 30, 30, .75);
-  box-shadow: 0 0 12px rgba(255, 30, 30, .35), inset 0 0 10px rgba(255, 30, 30, .12);
-  animation: fieldTestPulse 1.15s ease-in-out infinite alternate;
+  margin: 15px auto 0;
+  min-width: 190px;
+  border-color: rgba(255, 52, 52, .55);
+  color: #e6d8cf;
+  letter-spacing: .16em;
 }
-@keyframes fieldTestPulse {
-  from { opacity: .58; filter: brightness(.8); }
-  to { opacity: 1; filter: brightness(1.65); }
+.fieldTestToggle strong { color: #ff4a42; margin-left: 7px; text-shadow: 0 0 9px rgba(255,40,35,.65); }
+.fieldTestToggle.isOn { background: rgba(80,10,8,.45); box-shadow: 0 0 18px rgba(255,30,25,.22); }
+.fieldTestPopup {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  width: min(86vw, 360px);
+  padding: 25px 22px 20px;
+  text-align: center;
+  background: linear-gradient(145deg,rgba(18,13,13,.98),rgba(4,6,6,.98));
+  border: 1px solid rgba(255,55,48,.85);
+  box-shadow: 0 0 14px rgba(255,25,20,.48), 0 0 48px rgba(255,20,15,.2), inset 0 0 24px rgba(130,12,10,.12);
+  animation: fieldTestPopupPulse 1.15s ease-in-out infinite alternate;
+}
+.fieldTestPopupEyebrow { color: #c77b72; font-size: 9px; letter-spacing: .2em; }
+.fieldTestPopup h2 { margin: 13px 0 8px; color: #ff4038; font-size: clamp(24px,7vw,34px); letter-spacing: .12em; text-shadow: 0 0 8px rgba(255,35,28,.9),0 0 24px rgba(255,25,20,.6); }
+.fieldTestPopup p { margin: 0 0 17px; color: #d8c6bc; font-size: 10px; letter-spacing: .18em; }
+.fieldTestClose { min-width: 130px; border-color: rgba(255,70,60,.55); color: #ffb4aa; }
+@keyframes fieldTestPopupPulse {
+  from { opacity: .78; filter: brightness(.82); }
+  to { opacity: 1; filter: brightness(1.35); }
 }
