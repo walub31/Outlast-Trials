@@ -1,8 +1,17 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "name": "Outlast Trials — Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.1.1",
+      "date": "2026-12-22",
+      "changes": [
+        "Timing-Trefferzone optisch und rechnerisch aufeinander abgestimmt",
+        "Korrektes Fortsetzen nach Wechsel in den Hintergrund",
+        "Service-Worker-Cache für Version 0.1.1 aktualisiert"
+      ]
+    },
     {
       "version": "0.1.0",
       "date": "2026-12-22",

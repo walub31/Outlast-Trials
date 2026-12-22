@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const VERSION = '0.1.0';
+  const VERSION = '0.1.1';
   const subjects = [
     {id:'coyle',name:'Leland Coyle',short:'COYLE',role:'THE POLICEMAN',initials:'LC',tone:'#d6c2a4',glow:'#633027',strength:66,skill:46},
     {id:'gooseberry',name:'Mother Gooseberry',short:'GOOSEBERRY',role:'THE DOCTOR',initials:'MG',tone:'#cda5a2',glow:'#60312e',strength:73,skill:58},
@@ -14,7 +14,7 @@
   const state = {
     selected:'coyle', round:1, rounds:5, playerScore:0, enemyScore:0,
     playerWins:0, enemyWins:0, combo:0, angle:0, targetAngle:270,
-    timer:null, raf:null, running:false, resolved:false, wins:0, losses:0
+    timer:null, raf:null, running:false, paused:false, resolved:false, wins:0, losses:0
   };
   try {
     const saved = JSON.parse(localStorage.getItem('murkoffArmWrestling') || '{}');
@@ -58,6 +58,8 @@
     state.targetAngle = Math.floor(Math.random() * 360);
     const zoneWidth = 48 - selectedSubject().skill * .17;
     const zoneStart = (state.targetAngle - zoneWidth / 2 + 360) % 360;
+    state.targetAngle = (zoneStart + 17.5) % 360;
+    state.paused = false;
     $('dial').style.setProperty('--zone-start', zoneStart + 'deg');
     $('roundLabel').textContent = 'RUNDE ' + state.round + '/' + state.rounds;
     $('arenaStatus').textContent = 'ROUND ' + String(state.round).padStart(2,'0') + ' · LIVE';
@@ -132,6 +134,7 @@
   }
 
   function nextRound() {
+    if (state.paused) { state.paused = false; prepareRound(); return; }
     if (state.round >= state.rounds) return finishMatch();
     state.round++; prepareRound();
   }
@@ -161,13 +164,13 @@
   document.addEventListener('visibilitychange',() => {
     if (document.hidden && state.running) {
       stopLoop();
+      state.paused = true;
       $('roundFeedback').textContent = 'MATCH PAUSIERT · APP IM HINTERGRUND';
       $('timingTitle').textContent = 'Pause durch Murkoff.';
       $('timingHint').textContent = 'Tippe auf Fortsetzen, wenn du zurück bist.';
       $('tapButton').disabled = true;
       $('nextRoundButton').classList.remove('hidden');
-      $('nextRoundButton').textContent = 'RUNDE NEU STARTEN →';
-      $('nextRoundButton').onclick = () => { $('nextRoundButton').onclick = null; prepareRound(); };
+      $('nextRoundButton').textContent = 'FORTSETZEN · RUNDE NEU STARTEN →';
     }
   });
   $('versionLabel').textContent = 'v' + VERSION;

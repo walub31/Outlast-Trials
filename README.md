@@ -2,7 +2,7 @@
 
 Ein inoffizielles, nicht kommerzielles Fanprojekt: ein eigenständiges Armdrück-Mobilegame im düsteren Murkoff-Recreation-Room.
 
-**Version:** 0.1.0  
+**Version:** 0.1.1  
 **Plattform:** HTML5 / PWA · iPhone · Android · Desktop-Browser  
 **Sprache:** Deutsch  
 **Ausrichtung:** Hochkant
@@ -33,6 +33,11 @@ Das Spiel ist auf Touch-Bedienung ausgelegt. Auf dem Desktop genügt ein Mauskli
 - Keine externen Spiel-Assets oder Audiodateien erforderlich
 
 ## Versionshistorie
+
+### 0.1.1 — 22.12.2026
+- Timing-Fenster und Trefferbewertung abgeglichen
+- Match-Pause beim Wechsel in den Hintergrund repariert
+- Cache-Version aktualisiert
 
 ### 0.1.0 — 22.12.2026
 - Erstes spielbares Grundgerüst
