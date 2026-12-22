@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.2.2';
+const VERSION='0.2.3';
 const subjects=[
 {id:'coyle',name:'Sergeant Leland Coyle',short:'COYLE',tag:'THE POLICEMAN',description:'Ein korrupter Sergeant. Lederuniform, Polizeimütze und ein elektrisch verstärkter Schlagstock.',strength:66,skill:46,portrait:'./assets/characters/coyle.svg'},
 {id:'gooseberry',name:'Mother Gooseberry',short:'GOOSEBERRY',tag:'THE DOCTOR',description:'Phyllis Futterman – eine verstörende Kinder-Show-Ikone mit Doctor Futterman an ihrer Seite.',strength:73,skill:58,portrait:'./assets/characters/gooseberry.svg'},

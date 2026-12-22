@@ -1,8 +1,15 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-22",
   "changelog": [
+    {
+      "version": "0.2.3",
+      "date": "2026-12-22",
+      "changes": [
+        "Arena-Element-ID für Trefferimpuls ergänzt; Trefferanimation löst keinen Null-Referenz-Fehler mehr aus"
+      ]
+    },
     {
       "version": "0.2.2",
       "date": "2026-12-22",
