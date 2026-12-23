@@ -1,8 +1,16 @@
 {
-  "version": "0.13.5",
+  "version": "0.13.6",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.6",
+      "date": "2026-12-23",
+      "changes": [
+        "Replaced the incorrect invented Easterman close-up with a crop from the user's supplied reference image: the seated, strongly backlit figure at his desk.",
+        "Reframed the surveillance portrait to the built-in television display area in the main menu and retained green monochrome CRT scanlines, vignette and subtle flicker."
+      ]
+    },
     {
       "version": "0.13.5",
       "date": "2026-12-23",
