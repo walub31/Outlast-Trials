@@ -1663,33 +1663,31 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .main-menu-button .menu-icon{display:none!important}
 
 
-/* 0.13.9 — actual user-provided desk silhouette, fitted to the CRT glass. */
+/* 0.13.10 — Easterman image fitted INSIDE the original CRT glass; original bezel stays visible. */
 .main-menu-backdrop::after{
  content:"";
  position:absolute;
  z-index:3;
- left:44.7%;
- top:25.1%;
- width:11.7%;
- aspect-ratio:1.22;
+ left:43.86%;
+ top:25.33%;
+ width:12.55%;
+ aspect-ratio:1.435;
  display:block;
  background:
-  repeating-linear-gradient(0deg,rgba(219,232,201,.15) 0px,rgba(219,232,201,.15) 1px,transparent 1px,transparent 3px),
-  linear-gradient(180deg,rgba(8,18,11,.10),rgba(4,11,7,.16)),
-  url('./assets/dr-easterman-crt.webp') center center / cover no-repeat;
- border:1px solid rgba(151,173,128,.72);
- border-radius:7% 7% 10% 10% / 5% 5% 8% 8%;
- box-shadow:0 0 0 2px rgba(8,15,9,.9),0 0 13px 3px rgba(146,183,120,.43),inset 0 0 13px rgba(193,218,168,.36);
- opacity:.98;
- filter:contrast(1.12) brightness(.94);
+  repeating-linear-gradient(0deg,rgba(219,232,201,.13) 0px,rgba(219,232,201,.13) 1px,transparent 1px,transparent 3px),
+  linear-gradient(180deg,rgba(8,18,11,.05),rgba(4,11,7,.13)),
+  url('./assets/dr-easterman-crt.webp') center center / 100% 100% no-repeat;
+ border:0;
+ outline:0;
+ border-radius:5% 5% 8% 8% / 7% 7% 10% 10%;
+ box-shadow:none;
+ opacity:.96;
+ filter:contrast(1.08) brightness(.93);
  animation:easterman-crt-flicker 3.2s steps(1,end) infinite;
  pointer-events:none;
 }
 @keyframes easterman-crt-flicker{
- 0%,17%,19%,43%,45%,72%,74%,100%{opacity:.98;filter:contrast(1.12) brightness(.94)}
- 18%,44%,73%{opacity:.56;filter:contrast(1.35) brightness(.58)}
- 75%{opacity:.84;filter:contrast(1.2) brightness(.78)}
-}
-@media(max-width:370px){
- .main-menu-backdrop::after{left:44.7%;top:25.15%;width:11.8%}
+ 0%,17%,19%,43%,45%,72%,74%,100%{opacity:.96;filter:contrast(1.08) brightness(.93)}
+ 18%,44%,73%{opacity:.62;filter:contrast(1.26) brightness(.68)}
+ 75%{opacity:.84;filter:contrast(1.16) brightness(.82)}
 }

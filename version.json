@@ -1,8 +1,17 @@
 {
-  "version": "0.13.9",
+  "version": "0.13.10",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.10",
+      "date": "2026-12-23",
+      "changes": [
+        "Precisely repositioned the Easterman image inside the original television's inner glass area using the unmodified menu screenshot as the alignment reference.",
+        "Removed the overlay's artificial border, outline and shadow so the original CRT bezel and rounded monitor silhouette remain visible around the image.",
+        "Rebuilt the WebP directly from the user's uploaded JPEG, cropping out the camera-search badge and preserving the full seated figure, cigarette, hands and desk."
+      ]
+    },
     {
       "version": "0.13.9",
       "date": "2026-12-23",
