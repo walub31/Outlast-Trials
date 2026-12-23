@@ -637,3 +637,16 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .main-menu-title::before{width:23px;height:13px;top:-4px}
  .main-menu-title::after{width:27px;height:12px}
 }
+
+/* 0.6.4 — remove inherited drip silhouettes; keep only irregular blood speckles */
+.main-menu-title::before,
+.main-menu-title::after{
+ clip-path:none!important;
+ filter:none;
+}
+.main-menu-title::before{
+ border-radius:42% 58% 47% 53%;
+}
+.main-menu-title::after{
+ border-radius:55% 45% 60% 40%;
+}

@@ -1,8 +1,16 @@
 {
-  "version": "0.6.3",
+  "version": "0.6.4",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.6.4",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed inherited clip-path drip silhouettes from the ARM WRESTLING title treatment",
+        "Kept only irregular flat blood stains and fine splatter marks on the title plate"
+      ]
+    },
     {
       "version": "0.6.3",
       "date": "2026-12-23",
