@@ -2,7 +2,7 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.6.5  
+**Version:** 0.7.0  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
@@ -12,14 +12,14 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Ro
 - Portrait title screen based on the supplied reference.
 - Original gritty arm-wrestling artwork fills the screen.
 - OUTLAST TRIALS branding at upper left and MURKOFF CORPORATION at upper right.
-- Four simple menu entries: Play, Multiplayer, Characters and Settings.
+- Three simple menu entries: Play, Multiplayer and Settings. The standalone Characters entry has been removed.
 - Centered vertical title and four central menu buttons, with version and a short fan-project notice in the footer.
 - High-resolution portrait main-menu artwork; no pinch-to-zoom; portrait only.
 - Settings contains the update check, reduced-motion control and short fan-project notice.
 
 ## Game modes
-- Solo Therapy: continuous arm-wrestling struggle against a selected Prime Asset.
-- Online Duel: direct 1v1 match using a WebRTC data channel and manually exchanged room codes.
+- Solo Therapy: choose one of six Prime Assets from Play, then arm-wrestle as the Reagent against that opponent.
+- Online Duel: choose a fighter in Multiplayer, then create a room or join by code for a direct 1v1 WebRTC match.
 
 ## Controls
 Press and hold PUSH to drive the arm, or tap repeatedly for quick force impulses. The opponent applies counter-pressure. The struggle ends immediately when one side is pinned.
@@ -37,8 +37,15 @@ This GitHub Pages app does not have a central backend or public matchmaking serv
 JavaScript syntax, menu button references, screen IDs, version alignment, portrait manifest setting and cached local asset paths are checked statically. Device-level visual testing on iOS Safari and Android Chrome is still required.
 
 ## Version history
+### 0.7.0
+- Main menu now contains Play, Multiplayer and Settings; the standalone Characters button has been removed.
+- Play now opens a Prime Asset opponent picker and starts a solo match as the Reagent against the selected Outlast Trials subject.
+- Multiplayer now includes fighter selection before creating a room or joining with a room code.
+- Retained direct WebRTC host/guest signaling, manual offer/answer code exchange and host-controlled match start.
+- Restored the arena's character and portrait binding and synchronized the runtime/update/cache version to 0.7.0.
+
 ### 0.6.5
-- Removed the highlighted Play-button treatment so all four main-menu buttons use the same visual style.
+- Removed the highlighted Play-button treatment so all main-menu buttons use the same visual style.
 
 ### 0.6.4
 - Removed the last inherited hanging-drip silhouettes from the title plate; the blood treatment is now flat splatter and stain marks only.
