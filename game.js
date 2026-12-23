@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.12.0';
+const VERSION='0.13.0';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -8,15 +8,17 @@ const GENDERS={
  female:{label:'FEMALE REAGENT',short:'FEMALE',portrait:'./assets/reagent-female-portrait.webp'}
 };
 const DIFFICULTY={
- easy:{label:'EASY',pointerSpeed:178,aiInterval:1480,aiJitter:260,accuracy:.55,minDamage:4,maxDamage:7,description:'RELAXED TRAINING · The rival leaves more openings and gives you time to read the pointer.'},
- normal:{label:'NORMAL',pointerSpeed:205,aiInterval:1080,aiJitter:180,accuracy:.75,minDamage:5,maxDamage:9,description:'STANDARD TRAINING · The rival reacts quickly and punishes missed timing checks.'},
- hard:{label:'HARD',pointerSpeed:232,aiInterval:830,aiJitter:125,accuracy:.88,minDamage:7,maxDamage:11,description:'ELITE TRAINING · Fast attacks, precise pressure and very little room for mistakes.'}
+ easy:{label:'EASY',aiInterval:5200,counterWindow:1450,botDamage:7,optimalMin:54,optimalMax:86,description:'RELAXED TRAINING · Wide release window and slower rival attacks.'},
+ normal:{label:'NORMAL',aiInterval:4100,counterWindow:1050,botDamage:10,optimalMin:61,optimalMax:79,description:'STANDARD TRAINING · A tighter grip window and balanced rival pressure.'},
+ hard:{label:'HARD',aiInterval:3200,counterWindow:760,botDamage:14,optimalMin:66,optimalMax:76,description:'ELITE TRAINING · Narrow release window, fast counters and heavy pressure.'}
 };
 const state={
  gender:'male',difficulty:'normal',mode:'solo',online:null,remote:null,
  wins:0,losses:0,combo:0,armProgress:0,playerScore:50,enemyScore:50,
  activeOpponent:null,raf:null,running:false,resolved:false,matchStartedAt:0,
- nextRivalCheck:0,lastSync:0,lastPlayerPress:0,paused:false
+ nextRivalCheck:0,lastSync:0,lastTickAt:0,paused:false,
+ stamina:100,isCharging:false,chargeStartedAt:0,chargeLevel:0,
+ rivalAttackActive:false,rivalAttackEndsAt:0,rivalAttackDamage:0
 };
 try{
  const saved=JSON.parse(localStorage.getItem('murkoffArmWrestling')||'{}');
@@ -66,7 +68,14 @@ function applyMenuSettings(){
  $('reducedMotionButton').setAttribute('aria-pressed',String(!!menuSettings.reducedMotion));
  $('motionStatus').textContent=menuSettings.reducedMotion?'ON':'OFF';
 }
-function stopLoop(){state.running=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=null;}
+function stopLoop(){
+ state.running=false;
+ if(state.raf)cancelAnimationFrame(state.raf);
+ state.raf=null;
+ state.isCharging=false;
+ state.chargeLevel=0;
+ if($('driveButton'))$('driveButton').classList.remove('is-charging');
+}
 function renderRoomCode(code){
  const value=String(code||'------').slice(0,6).padEnd(6,'-');
  const node=$('roomCodeValue');
@@ -108,109 +117,262 @@ function updateScores(){
  $('strengthFill').style.width=player+'%';
 }
 function impact(){
- const arena=$('arena');arena.classList.remove('shake');void arena.offsetWidth;arena.classList.add('shake');
- const ring=$('impactRing');ring.classList.remove('hit');void ring.offsetWidth;ring.classList.add('hit');
+ const arena=$('arena');
+ arena.classList.remove('shake');
+ void arena.offsetWidth;
+ arena.classList.add('shake');
+ const ring=$('impactRing');
+ ring.classList.remove('hit');
+ void ring.offsetWidth;
+ ring.classList.add('hit');
 }
 function animateClash(progress){
- const lead=clamp(progress/100,-1,1),tilt=lead*35,arena=$('arena');
- arena.style.setProperty('--left-arm-rotation',(-tilt*.62)+'deg');
- arena.style.setProperty('--right-arm-rotation',(tilt*.62)+'deg');
- arena.style.setProperty('--grip-tilt',tilt+'deg');
- arena.style.setProperty('--player-lean',(-lead*4)+'deg');
- arena.style.setProperty('--enemy-lean',(lead*4)+'deg');
+ const lead=clamp(progress/100,-1,1);
+ const arena=$('arena');
+ arena.style.setProperty('--pressure-shift',(lead*100)+'%');
  arena.classList.remove('push-left','push-right','push-even');
  arena.classList.add(lead>.08?'push-right':lead<-.08?'push-left':'push-even');
 }
 function updateArmVisual(){
- const progress=localArmProgress();animateClash(progress);updateScores();
- $('arenaStatus').textContent=progress>8?'YOUR REAGENT ADVANTAGE':progress< -8?'RIVAL ADVANTAGE':'MATCH EVEN';
+ const progress=localArmProgress();
+ animateClash(progress);
+ updateScores();
+ $('gripStatus').textContent=progress>8?'YOUR REAGENT ADVANTAGE':progress< -8?'RIVAL ADVANTAGE':'EVEN PRESSURE';
+ $('arenaStatus').textContent=progress>8?'PLAYER CONTROL':progress< -8?'RIVAL CONTROL':'GRIP LOCKED';
 }
-const HIT_ZONES=[
- {start:34,end:58,points:5,label:'GOOD'},
- {start:119,end:134,points:9,label:'GREAT'},
- {start:211,end:219,points:16,label:'PERFECT'},
- {start:300,end:320,points:6,label:'GOOD'}
-];
-function currentNeedleAngle(now){
- const config=state.mode==='online'?DIFFICULTY.normal:(DIFFICULTY[state.difficulty]||DIFFICULTY.normal);
- const speed=config.pointerSpeed+Math.min(state.combo,8)*4;
- return (Math.max(0,now-state.matchStartedAt)*speed/1000)%360;
+function driveConfig(){
+ return DIFFICULTY[state.difficulty]||DIFFICULTY.normal;
 }
-function zoneAt(angle){return HIT_ZONES.find(zone=>angle>=zone.start&&angle<zone.end)||null;}
-function botTurn(now){
- const ai=DIFFICULTY[state.difficulty]||DIFFICULTY.normal;
- const pressureBonus=state.combo>=3?.04:0;
- const chance=Math.min(.96,ai.accuracy+pressureBonus);
- if(Math.random()<chance){
-  const points=ai.minDamage+Math.floor(Math.random()*(ai.maxDamage-ai.minDamage+1));
-  state.armProgress=clamp(state.armProgress-points,-100,100);
-  $('lastHitLabel').textContent='RIVAL HIT';
-  $('roundFeedback').textContent='RIVAL REAGENT LANDED A HIT · -'+points+' PRESSURE';
-  $('timingTitle').textContent='The rival is pushing back.';
- }else{
-  $('lastHitLabel').textContent='BOT MISS';
-  $('roundFeedback').textContent='RIVAL REAGENT MISSED · TAKE THE OPENING';
-  $('timingTitle').textContent='The rival left an opening.';
+function renderDriveGauge(){
+ const visible=clamp(state.chargeLevel,0,100);
+ $('driveFill').style.width=visible+'%';
+ $('driveMarker').style.left=visible+'%';
+ $('chargeValue').textContent=state.chargeLevel>100?'OVER':String(Math.round(state.chargeLevel)).padStart(2,'0')+'%';
+ $('driveCard').classList.toggle('overstrain',state.chargeLevel>100);
+}
+function renderStamina(){
+ const value=clamp(state.stamina,0,100);
+ $('staminaFill').style.width=value+'%';
+ $('staminaValue').textContent=Math.round(value)+'%';
+ $('staminaFill').parentElement.classList.toggle('low',value<25);
+}
+function applyLocalPressure(points){
+ const amount=clamp(Math.round(points),-8,24);
+ if(state.mode==='solo'||state.online?.role==='host'){
+  state.armProgress=clamp(state.armProgress+amount,-100,100);
+  if(state.mode==='online')send({type:'armState',progress:state.armProgress});
+ }else if(state.mode==='online'&&state.online?.role==='guest'){
+  send({type:'drive',points:amount});
  }
- state.nextRivalCheck=now+Math.max(540,ai.aiInterval+((Math.random()-.5)*ai.aiJitter)-(state.combo>=4?90:0));
  updateArmVisual();
+}
+function evaluateDrive(charge,stamina,config,combo){
+ const value=clamp(Number(charge)||0,0,110);
+ let points=0,label='WEAK PUSH',good=false,overstrain=false;
+ const center=(config.optimalMin+config.optimalMax)/2;
+ const half=(config.optimalMax-config.optimalMin)/2;
+ if(value>92){
+  points=-7;label='OVERSTRAIN';overstrain=true;
+ }else if(value>=config.optimalMin&&value<=config.optimalMax){
+  const precision=1-Math.abs(value-center)/(half||1);
+  points=Math.round(12+precision*7);
+  good=true;
+  label=precision>.72?'CLEAN DRIVE':'SOLID DRIVE';
+ }else if(value<config.optimalMin){
+  points=Math.max(2,Math.round(3+value*.055));
+  label='EARLY PUSH';
+ }else{
+  points=5;label='LATE PUSH';
+ }
+ const reserve=stamina<20?.62:stamina<40?.8:1;
+ if(points>0)points=Math.round(points*reserve);
+ if(good&&combo>0)points+=Math.min(4,combo);
+ const staminaCost=overstrain?25:(value<config.optimalMin?8:11+value*.07);
+ return {points,label,good,overstrain,staminaCost};
+}
+function beginDrive(){
+ if(!state.running||state.resolved||state.rivalAttackActive||state.isCharging)return;
+ if(state.stamina<8){
+  $('roundFeedback').textContent='GRIP EXHAUSTED · TAKE A MOMENT TO RECOVER';
+  $('timingTitle').textContent='Recover your grip.';
+  return;
+ }
+ state.isCharging=true;
+ state.chargeStartedAt=performance.now();
+ state.chargeLevel=0;
+ $('driveButton').classList.add('is-charging');
+ $('driveButtonLabel').textContent='BUILDING PRESSURE';
+ $('driveButtonHint').textContent='RELEASE WHEN THE MARKER IS IN THE GREEN';
+ $('timingTitle').textContent='Hold steady…';
+ $('roundFeedback').textContent='POWER BUILDING · FIND THE OPTIMAL RELEASE BAND';
+}
+function releaseDrive(){
+ if(!state.isCharging||!state.running||state.resolved)return;
+ const now=performance.now();
+ state.chargeLevel=clamp((now-state.chargeStartedAt)/1150*100,0,110);
+ state.isCharging=false;
+ $('driveButton').classList.remove('is-charging');
+ $('driveButtonLabel').textContent='HOLD TO DRIVE';
+ $('driveButtonHint').textContent='RELEASE IN THE GREEN ZONE';
+ const result=evaluateDrive(state.chargeLevel,state.stamina,driveConfig(),state.combo);
+ state.stamina=clamp(state.stamina-result.staminaCost,0,100);
+ if(result.good){
+  state.combo++;
+  $('timingTitle').textContent=result.label==='CLEAN DRIVE'?'Perfect release. Drive through.':'Good release. Keep the pressure.';
+ }else{
+  state.combo=0;
+  $('timingTitle').textContent=result.overstrain?'You pushed past your limit.':'You lost power on the release.';
+ }
+ $('phaseLabel').textContent='GRIP CONTROL / HOLD & RELEASE';
+ $('roundFeedback').textContent=result.label+' · '+(result.points>=0?'+':'')+result.points+' ARM CONTROL';
+ $('lastHitLabel').textContent=result.label;
+ applyLocalPressure(result.points);
+ if(result.points>0)impact();
+ renderStamina();
+ renderDriveGauge();
+ if(result.overstrain){
+  $('driveCard').classList.add('overstrain-flash');
+  setTimeout(()=>$('driveCard').classList.remove('overstrain-flash'),360);
+ }
+}
+function botTurn(now){
+ if(state.rivalAttackActive||state.isCharging)return;
+ const ai=driveConfig();
+ state.rivalAttackActive=true;
+ state.rivalAttackEndsAt=now+ai.counterWindow;
+ state.rivalAttackDamage=ai.botDamage;
+ $('counterButton').classList.remove('hidden');
+ $('driveButton').disabled=true;
+ $('driveButtonLabel').textContent='RIVAL ATTACK';
+ $('driveButtonHint').textContent='COUNTER THE ATTACK BELOW';
+ $('arenaStatus').textContent='RIVAL WINDING UP';
+ $('timingTitle').textContent='The rival is winding up.';
+ $('timingHint').textContent='Watch the counter window. Hit COUNTER before it closes to turn the rival’s push against them.';
+ $('roundFeedback').textContent='INCOMING PUSH · COUNTER NOW';
+ $('counterButton').classList.add('counter-live');
+}
+function resolveBotAttack(now){
+ state.rivalAttackActive=false;
+ $('counterButton').classList.add('hidden');
+ $('counterButton').classList.remove('counter-live');
+ $('driveButton').disabled=false;
+ $('driveButtonLabel').textContent='HOLD TO DRIVE';
+ $('driveButtonHint').textContent='RELEASE IN THE GREEN ZONE';
+ state.armProgress=clamp(state.armProgress-state.rivalAttackDamage,-100,100);
+ state.combo=0;
+ $('timingTitle').textContent='The rival broke through.';
+ $('timingHint').textContent='Recover your grip, build pressure and counter the next attack.';
+ $('roundFeedback').textContent='RIVAL HIT · -'+state.rivalAttackDamage+' ARM CONTROL';
+ $('lastHitLabel').textContent='RIVAL HIT';
+ state.nextRivalCheck=now+driveConfig().aiInterval;
+ updateArmVisual();
+}
+function registerCounter(){
+ if(!state.running||state.resolved||!state.rivalAttackActive){
+  toast('WAIT FOR THE RIVAL TO ATTACK');
+  return;
+ }
+ const now=performance.now();
+ if(now>state.rivalAttackEndsAt){
+  resolveBotAttack(now);
+  return;
+ }
+ state.rivalAttackActive=false;
+ $('counterButton').classList.add('hidden');
+ $('counterButton').classList.remove('counter-live');
+ $('driveButton').disabled=false;
+ $('driveButtonLabel').textContent='HOLD TO DRIVE';
+ $('driveButtonHint').textContent='RELEASE IN THE GREEN ZONE';
+ state.stamina=clamp(state.stamina-9,0,100);
+ state.combo++;
+ const counterPoints=14+Math.min(4,state.combo-1);
+ $('timingTitle').textContent='Counter successful. Take control.';
+ $('timingHint').textContent='The rival left an opening. Use your grip while they recover.';
+ $('roundFeedback').textContent='COUNTER SUCCESSFUL · +'+counterPoints+' ARM CONTROL';
+ $('lastHitLabel').textContent='COUNTER';
+ state.nextRivalCheck=now+Math.round(driveConfig().aiInterval*.82);
+ applyLocalPressure(counterPoints);
+ renderStamina();
+ impact();
 }
 function armFightTick(now){
  if(!state.running||state.resolved)return;
- $('dialNeedle').style.transform='rotate('+currentNeedleAngle(now)+'deg)';
- if(state.mode==='solo'&&now>=state.nextRivalCheck)botTurn(now);
+ const dt=clamp((now-state.lastTickAt)/1000,0,.06);
+ state.lastTickAt=now;
+ if(state.isCharging){
+  state.chargeLevel=clamp((now-state.chargeStartedAt)/1150*100,0,110);
+  renderDriveGauge();
+ }else{
+  state.stamina=clamp(state.stamina+7.5*dt,0,100);
+  renderStamina();
+ }
+ if(state.mode==='solo'){
+  if(!state.rivalAttackActive&&now>=state.nextRivalCheck)botTurn(now);
+  else if(state.rivalAttackActive){
+   const remaining=Math.max(0,state.rivalAttackEndsAt-now);
+   $('counterTimer').textContent=(remaining/1000).toFixed(1)+' S';
+   if(now>=state.rivalAttackEndsAt)resolveBotAttack(now);
+  }
+ }
  if(state.mode==='online'&&state.online?.role==='host'&&now-state.lastSync>120){
-  state.lastSync=now;send({type:'armState',progress:state.armProgress});
+  state.lastSync=now;
+  send({type:'armState',progress:state.armProgress});
  }
  if(state.mode!=='online'||state.online?.role==='host'){
-  if(state.armProgress>=100){if(state.mode==='online')send({type:'matchEnd',winner:'host'});finishArmFight(true,false);return;}
-  if(state.armProgress<=-100){if(state.mode==='online')send({type:'matchEnd',winner:'guest'});finishArmFight(false,false);return;}
+  if(state.armProgress>=100){
+   if(state.mode==='online')send({type:'matchEnd',winner:'host'});
+   finishArmFight(true,false);return;
+  }
+  if(state.armProgress<=-100){
+   if(state.mode==='online')send({type:'matchEnd',winner:'guest'});
+   finishArmFight(false,false);return;
+  }
  }
  state.raf=requestAnimationFrame(armFightTick);
 }
-function startArmLoop(){state.running=true;state.raf=requestAnimationFrame(armFightTick);}
-function startArmFight(){
- stopLoop();state.resolved=false;state.paused=false;state.armProgress=0;state.combo=0;state.lastSync=0;state.lastPlayerPress=0;
- state.matchStartedAt=performance.now();
- const ai=DIFFICULTY[state.difficulty]||DIFFICULTY.normal;
- state.nextRivalCheck=state.matchStartedAt+Math.round(ai.aiInterval*.72);
- $('arena').style.setProperty('--left-arm-rotation','0deg');
- $('arena').style.setProperty('--right-arm-rotation','0deg');
- $('arena').style.setProperty('--grip-tilt','0deg');
- $('tapButton').disabled=false;$('tapButton').classList.remove('hidden');
- $('roundLabel').textContent=state.mode==='online'?'LIVE 1 VS 1':DIFFICULTY[state.difficulty].label+' BOT';
- $('arenaStatus').textContent='GRIP READY';$('phaseLabel').textContent='TIMING SKILL CHECK';
- $('timingTitle').textContent='Read the pointer.';
- $('timingHint').textContent='Press once when the pointer enters a colored segment. Accurate hits build a combo and move the rival toward the pin.';
- $('comboCount').textContent='x0';$('lastHitLabel').textContent='READY';
- $('roundFeedback').textContent='WAIT FOR THE POINTER · ONE PRESS PER ATTEMPT.';
- $('dialNeedle').style.transform='rotate(0deg)';
- updateArmVisual();startArmLoop();
+function startArmLoop(){
+ state.lastTickAt=performance.now();
+ state.running=true;
+ state.raf=requestAnimationFrame(armFightTick);
 }
-function registerSkillCheck(){
- if(!state.running||state.resolved)return;
+function startArmFight(){
+ stopLoop();
+ state.resolved=false;
+ state.paused=false;
+ state.armProgress=0;
+ state.combo=0;
+ state.stamina=100;
+ state.isCharging=false;
+ state.chargeLevel=0;
+ state.rivalAttackActive=false;
+ state.rivalAttackDamage=0;
+ state.lastSync=0;
  const now=performance.now();
- if(now-state.lastPlayerPress<190)return;
- state.lastPlayerPress=now;
- const zone=zoneAt(currentNeedleAngle(now));
- if(zone){
-  state.combo++;const points=zone.points+Math.min(8,state.combo-1);
-  $('lastHitLabel').textContent=zone.label;$('comboCount').textContent='x'+state.combo;
-  $('roundFeedback').textContent=zone.label+' HIT · +'+points+' PRESSURE';
-  $('timingTitle').textContent=zone.label==='PERFECT'?'Perfect grip. Keep control.':'Good timing. Hold the advantage.';
-  impact();
-  if(state.mode==='solo'||state.online?.role==='host'){
-   state.armProgress=clamp(state.armProgress+points,-100,100);
-   if(state.mode==='online')send({type:'armState',progress:state.armProgress});
-   updateArmVisual();
-  }else if(state.online?.role==='guest')send({type:'skillHit',points});
- }else{
-  state.combo=0;$('comboCount').textContent='x0';$('lastHitLabel').textContent='MISS';
-  $('roundFeedback').textContent='MISSED · COMBO RESET';
-  $('timingTitle').textContent='You lost the rhythm.';
-  if(state.mode==='online'&&state.online?.role==='guest')send({type:'skillMiss'});
-  if(state.mode==='solo')state.nextRivalCheck=Math.min(state.nextRivalCheck,now+280);
- }
+ state.matchStartedAt=now;
+ state.nextRivalCheck=now+(driveConfig().aiInterval*.72);
+ const config=driveConfig();
+ $('arena').style.setProperty('--pressure-shift','0%');
+ $('driveTarget').style.left=config.optimalMin+'%';
+ $('driveTarget').style.width=(config.optimalMax-config.optimalMin)+'%';
+ $('driveButton').disabled=false;
+ $('driveButton').classList.remove('is-charging');
+ $('driveButtonLabel').textContent='HOLD TO DRIVE';
+ $('driveButtonHint').textContent='RELEASE IN THE GREEN ZONE';
+ $('counterButton').classList.add('hidden');
+ $('counterButton').classList.remove('counter-live');
+ $('roundLabel').textContent=state.mode==='online'?'LIVE 1 VS 1':config.label+' BOT';
+ $('arenaStatus').textContent='GRIP READY';
+ $('gripStatus').textContent='EVEN PRESSURE';
+ $('phaseLabel').textContent='GRIP CONTROL / HOLD & RELEASE';
+ $('timingTitle').textContent='Build pressure. Release in the green.';
+ $('timingHint').textContent='Hold to build force. Release inside the green band for a clean drive. Holding too long strains your grip.';
+ $('chargeValue').textContent='00%';
+ $('counterTimer').textContent=(config.counterWindow/1000).toFixed(1)+' S';
+ $('roundFeedback').textContent='HOLD TO BUILD PRESSURE · RELEASE IN THE GREEN ZONE.';
+ updateArmVisual();
+ renderDriveGauge();
+ renderStamina();
+ startArmLoop();
 }
 function showArenaCharacters(player,enemy){
  $('playerTagLabel').textContent=player.tag||'YOUR REAGENT';
@@ -386,9 +548,12 @@ function peerMessage(message){
   state.online.remote={id:message.id,name:String(message.name||'REAGENT').slice(0,18),gender:message.gender};maybeStartReady();return;
  }
  if(message.type==='beginMatch'&&state.online.role==='guest'){showOnlineMatch(false);return;}
- if(message.type==='skillHit'&&state.online.role==='host'){
-  const points=clamp(Number(message.points)||0,0,30);state.armProgress=clamp(state.armProgress-points,-100,100);
-  send({type:'armState',progress:state.armProgress});updateArmVisual();return;
+ if(message.type==='drive'&&state.online.role==='host'&&state.running){
+  const points=clamp(Number(message.points)||0,-8,24);
+  state.armProgress=clamp(state.armProgress-points,-100,100);
+  send({type:'armState',progress:state.armProgress});
+  updateArmVisual();
+  return;
  }
  if(message.type==='armState'&&state.online.role==='guest'){
   if(Number.isFinite(message.progress)){state.armProgress=clamp(message.progress,-100,100);updateArmVisual();}return;
@@ -442,7 +607,17 @@ $('backButton').addEventListener('click',()=>{
  if(state.mode==='online')closePeer();else stopLoop();
  showScreen(returnScreen);
 });
-$('tapButton').addEventListener('click',registerSkillCheck);
+const driveButton=$('driveButton');
+driveButton.addEventListener('pointerdown',event=>{
+ if(event.pointerType==='mouse'&&event.button!==0)return;
+ event.preventDefault();
+ try{driveButton.setPointerCapture(event.pointerId);}catch(_){}
+ beginDrive();
+});
+driveButton.addEventListener('pointerup',event=>{event.preventDefault();releaseDrive();});
+driveButton.addEventListener('pointercancel',()=>{releaseDrive();});
+driveButton.addEventListener('lostpointercapture',()=>{if(state.isCharging)releaseDrive();});
+$('counterButton').addEventListener('click',registerCounter);
 $('rematchButton').addEventListener('click',()=>{
  if(state.mode==='online'){
   if(state.online?.connected&&state.online.role==='host')showOnlineMatch();

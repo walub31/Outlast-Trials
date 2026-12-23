@@ -754,7 +754,7 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .match-screen .arena-fighter{width:48%;height:76%}
 }
 
-/* 0.12.0 — compact, portrait-led mode screens. The home menu styles are intentionally untouched. */
+/* 0.13.0 — compact, portrait-led mode screens. The home menu styles are intentionally untouched. */
 .topbar{justify-content:flex-start}.top-meta{display:none!important}#app{flex:1 0 auto}
 .mode-screen{width:min(100%,560px);min-height:calc(100svh - 108px);margin:0 auto;padding:8px 0 24px;display:flex;flex-direction:column}
 .mode-screen .page-heading{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 15px;padding:9px 0 15px;border-bottom:1px solid #4b5b46}
@@ -810,7 +810,7 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 @media(max-height:760px){.mode-screen{padding-top:2px;padding-bottom:12px}.mode-screen .page-heading{margin-bottom:11px;padding:6px 0 11px}.reagent-choice{height:clamp(128px,23vh,165px);min-height:126px}.reagent-choice-grid{margin-bottom:12px}.difficulty-choice{min-height:47px}.mode-panel{padding:11px}.mode-cta{margin-top:10px;min-height:48px}}
 @media(max-width:370px){.mode-screen .page-heading h2{font-size:27px}.reagent-choice{height:143px;min-height:130px}.reagent-choice-caption{left:8px;right:8px}.reagent-choice-caption b{font-size:18px}.difficulty-choice b{font-size:15px}.difficulty-choice small{font-size:5px}.room-action{gap:6px;padding:7px 6px}.room-action b{font-size:14px}.room-action-icon{flex-basis:22px;font-size:23px}.room-code-row strong{letter-spacing:3px}.session-footer .main-menu-footer-meta{gap:5px 8px}.session-footer .menu-version,.session-footer .menu-copyright{font-size:6px;letter-spacing:.65px}}
 
-/* 0.12.0 — Murkoff recreation room art direction, rebuilt from the supplied visual references. */
+/* 0.13.0 — Murkoff recreation room art direction, rebuilt from the supplied visual references. */
 .mode-screen{
  position:relative;isolation:isolate;overflow:visible;
  width:min(100%,560px);min-height:calc(100svh - 102px);
@@ -1107,7 +1107,7 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .session-footer .menu-version,.session-footer .menu-copyright{font-size:6px;letter-spacing:.65px}
 }
 
-/* 0.12.0 — close recreation of the supplied Murkoff room mockup.
+/* 0.13.0 — close recreation of the supplied Murkoff room mockup.
    These rules only affect Singleplayer and Multiplayer; main-menu styling is unchanged. */
 .app-shell:has(.mode-screen:not(.hidden)){
  width:min(100%,760px);
@@ -1422,8 +1422,191 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .session-footer .menu-version,.session-footer .menu-copyright{font-size:6px;letter-spacing:.65px}
 }
 
-/* Final 0.12.0 polish: retain natural portrait/card and table aspect ratios. */
+/* Final 0.13.0 polish: retain natural portrait/card and table aspect ratios. */
 .multi-mode-screen:before{background-size:100% auto;background-position:center bottom;background-color:#080a08}
 .reagent-choice:after{content:none}
 .app-shell:has(.mode-screen:not(.hidden))>.topbar:after{z-index:0}
 .app-shell:has(.mode-screen:not(.hidden))>.topbar .brand-lockup{position:relative;z-index:1;text-shadow:0 1px 5px #000}
+
+/* 0.13.0 — repair code-cell layout and replace spinner gameplay with grip / release / counter. */
+.mode-screen .crt-monitor{display:none!important}
+.room-code-row{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 48px!important;
+ align-items:center!important;
+ gap:9px!important;
+ width:100%!important;
+ min-width:0!important;
+}
+.room-code-row .room-code-cells{
+ display:grid!important;
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:4px!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ flex:none!important;
+ overflow:hidden!important;
+}
+.room-code-row .room-code-digit{
+ display:grid!important;
+ place-items:center!important;
+ width:100%!important;
+ min-width:0!important;
+ height:44px!important;
+ padding:0!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+ font:900 clamp(18px,5vw,25px)/1 var(--mono)!important;
+ letter-spacing:0!important;
+ text-indent:0!important;
+ overflow:hidden!important;
+ border:1px solid #a99a72!important;
+ background:linear-gradient(180deg,#1d2118,#080b08)!important;
+ color:#eee5cf!important;
+}
+.room-code-row .copy-code-button{width:48px!important;flex:0 0 48px!important;min-width:48px!important}
+.match-screen{padding-top:12px;padding-bottom:12px}
+.match-heading{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.match-heading .back-button{flex:0 0 40px;width:40px;height:40px;border:1px solid #9a8d6d;background:#0a0d0a;color:#e5dcc3}
+.match-heading h2{font:900 clamp(26px,7vw,34px)/.93 var(--display);letter-spacing:.6px;margin:5px 0 0;color:#e7dfca}
+.match-heading .micro-label{font-size:7px;letter-spacing:1.55px;color:#c4b695}
+.round-chip{margin-left:auto;border:1px solid #94845f;padding:6px 7px;background:#11160f;color:#d0c29a;font-size:7px;letter-spacing:.8px}
+.versus-row{display:flex;align-items:center;justify-content:space-between;padding:9px 5px 8px}
+.fighter-tag{display:flex;flex-direction:column;gap:3px;max-width:43%;overflow:hidden}
+.fighter-tag strong{font:900 19px var(--display);letter-spacing:.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e4dcc7}
+.tag-caption{font-size:7px;color:#b1a486;letter-spacing:1.2px}
+.enemy-tag{text-align:right;align-items:flex-end}
+.versus-mark{font:italic 900 22px var(--display);color:#c4b58b;transform:skew(-12deg)}
+.arena{
+ height:clamp(235px,58vw,320px);position:relative;overflow:hidden;
+ border:1px solid #817554;background:#080b08;
+ box-shadow:inset 0 0 65px #000e,0 9px 21px #0008;isolation:isolate;
+}
+.arena-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;z-index:0;filter:brightness(.52) saturate(.62) contrast(1.13)}
+.arena-vignette{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#06090633,#080b0888 70%,#050705ed),radial-gradient(ellipse at 50% 40%,transparent 0,#050705bb 100%)}
+.arena:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 4px);opacity:.35}
+.arena-topline{position:absolute;top:8px;left:9px;right:9px;display:flex;justify-content:space-between;font-size:6px;letter-spacing:1.1px;color:#ddd2b4;z-index:9;text-shadow:0 1px 5px #000}
+.arena-fighter{
+ position:absolute;bottom:47px;width:41%;height:75%;z-index:2;
+ display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+ filter:drop-shadow(0 10px 10px #000d);
+}
+.arena-fighter img{
+ width:100%;height:100%;object-fit:cover;object-position:center 18%;
+ filter:sepia(.14) saturate(.72) contrast(1.18) brightness(.77);
+ animation:fighterBreath 3.2s ease-in-out infinite;transform-origin:50% 100%;
+}
+.player-figure{left:-2%}.enemy-figure{right:-2%}
+.enemy-figure img{animation-delay:-1.3s}
+.arena-duel-plaque{
+ position:absolute;z-index:6;left:50%;top:46%;transform:translate(-50%,-50%);
+ width:min(53%,245px);min-height:67px;padding:10px 7px 8px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ border:1px solid #ad9d70;background:linear-gradient(180deg,#171b13ed,#080b09f2);
+ box-shadow:0 5px 15px #000c,inset 0 0 0 2px #c5b88b23,inset 0 0 18px #000a;
+ text-align:center;
+}
+.arena-duel-plaque:before{content:"";position:absolute;inset:4px;border:1px solid #bcae8533;pointer-events:none}
+.arena-duel-plaque span{font:7px var(--mono);letter-spacing:1.1px;color:#c4b48b}
+.arena-duel-plaque strong{font:900 clamp(14px,4vw,19px)/1 var(--display);letter-spacing:.75px;color:#e9dfc5}
+.arena-duel-plaque small{font:6px var(--mono);letter-spacing:1.4px;color:#8f876e}
+.table-top{position:absolute;z-index:5;left:7%;right:7%;height:24px;bottom:48px;background:linear-gradient(180deg,#b2a57c,#555039 42%,#1b2117);border:2px solid #9f946e;box-shadow:0 6px 0 #080c09,0 10px 18px #000}
+.table-front{position:absolute;z-index:4;bottom:0;left:10%;right:10%;height:49px;background:linear-gradient(90deg,#141b14,#353d2a 50%,#141b14);border-top:4px solid #171d14;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+.table-front:after{content:"MURKOFF · RECREATION";position:absolute;top:12px;left:0;right:0;text-align:center;font:700 8px var(--display);letter-spacing:2px;color:#c0b58a99}
+.impact-ring{position:absolute;z-index:10;left:50%;top:44%;width:25px;height:25px;border:2px solid #e8ddb3;border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+.impact-ring.hit{animation:impact .48s ease-out}
+.arena.push-left .arena-duel-plaque{translate:-2px 0}
+.arena.push-right .arena-duel-plaque{translate:2px 0}
+.arena.shake{animation:tableShake .32s ease}
+.fighter-portraits{display:flex;align-items:center;justify-content:space-between;margin:7px 0 0}
+.fighter-portraits>div:not(.fighter-vs){display:flex;align-items:center;gap:7px;font-size:7px;letter-spacing:1px;color:#c5b99c}
+.fighter-portraits img{width:30px;height:34px;object-fit:cover;object-position:top;border:1px solid #817454;filter:sepia(.1) contrast(1.08)}
+.fighter-portraits>div:last-child{flex-direction:row-reverse;text-align:right}
+.fighter-vs{font:900 13px var(--display);color:#b4a57c}
+.strength-block{padding:9px 0 10px}
+.strength-labels,.strength-names{display:flex;justify-content:space-between;font-size:7px;letter-spacing:1.1px;color:#c0b594}
+.strength-track{position:relative;height:10px;margin:7px 0 5px;background:linear-gradient(90deg,#713c32 0%,#2b2c20 48%,#2e5037 100%);border:1px solid #827657;overflow:hidden}
+.strength-fill{height:100%;width:50%;background:linear-gradient(90deg,#9b6047,#b1bd82);transition:width .18s;opacity:.95}
+.strength-center{position:absolute;left:50%;top:-3px;height:14px;width:2px;background:#f0e5c6;box-shadow:0 0 5px #f4e7c4}
+.strength-names strong{font-size:11px;color:#e0d5b9}
+.drive-card{
+ margin:1px 0 0;padding:12px;border:1px solid #817453;
+ background:linear-gradient(145deg,#1b1d15,#090d09);
+ box-shadow:0 9px 22px #0009,inset 0 0 0 1px #e1d2a31b,inset 0 0 20px #0008;
+}
+.drive-header{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:9px;align-items:center}
+.drive-copy .micro-label{font-size:7px;letter-spacing:1.55px;color:#c7b98f}
+.drive-copy h3{margin:5px 0 5px;font:900 clamp(19px,5.4vw,25px)/.98 var(--display);letter-spacing:.2px;color:#e8dfcb}
+.drive-copy p{margin:0;color:#c0b59b;font:7px/1.5 var(--mono)}
+.charge-readout{height:57px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #857756;background:linear-gradient(180deg,#292a1d,#10150f);box-shadow:inset 0 0 0 2px #c4b5871a}
+.charge-readout strong{font:900 22px/1 var(--mono);letter-spacing:-1px;color:#eee4ca}
+.charge-readout small{font:6px var(--mono);letter-spacing:1px;color:#b8aa84}
+.drive-meter-shell{margin:12px 0 9px}
+.drive-meter-rail{
+ position:relative;height:22px;border:1px solid #8a7a55;
+ background:linear-gradient(90deg,#39241f 0%,#5a3328 42%,#6e5631 55%,#a2af73 62%,#abb985 78%,#86613c 90%,#442821 100%);
+ box-shadow:inset 0 0 9px #000b,0 2px 4px #0008;overflow:hidden;
+}
+.drive-target{
+ position:absolute;z-index:1;top:0;bottom:0;left:61%;width:18%;
+ background:linear-gradient(180deg,#d9e3a9aa,#738c51aa);
+ border-left:2px solid #e5e9bb;border-right:2px solid #e5e9bb;
+ box-shadow:0 0 9px #dce8a955;
+}
+.drive-fill{position:absolute;z-index:2;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#b9a16d,#e1d09b);opacity:.58;transition:width .04s linear}
+.drive-marker{
+ position:absolute;z-index:3;top:-3px;bottom:-3px;left:0;width:3px;
+ background:#fff5d5;box-shadow:0 0 8px #fff3c9;transform:translateX(-1px);
+}
+.drive-scale{display:flex;justify-content:space-between;gap:4px;margin-top:5px;color:#a89c7c;font:6px var(--mono);letter-spacing:.7px}
+.drive-scale span:nth-child(2){color:#d7d2a1}
+.stamina-row{display:grid;grid-template-columns:48px minmax(0,1fr) 37px;gap:8px;align-items:center;margin:10px 0 11px;color:#c9bc99;font:7px var(--mono);letter-spacing:.8px}
+.stamina-track{height:7px;border:1px solid #6f684e;background:#10150f;overflow:hidden}
+.stamina-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#7f965a,#c6ca88);transition:width .15s}
+.stamina-track.low i{background:linear-gradient(90deg,#a3412d,#c18a4a)}
+.stamina-row strong{text-align:right;font:800 9px var(--mono);color:#e2d7b8}
+.drive-button{
+ width:100%;min-height:61px;padding:9px 10px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ border:2px solid #c8bd8f;border-radius:1px;
+ background:linear-gradient(180deg,#c9bd91,#928259 85%,#65583c);
+ color:#16160f;box-shadow:0 4px 0 #352d1d,0 8px 13px #0009,inset 0 1px 0 #fff8;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.drive-button span{font:900 clamp(21px,5.7vw,27px)/1 var(--display);letter-spacing:1.15px}
+.drive-button small{font:6px var(--mono);letter-spacing:1.2px;color:#292719}
+.drive-button.is-charging{background:linear-gradient(180deg,#e1d6a9,#b5a477);transform:translateY(2px);box-shadow:0 2px 0 #352d1d,0 4px 8px #0009,inset 0 0 16px #fff4}
+.drive-button:disabled{opacity:.48;filter:grayscale(.45);box-shadow:0 2px 0 #352d1d}
+.drive-card.overstrain .drive-meter-rail{filter:saturate(1.35) hue-rotate(-20deg)}
+.drive-card.overstrain-flash{animation:overstrainFlash .35s ease}
+@keyframes overstrainFlash{50%{box-shadow:0 0 19px #c05a3c77,inset 0 0 18px #aa402a66}}
+.counter-button{
+ width:100%;min-height:42px;margin-top:8px;
+ background:linear-gradient(180deg,#8c4935,#4a271f);
+ border:2px solid #bf8162;color:#fff0d9;
+ font:900 17px var(--display);letter-spacing:.8px;
+ box-shadow:0 3px 0 #281912,0 5px 10px #0008;
+}
+.counter-button span{color:#ffe0a6;font:800 12px var(--mono)}
+.counter-button.counter-live{animation:counterPulse .65s ease-in-out infinite alternate}
+@keyframes counterPulse{to{filter:brightness(1.35);box-shadow:0 0 14px #c87954aa,0 3px 0 #281912}}
+.round-feedback{margin-top:9px;min-height:16px;text-align:center;color:#d3c59f;font:7px/1.4 var(--mono);letter-spacing:.85px}
+.match-footnote{margin:9px 0 6px;text-align:center}
+@media(max-width:390px){
+ .match-screen{padding-top:8px}
+ .arena{height:238px}
+ .arena-duel-plaque{width:52%;min-height:59px}
+ .drive-card{padding:10px}
+ .drive-copy h3{font-size:19px}
+ .charge-readout{height:52px}
+ .drive-button{min-height:56px}
+ .room-code-row{grid-template-columns:minmax(0,1fr) 42px!important;gap:6px!important}
+ .room-code-row .copy-code-button{width:42px!important;min-width:42px!important;flex-basis:42px!important}
+}
+@media(max-height:760px){
+ .arena{height:220px}
+ .drive-card{padding:9px}
+ .drive-meter-shell{margin:8px 0 6px}
+ .drive-button{min-height:52px}
+}

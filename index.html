@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=0.12.0"></head>
+<link rel="stylesheet" href="./styles.css?v=0.13.0"></head>
 <body><div id="orientationLock" class="orientation-lock" role="status" aria-live="polite"><div class="orientation-symbol">↻</div><strong>PORTRAIT MODE ONLY</strong><span>ROTATE YOUR DEVICE TO CONTINUE</span></div><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grain"></div>
 <div class="app-shell">
 <header class="topbar"><div class="brand-lockup"><div class="brand-mark"><span></span><i></i></div><div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">SLEEP ROOM <b>·</b> RECREATION</div></div></div></header>
@@ -28,7 +28,7 @@
   </nav>
   <footer class="main-menu-footer">
    <div class="main-menu-footer-meta">
-    <span class="menu-version" id="menuVersionLabel">v0.12.0</span>
+    <span class="menu-version" id="menuVersionLabel">v0.13.0</span>
     <span class="menu-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span>
    </div>
   </footer>
@@ -47,8 +47,7 @@
    <p>One table. One rival. Your timing decides who gets pinned.</p>
   </div>
  </div>
- <div class="crt-monitor" aria-hidden="true"><span></span></div>
- <div class="design-label"><span>SELECT YOUR REAGENT</span></div>
+  <div class="design-label"><span>SELECT YOUR REAGENT</span></div>
  <section class="mode-panel portrait-panel">
   <div class="reagent-choice-grid" role="group" aria-label="Choose your Reagent">
    <button class="reagent-choice active" data-gender="male" type="button" aria-pressed="true" aria-label="Select male Reagent">
@@ -80,8 +79,7 @@
    <p>One table. One rival. Your timing decides who gets pinned.</p>
   </div>
  </div>
- <div class="crt-monitor" aria-hidden="true"><span></span></div>
- <div class="design-label"><span>SELECT YOUR REAGENT</span></div>
+  <div class="design-label"><span>SELECT YOUR REAGENT</span></div>
  <section class="mode-panel portrait-panel multiplayer-select-panel">
   <div class="reagent-choice-grid online-reagent-grid" role="group" aria-label="Choose your Reagent">
    <button class="reagent-choice active" data-gender="male" type="button" aria-pressed="true" aria-label="Select male Reagent">
@@ -137,56 +135,88 @@
 </section>
 
 <section id="matchScreen" class="screen match-screen hidden">
-<div class="match-heading"><button class="back-button" id="backButton" aria-label="Back">←</button><div><span class="micro-label" id="matchEyebrow">RECREATION ROOM / MATCH IN PROGRESS</span><h2>ARM WRESTLING</h2></div><div class="round-chip" id="roundLabel">LIVE MATCH</div></div>
-<div class="versus-row"><div class="fighter-tag player-tag"><span class="tag-caption" id="playerTagLabel">YOUR REAGENT</span><strong id="playerTagName">REAGENT-01</strong></div><div class="versus-mark">VS</div><div class="fighter-tag enemy-tag"><span class="tag-caption" id="enemyTagLabel">RIVAL REAGENT</span><strong id="enemyShortName">REAGENT-02</strong></div></div>
-<div class="arena" id="arena"><img class="arena-bg" src="./assets/cellblock-arena.svg" alt="Murkoff recreation cell"><div class="arena-vignette"></div><div class="arena-topline"><span>CAM 04 · LIVE FEED</span><span id="arenaStatus">CELL READY</span></div>
-<div class="arena-fighter player-figure"><img id="arenaPlayerArt" src="./assets/reagent-male-portrait.webp" alt=""></div><div class="arena-fighter enemy-figure"><img id="arenaEnemyArt" src="./assets/reagent-female-portrait.webp" alt=""></div><svg class="arm-rig" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
-<defs>
- <linearGradient id="skinA" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ead0aa"/><stop offset=".22" stop-color="#c59a73"/><stop offset=".55" stop-color="#9a6d4c"/><stop offset="1" stop-color="#3d2c22"/></linearGradient>
- <linearGradient id="skinB" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#e0c29c"/><stop offset=".3" stop-color="#b98a64"/><stop offset=".68" stop-color="#865b42"/><stop offset="1" stop-color="#493125"/></linearGradient>
- <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#708064"/><stop offset=".3" stop-color="#2c3b2e"/><stop offset="1" stop-color="#0b120d"/></linearGradient>
- <filter id="armShadow"><feGaussianBlur stdDeviation="9"/></filter>
-</defs>
-<ellipse cx="500" cy="500" rx="475" ry="43" fill="#000" opacity=".55" filter="url(#armShadow)"/>
-<g class="left-arm-rig"><path d="M42 526 C77 437 128 365 191 314 C255 260 329 232 402 197 C440 178 465 157 478 134 C494 111 527 112 543 138 C555 159 540 190 517 214 C480 251 442 274 399 297 C332 334 279 385 237 449 C198 509 115 552 42 526Z" fill="url(#skinA)" stroke="#4d3427" stroke-width="8"/>
-<path d="M61 502 C118 422 165 354 227 316 C288 277 354 253 414 218" fill="none" stroke="#f1d4ae" stroke-opacity=".55" stroke-width="12" stroke-linecap="round"/>
-<path d="M143 395 C187 348 228 328 281 308 C330 289 371 269 405 245" fill="none" stroke="#704a34" stroke-opacity=".55" stroke-width="8" stroke-linecap="round"/>
-<path d="M234 438 C280 387 309 361 358 333" fill="none" stroke="#e1bb92" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
-<path d="M37 448 C63 403 99 372 130 347 C153 330 189 319 211 328 C233 337 228 366 211 388 C177 431 121 478 83 517 L42 530Z" fill="url(#sleeve)" stroke="#7f936d" stroke-width="7"/></g>
-<g class="right-arm-rig"><path d="M958 526 C923 437 872 365 809 314 C745 260 671 232 598 197 C560 178 535 157 522 134 C506 111 473 112 457 138 C445 159 460 190 483 214 C520 251 558 274 601 297 C668 334 721 385 763 449 C802 509 885 552 958 526Z" fill="url(#skinB)" stroke="#4d3427" stroke-width="8"/>
-<path d="M939 502 C882 422 835 354 773 316 C712 277 646 253 586 218" fill="none" stroke="#f1d4ae" stroke-opacity=".5" stroke-width="12" stroke-linecap="round"/>
-<path d="M857 395 C813 348 772 328 719 308 C670 289 629 269 595 245" fill="none" stroke="#704a34" stroke-opacity=".55" stroke-width="8" stroke-linecap="round"/>
-<path d="M963 448 C937 403 901 372 870 347 C847 330 811 319 789 328 C767 337 772 366 789 388 C823 431 879 478 917 517 L958 530Z" fill="url(#sleeve)" stroke="#7f936d" stroke-width="7"/></g>
-<g class="clasped-hands"><path d="M428 185 C422 157 440 129 465 120 C484 113 497 124 505 143 L526 173 C538 190 534 213 516 228 L483 252 C460 263 435 245 427 223Z" fill="url(#skinA)" stroke="#533a2a" stroke-width="6"/>
-<path d="M572 185 C578 157 560 129 535 120 C516 113 503 124 495 143 L474 173 C462 190 466 213 484 228 L517 252 C540 263 565 245 573 223Z" fill="url(#skinB)" stroke="#533a2a" stroke-width="6"/>
-<path d="M448 152 C458 133 474 128 490 142 L509 162 C521 176 520 193 506 205 M552 152 C542 133 526 128 510 142 L491 162 C479 176 480 193 494 205" fill="none" stroke="#f5d9b6" stroke-width="9" stroke-linecap="round"/>
-<path d="M449 197 C467 205 478 218 489 231 M551 197 C533 205 522 218 511 231" fill="none" stroke="#6b4935" stroke-width="5" stroke-linecap="round"/></g>
-</svg><div class="grip-wrap" id="gripWrap" aria-hidden="true"></div>
-<div class="table-top"><span class="table-bolt left-bolt"></span><span class="table-bolt right-bolt"></span><span class="table-logo">M</span></div><div class="table-front"></div><div class="impact-ring" id="impactRing"></div><div class="arena-scanline"></div></div>
-<div class="fighter-portraits"><div><img id="playerPortrait" src="./assets/reagent-male-portrait.webp" alt=""><span id="playerPortraitName">REAGENT</span></div><div class="fighter-vs">VS</div><div><img id="enemyPortrait" src="./assets/reagent-female-portrait.webp" alt=""><span id="enemyPortraitName">REAGENT-02</span></div></div>
-<div class="strength-block"><div class="strength-labels"><span>YOUR PUSH</span><span id="pressureOpponentLabel">RIVAL PUSH</span></div><div class="strength-track"><div id="strengthFill" class="strength-fill"></div><div class="strength-center"></div></div><div class="strength-names"><strong id="playerScore">0</strong><span>ARM CONTROL</span><strong id="enemyScore">0</strong></div></div>
-<div class="timing-card" id="timingCard">
-<div class="timing-copy"><span class="micro-label" id="phaseLabel">TIMING SKILL CHECK</span><h3 id="timingTitle">Watch the pointer.</h3>
-<p id="timingHint">Press when the pointer enters a colored segment. Red and white zones give the strongest push.</p>
-<div class="combo-readout"><span>COMBO</span><strong id="comboCount">x0</strong><span id="lastHitLabel">READY</span></div></div>
-<div class="dial-wrap"><div class="dial" id="dial" role="img" aria-label="Rotating timing pointer with colored hit zones"><div class="dial-needle" id="dialNeedle"></div><div class="dial-center"><span>HIT<br>ZONE</span></div></div></div>
-<button id="tapButton" class="tap-button" type="button"><span>PRESS!</span><small>WHEN THE POINTER HITS A COLORED ZONE</small></button>
-<div id="roundFeedback" class="round-feedback" aria-live="polite">WAIT FOR THE POINTER · ONE PRESS PER ATTEMPT.</div></div><p class="small-print match-footnote">MURKOFF RECREATION DEPT. · REAGENT PERFORMANCE RECORDED</p></section>
+ <div class="match-heading">
+  <button class="back-button" id="backButton" aria-label="Back">←</button>
+  <div><span class="micro-label" id="matchEyebrow">RECREATION CELL / LIVE DUEL</span><h2>ARM WRESTLING</h2></div>
+  <div class="round-chip" id="roundLabel">LIVE MATCH</div>
+ </div>
+ <div class="versus-row">
+  <div class="fighter-tag player-tag"><span class="tag-caption" id="playerTagLabel">YOUR REAGENT</span><strong id="playerTagName">REAGENT-01</strong></div>
+  <div class="versus-mark">VS</div>
+  <div class="fighter-tag enemy-tag"><span class="tag-caption" id="enemyTagLabel">RIVAL REAGENT</span><strong id="enemyShortName">REAGENT-02</strong></div>
+ </div>
+ <div class="arena" id="arena">
+  <img class="arena-bg" src="./assets/cellblock-arena.svg" alt="Murkoff recreation cell">
+  <div class="arena-vignette"></div>
+  <div class="arena-topline"><span>CAM 04 · LIVE FEED</span><span id="arenaStatus">GRIP READY</span></div>
+  <div class="arena-fighter player-figure"><img id="arenaPlayerArt" src="./assets/reagent-male-portrait.webp" alt=""></div>
+  <div class="arena-fighter enemy-figure"><img id="arenaEnemyArt" src="./assets/reagent-female-portrait.webp" alt=""></div>
+  <div class="arena-duel-plaque">
+   <span>RECREATION CELL · ARM CONTROL</span>
+   <strong id="gripStatus">EVEN PRESSURE</strong>
+   <small>HOLD YOUR GROUND</small>
+  </div>
+  <div class="table-top"><span class="table-bolt left-bolt"></span><span class="table-bolt right-bolt"></span><span class="table-logo">M</span></div>
+  <div class="table-front"></div>
+  <div class="impact-ring" id="impactRing"></div>
+ </div>
+ <div class="fighter-portraits">
+  <div><img id="playerPortrait" src="./assets/reagent-male-portrait.webp" alt=""><span id="playerPortraitName">REAGENT</span></div>
+  <div class="fighter-vs">VS</div>
+  <div><img id="enemyPortrait" src="./assets/reagent-female-portrait.webp" alt=""><span id="enemyPortraitName">REAGENT-02</span></div>
+ </div>
+ <div class="strength-block">
+  <div class="strength-labels"><span>YOUR CONTROL</span><span id="pressureOpponentLabel">RIVAL CONTROL</span></div>
+  <div class="strength-track"><div id="strengthFill" class="strength-fill"></div><div class="strength-center"></div></div>
+  <div class="strength-names"><strong id="playerScore">50</strong><span>ARM CONTROL</span><strong id="enemyScore">50</strong></div>
+ </div>
+ <div class="drive-card" id="driveCard">
+  <div class="drive-header">
+   <div class="drive-copy">
+    <span class="micro-label" id="phaseLabel">GRIP CONTROL / HOLD & RELEASE</span>
+    <h3 id="timingTitle">Build pressure. Release in the green.</h3>
+    <p id="timingHint">Hold to build force. Release inside the green band for a clean drive. Holding too long strains your grip.</p>
+   </div>
+   <div class="charge-readout"><strong id="chargeValue">00%</strong><small>DRIVE POWER</small></div>
+  </div>
+  <div class="drive-meter-shell">
+   <div class="drive-meter-rail" id="driveMeter">
+    <div class="drive-target" id="driveTarget"></div>
+    <div class="drive-fill" id="driveFill"></div>
+    <div class="drive-marker" id="driveMarker"></div>
+   </div>
+   <div class="drive-scale"><span>TOO EARLY</span><span>OPTIMAL RELEASE</span><span>OVERSTRAIN</span></div>
+  </div>
+  <div class="stamina-row">
+   <span>STAMINA</span>
+   <div class="stamina-track"><i id="staminaFill"></i></div>
+   <strong id="staminaValue">100%</strong>
+  </div>
+  <button id="driveButton" class="drive-button" type="button" aria-label="Hold to build pressure and release to push">
+   <span id="driveButtonLabel">HOLD TO DRIVE</span>
+   <small id="driveButtonHint">RELEASE IN THE GREEN ZONE</small>
+  </button>
+  <button id="counterButton" class="secondary-button counter-button hidden" type="button">COUNTER THE RIVAL <span id="counterTimer">1.0 S</span></button>
+  <div id="roundFeedback" class="round-feedback" aria-live="polite">HOLD TO BUILD PRESSURE · RELEASE IN THE GREEN ZONE.</div>
+ </div>
+ <p class="small-print match-footnote">MURKOFF RECREATION DEPT. · REAGENT PERFORMANCE RECORDED</p>
+</section>
+
 <section id="resultScreen" class="screen result-screen hidden"><div class="result-stamp" id="resultStamp">REAGENT REPORT</div><span class="micro-label">MATCH COMPLETE / FILE CLOSED</span><h1 id="resultTitle">YOU<br><em>WIN.</em></h1><p id="resultDescription" class="result-description"></p>
 <div class="result-stats"><div><span>YOUR POINTS</span><strong id="finalPlayerScore">0</strong></div><div><span>RIVAL</span><strong id="finalEnemyScore">0</strong></div><div><span>TOTAL WINS</span><strong id="winsCount">0</strong></div></div><button id="rematchButton" class="primary-button"><span>REMATCH</span><b>↗</b></button><button id="chooseAgainButton" class="text-button">CHOOSE ANOTHER OPPONENT</button><p class="small-print">MURKOFF RECREATION CELL · PERSONNEL PERFORMANCE LOGGED.</p></section>
-</main><footer class="main-menu-footer session-footer"><div class="main-menu-footer-meta"><span class="menu-version">v0.12.0</span><span class="menu-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span></div></footer></div>
+</main><footer class="main-menu-footer session-footer"><div class="main-menu-footer-meta"><span class="menu-version">v0.13.0</span><span class="menu-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span></div></footer></div>
 <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
  <div class="modal-card settings-card">
   <span class="micro-label">MURKOFF RECREATION SYSTEM</span>
   <h2 id="settingsTitle">SETTINGS</h2>
-  <button id="checkUpdatesButton" class="settings-toggle update-check-setting version-check-single" type="button" aria-live="polite"><span><strong>CHECK FOR UPDATES</strong><small id="updateCheckStatus">VERSION 0.12.0 · TAP TO CHECK</small></span><b aria-hidden="true">↻</b></button>
+  <button id="checkUpdatesButton" class="settings-toggle update-check-setting version-check-single" type="button" aria-live="polite"><span><strong>CHECK FOR UPDATES</strong><small id="updateCheckStatus">VERSION 0.13.0 · TAP TO CHECK</small></span><b aria-hidden="true">↻</b></button>
   <button id="reducedMotionButton" class="settings-toggle" type="button" aria-pressed="false"><span><strong>REDUCED MOTION</strong><small>Disable screen shake and ambient movement.</small></span><b id="motionStatus">OFF</b></button>
   <div class="settings-footer-meta" id="settingsFooterMeta">
-   <span class="settings-footer-version" id="settingsVersionLabel">v0.12.0</span>
+   <span class="settings-footer-version" id="settingsVersionLabel">v0.13.0</span>
    <span class="settings-footer-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span>
   </div>
   <button id="settingsCloseButton" class="primary-button compact-button">DONE <b>✓</b></button>
  </div>
 </div>
 <div id="updateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><div class="modal-card"><span class="micro-label">MURKOFF SYSTEM NOTICE</span><h2 id="updateTitle">UPDATE AVAILABLE</h2><p id="updateMessage">A new version is available.</p><div class="modal-actions"><button id="laterUpdateButton" class="outline-button">LATER</button><button id="applyUpdateButton" class="primary-button compact-button">UPDATE NOW</button></div></div></div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="./game.js?v=0.12.0"></script><script src="./update-manager.js?v=0.12.0"></script></body></html>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="./game.js?v=0.13.0"></script><script src="./update-manager.js?v=0.13.0"></script></body></html>
