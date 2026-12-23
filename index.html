@@ -7,10 +7,10 @@
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=0.6.5"></head>
+<link rel="stylesheet" href="./styles.css?v=0.7.0"></head>
 <body><div id="orientationLock" class="orientation-lock" role="status" aria-live="polite"><div class="orientation-symbol">↻</div><strong>PORTRAIT MODE ONLY</strong><span>ROTATE YOUR DEVICE TO CONTINUE</span></div><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grain"></div>
 <div class="app-shell">
-<header class="topbar"><div class="brand-lockup"><div class="brand-mark"><span></span><i></i></div><div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">SLEEP ROOM <b>·</b> RECREATION</div></div></div><div class="top-meta"><span class="live-dot"></span><span id="connectionLabel">FACILITY ONLINE</span><span class="version" id="versionLabel">v0.6.5</span></div></header>
+<header class="topbar"><div class="brand-lockup"><div class="brand-mark"><span></span><i></i></div><div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">SLEEP ROOM <b>·</b> RECREATION</div></div></div><div class="top-meta"><span class="live-dot"></span><span id="connectionLabel">FACILITY ONLINE</span><span class="version" id="versionLabel">v0.7.0</span></div></header>
 <main id="app">
 <section id="homeScreen" class="screen home-screen">
  <div class="main-menu-stage">
@@ -24,12 +24,11 @@
   <nav class="main-menu-actions" aria-label="Main menu">
    <button id="startButton" class="main-menu-button" type="button"><span class="menu-icon" aria-hidden="true">▶</span><span class="menu-button-label">PLAY</span></button>
    <button id="onlineMenuButton" class="main-menu-button" type="button"><span class="menu-icon" aria-hidden="true">♟♟</span><span class="menu-button-label">MULTIPLAYER</span></button>
-   <button id="charactersMenuButton" class="main-menu-button" type="button"><span class="menu-icon" aria-hidden="true">▤</span><span class="menu-button-label">CHARACTERS</span></button>
    <button id="settingsMenuButton" class="main-menu-button" type="button"><span class="menu-icon" aria-hidden="true">⚙</span><span class="menu-button-label">SETTINGS</span></button>
   </nav>
   <footer class="main-menu-footer">
    <div class="main-menu-footer-meta">
-    <span class="menu-version" id="menuVersionLabel">v0.6.5</span>
+    <span class="menu-version" id="menuVersionLabel">v0.7.0</span>
     <span class="menu-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span>
    </div>
   </footer>
@@ -37,25 +36,26 @@
 </section>
 <section id="charactersScreen" class="screen characters-screen hidden"><div class="page-heading">
 <button id="charactersBackButton" class="back-button" aria-label="Back to main menu">←</button>
-<div><span class="micro-label">MURKOFF SUBJECT DATABASE</span><h2>CHARACTER SELECTION</h2><p>Choose the fighter you want to take to the table.</p></div><span class="page-index">06<br><small>SUBJECTS</small></span></div>
+<div><span class="micro-label">PRIME ASSET DATABASE</span><h2>SELECT YOUR OPPONENT</h2><p>Choose which Outlast Trials subject is waiting across the table.</p></div><span class="page-index">06<br><small>SUBJECTS</small></span></div>
 <section class="selection-panel" id="selectionPanel">
   <div class="section-heading">
-   <div><span class="micro-label">CHARACTER DATABASE / SELECT</span><h2 id="rosterHeading">Choose your character</h2></div>
-   <span class="roster-count" id="rosterCount">06 SUBJECTS</span>
+   <div><span class="micro-label">MURKOFF SUBJECT DATABASE / SELECT</span><h2 id="rosterHeading">Choose your opponent</h2></div>
+   <span class="roster-count" id="rosterCount">06 PRIME ASSETS</span>
   </div>
   <div class="opponent-grid" id="opponentGrid" aria-label="Character selection"></div>
   <div class="selection-detail" id="selectionDetail"><img id="selectedPortrait" src="./assets/characters/coyle.webp" alt=""><div><span class="micro-label">SELECTED PRIME ASSET</span><strong id="selectedName">SERGEANT LELAND COYLE</strong><p id="selectedDescription"></p></div><span class="danger-rating" id="selectedRating">THREAT<br><b>66</b></span></div>
  </section>
-<div class="character-page-actions"><button id="characterDoneButton" class="primary-button"><span>CONFIRM CHARACTER</span><b>✓</b></button></div><p class="small-print">CHARACTER ASSIGNMENT · MURKOFF RECREATION DEPARTMENT</p></section>
+<div class="character-page-actions"><button id="characterDoneButton" class="primary-button"><span>START SOLO MATCH</span><b>↗</b></button></div><p class="small-print">SOLO THERAPY · REAGENT VS PRIME ASSET</p></section>
 <section id="multiplayerScreen" class="screen multiplayer-screen hidden"><div class="page-heading">
 <button id="multiplayerBackButton" class="back-button" aria-label="Back to main menu">←</button>
-<div><span class="micro-label">DIRECT CONNECTION / PEER TO PEER</span><h2>MULTIPLAYER</h2><p>Challenge another Reagent in a live arm-wrestling duel.</p></div></div><section id="onlinePanel" class="online-panel"><div class="online-heading"><span class="micro-label">DIRECT CONNECTION / PEER TO PEER</span><h2>Find an opponent.</h2><p>Create a room or join with a room code. Choose your fighter in Characters before creating or joining a room.</p></div>
+<div><span class="micro-label">DIRECT CONNECTION / PEER TO PEER</span><h2>MULTIPLAYER</h2><p>Challenge another Reagent in a live arm-wrestling duel.</p></div></div><section id="onlinePanel" class="online-panel"><div class="online-heading"><span class="micro-label">DIRECT CONNECTION / PEER TO PEER</span><h2>Set up a room.</h2><p>Choose your fighter, then create a room and share your code or join another player with their room code.</p></div>
+<div class="online-fighter-picker"><div class="micro-label">PLAYER LOADOUT / SELECT YOUR FIGHTER</div><div class="online-fighter-preview"><img id="onlineFighterPortrait" src="./assets/characters/coyle.webp" alt=""><div><span class="micro-label">SELECTED FIGHTER</span><strong id="onlineFighterName">SERGEANT LELAND COYLE</strong><small id="onlineFighterRole">THE POLICEMAN</small></div></div><label class="field-label" for="onlineCharacterSelect">YOUR FIGHTER</label><select id="onlineCharacterSelect" class="text-field"><option value="coyle">Sergeant Leland Coyle</option><option value="gooseberry">Mother Gooseberry</option><option value="franco">Franco Barbi</option><option value="kress">Otto &amp; Arora Kress</option><option value="liliya">Liliya Bogomolova</option><option value="whitehorn">Prescott Whitehorn</option></select></div>
 <label class="field-label" for="playerName">PLAYER NAME</label><input id="playerName" class="text-field" maxlength="18" value="REAGENT" autocomplete="nickname">
-<div class="online-actions"><button id="createRoomButton" class="secondary-action"><b>＋</b><span>CREATE ROOM<small>You are the host</small></span></button><button id="showJoinButton" class="secondary-action"><b>↗</b><span>JOIN ROOM<small>You have a code</small></span></button></div>
+<div class="online-actions"><button id="createRoomButton" class="secondary-action"><b>＋</b><span>CREATE ROOM<small>Generate a host code</small></span></button><button id="showJoinButton" class="secondary-action"><b>↗</b><span>JOIN WITH CODE<small>Enter the host code</small></span></button></div>
 <div id="hostStep" class="signal-step hidden"><div class="step-title"><b>01</b><span>SEND THIS ROOM CODE</span></div><textarea id="offerCodeOutput" class="code-field" readonly placeholder="Creating connection code …"></textarea><button id="copyOfferButton" class="outline-button">COPY ROOM CODE</button><label class="field-label" for="answerCodeInput">PASTE YOUR OPPONENT’S ANSWER CODE</label><textarea id="answerCodeInput" class="code-field" placeholder="Paste the answer code here …"></textarea><button id="connectHostButton" class="primary-button compact-button">CONNECT ANSWER <b>→</b></button></div>
 <div id="guestStep" class="signal-step hidden"><div class="step-title"><b>01</b><span>PASTE THE HOST ROOM CODE</span></div><textarea id="offerCodeInput" class="code-field" placeholder="Paste room code here …"></textarea><button id="prepareAnswerButton" class="primary-button compact-button">PREPARE CONNECTION <b>→</b></button><div id="answerBlock" class="hidden"><div class="step-title"><b>02</b><span>SEND THIS ANSWER CODE BACK</span></div><textarea id="answerCodeOutput" class="code-field" readonly></textarea><button id="copyAnswerButton" class="outline-button">COPY ANSWER CODE</button></div></div>
 <div class="connection-status"><span class="status-pulse"></span><span id="onlineStatus">Not connected.</span></div><button id="onlineStartButton" class="primary-button hidden">START MATCH <b>↗</b></button>
-<p class="network-note">Direct WebRTC connection. Exchange the code privately with your opponent. No central matchmaking server is configured; some networks may block direct connections.</p></section></section><section id="matchScreen" class="screen match-screen hidden">
+<p class="network-note">Direct WebRTC connection with manual code exchange. There is no public room browser or central matchmaking server yet. Share room codes privately; some networks may require a TURN relay.</p></section></section><section id="matchScreen" class="screen match-screen hidden">
 <div class="match-heading"><button class="back-button" id="backButton" aria-label="Back">←</button><div><span class="micro-label" id="matchEyebrow">RECREATION ROOM / MATCH IN PROGRESS</span><h2>ARM WRESTLING</h2></div><div class="round-chip" id="roundLabel">LIVE MATCH</div></div>
 <div class="versus-row"><div class="fighter-tag player-tag"><span class="tag-caption" id="playerTagLabel">REAGENT</span><strong id="playerTagName">YOU</strong></div><div class="versus-mark">VS</div><div class="fighter-tag enemy-tag"><span class="tag-caption" id="enemyTagLabel">PRIME ASSET</span><strong id="enemyShortName">COYLE</strong></div></div>
 <div class="arena" id="arena"><img class="arena-bg" src="./assets/sleep-room.svg" alt=""><div class="arena-vignette"></div><div class="arena-topline"><span>CAM 04 · LIVE FEED</span><span id="arenaStatus">MATCH READY</span></div>
@@ -90,20 +90,20 @@
 <button id="tapButton" class="tap-button push-button" type="button"><span>PUSH!</span><small>HOLD OR TAP RAPIDLY</small></button>
 <div id="roundFeedback" class="round-feedback" aria-live="polite">THE MATCH IS LIVE · KEEP THE PRESSURE.</div></div><p class="small-print match-footnote">MURKOFF RECREATION DEPT. · SUBJECT PERFORMANCE RECORDED</p></section>
 <section id="resultScreen" class="screen result-screen hidden"><div class="result-stamp" id="resultStamp">SUBJECT REPORT</div><span class="micro-label">MATCH COMPLETE / FILE CLOSED</span><h1 id="resultTitle">YOU<br><em>WIN.</em></h1><p id="resultDescription" class="result-description"></p>
-<div class="result-stats"><div><span>YOUR POINTS</span><strong id="finalPlayerScore">0</strong></div><div><span>RIVAL</span><strong id="finalEnemyScore">0</strong></div><div><span>TOTAL WINS</span><strong id="winsCount">0</strong></div></div><button id="rematchButton" class="primary-button"><span>REMATCH</span><b>↗</b></button><button id="chooseAgainButton" class="text-button">CHANGE CHARACTER</button><p class="small-print">NO SUBJECTS WERE RELEASED DURING THIS ACTIVITY.</p></section>
-</main><footer class="footer"><span>© MURKOFF RECREATION DEPT. · FAN PROJECT</span><span id="footerVersion">VERSION 0.6.5</span></footer></div>
+<div class="result-stats"><div><span>YOUR POINTS</span><strong id="finalPlayerScore">0</strong></div><div><span>RIVAL</span><strong id="finalEnemyScore">0</strong></div><div><span>TOTAL WINS</span><strong id="winsCount">0</strong></div></div><button id="rematchButton" class="primary-button"><span>REMATCH</span><b>↗</b></button><button id="chooseAgainButton" class="text-button">CHOOSE ANOTHER OPPONENT</button><p class="small-print">NO SUBJECTS WERE RELEASED DURING THIS ACTIVITY.</p></section>
+</main><footer class="footer"><span>© MURKOFF RECREATION DEPT. · FAN PROJECT</span><span id="footerVersion">VERSION 0.7.0</span></footer></div>
 <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
  <div class="modal-card settings-card">
   <span class="micro-label">MURKOFF RECREATION SYSTEM</span>
   <h2 id="settingsTitle">SETTINGS</h2>
-  <button id="checkUpdatesButton" class="settings-toggle update-check-setting version-check-single" type="button" aria-live="polite"><span><strong>CHECK FOR UPDATES</strong><small id="updateCheckStatus">VERSION 0.6.5 · TAP TO CHECK</small></span><b aria-hidden="true">↻</b></button>
+  <button id="checkUpdatesButton" class="settings-toggle update-check-setting version-check-single" type="button" aria-live="polite"><span><strong>CHECK FOR UPDATES</strong><small id="updateCheckStatus">VERSION 0.7.0 · TAP TO CHECK</small></span><b aria-hidden="true">↻</b></button>
   <button id="reducedMotionButton" class="settings-toggle" type="button" aria-pressed="false"><span><strong>REDUCED MOTION</strong><small>Disable screen shake and ambient movement.</small></span><b id="motionStatus">OFF</b></button>
   <div class="settings-footer-meta" id="settingsFooterMeta">
-   <span class="settings-footer-version" id="settingsVersionLabel">v0.6.5</span>
+   <span class="settings-footer-version" id="settingsVersionLabel">v0.7.0</span>
    <span class="settings-footer-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span>
   </div>
   <button id="settingsCloseButton" class="primary-button compact-button">DONE <b>✓</b></button>
  </div>
 </div>
 <div id="updateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><div class="modal-card"><span class="micro-label">MURKOFF SYSTEM NOTICE</span><h2 id="updateTitle">UPDATE AVAILABLE</h2><p id="updateMessage">A new version is available.</p><div class="modal-actions"><button id="laterUpdateButton" class="outline-button">LATER</button><button id="applyUpdateButton" class="primary-button compact-button">UPDATE NOW</button></div></div></div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="./game.js?v=0.6.5"></script><script src="./update-manager.js?v=0.6.5"></script></body></html>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="./game.js?v=0.7.0"></script><script src="./update-manager.js?v=0.7.0"></script></body></html>
