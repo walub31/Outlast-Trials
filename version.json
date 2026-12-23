@@ -1,8 +1,19 @@
 {
-  "version": "0.6.5",
+  "version": "0.7.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.7.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed the standalone Characters entry from the main menu; the menu now focuses on Play, Multiplayer and Settings.",
+        "Play opens a Prime Asset selection screen and starts a solo arm-wrestling match as the Reagent against the selected Outlast Trials opponent.",
+        "Added fighter selection directly to Multiplayer before creating or joining a room.",
+        "Kept direct WebRTC room creation and join-by-code flow, manual offer/answer exchange and host-controlled match start.",
+        "Restored the arena character/portrait binding and synchronized the visible app, update manager and service-worker versions."
+      ]
+    },
     {
       "version": "0.6.5",
       "date": "2026-12-23",
