@@ -650,3 +650,12 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .main-menu-title::after{
  border-radius:55% 45% 60% 40%;
 }
+
+/* 0.7.0 — Outlast opponent selection and multiplayer fighter loadout */
+.multiplayer-screen .online-fighter-picker{margin:0 0 13px;padding:11px;border:1px solid #40533f;background:linear-gradient(115deg,#18251b,#0b120d);box-shadow:inset 0 1px #ffffff0a}
+.online-fighter-preview{display:flex;align-items:center;gap:11px;margin-top:8px;padding:8px;border:1px solid #334333;background:linear-gradient(100deg,#111a13,#080e0a)}
+.online-fighter-preview img{width:53px;height:61px;object-fit:cover;object-position:center 25%;border:1px solid #6b805c;background:#0a100b;filter:saturate(.82) contrast(1.05)}
+.online-fighter-preview strong{display:block;margin:4px 0 3px;color:#e0e8d9;font:800 18px/.95 var(--display);letter-spacing:.5px}
+.online-fighter-preview small{color:#a7b69d;font-size:7px;letter-spacing:1px}
+.online-fighter-picker .field-label{margin-top:9px}
+.online-fighter-picker select{appearance:auto;-webkit-appearance:menulist}
