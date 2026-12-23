@@ -527,3 +527,113 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .main-menu-title::before{width:34px;height:10px;bottom:-6px}
  .main-menu-title::after{width:25px;height:15px;top:-3px}
 }
+
+/* 0.6.3 — centered OUTLAST / TRIALS wordmark and blood-stained title plate */
+.main-menu-branding{
+ width:100%;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+}
+.main-menu-wordmark{
+ width:min(94vw,520px);
+ margin-inline:auto;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+}
+.wordmark-outlast,
+.wordmark-trials{
+ display:block;
+ width:100%;
+ margin-left:auto;
+ margin-right:auto;
+ text-align:center;
+}
+.wordmark-outlast{
+ font-size:clamp(46px,13vw,74px);
+ letter-spacing:1.5px;
+ line-height:.84;
+}
+.wordmark-trials{
+ font-size:clamp(25px,7vw,39px);
+ letter-spacing:clamp(5px,1.8vw,8px);
+ margin-top:6px;
+ line-height:1;
+}
+.main-menu-title{
+ position:relative;
+ align-self:center;
+ margin-left:auto;
+ margin-right:auto;
+ overflow:visible;
+ isolation:isolate;
+ color:#171713;
+ background-color:#c9c1a8;
+ border:1px solid rgba(226,216,190,.9);
+ box-shadow:0 3px 14px rgba(0,0,0,.72),inset 0 0 12px rgba(43,27,17,.19);
+ text-shadow:0 1px 0 rgba(255,244,215,.18);
+ background-image:
+  radial-gradient(ellipse 18px 8px at 12% 27%,rgba(81,12,10,.77) 0 35%,rgba(109,19,15,.53) 55%,transparent 100%),
+  radial-gradient(ellipse 9px 5px at 18% 21%,rgba(101,17,13,.83) 0 40%,transparent 100%),
+  radial-gradient(ellipse 13px 6px at 31% 83%,rgba(105,18,14,.62) 0 35%,transparent 100%),
+  radial-gradient(ellipse 20px 7px at 68% 16%,rgba(86,13,11,.59) 0 32%,transparent 100%),
+  radial-gradient(ellipse 12px 8px at 83% 75%,rgba(105,17,13,.73) 0 40%,transparent 100%),
+  radial-gradient(ellipse 6px 5px at 91% 67%,rgba(76,10,9,.78) 0 45%,transparent 100%),
+  radial-gradient(circle at 8% 69%,rgba(83,12,10,.9) 0 1.4px,transparent 2.8px),
+  radial-gradient(circle at 22% 55%,rgba(103,17,13,.82) 0 1px,transparent 2.2px),
+  radial-gradient(circle at 39% 23%,rgba(94,13,11,.7) 0 1.1px,transparent 2.4px),
+  radial-gradient(circle at 54% 76%,rgba(92,14,11,.76) 0 1.3px,transparent 2.7px),
+  radial-gradient(circle at 73% 48%,rgba(112,22,17,.8) 0 1px,transparent 2.3px),
+  radial-gradient(circle at 96% 31%,rgba(74,10,9,.86) 0 1.6px,transparent 3px),
+  linear-gradient(177deg,rgba(255,249,224,.13),transparent 42%,rgba(67,21,14,.12));
+}
+.main-menu-title::before,
+.main-menu-title::after{
+ content:"";
+ position:absolute;
+ z-index:2;
+ display:block;
+ pointer-events:none;
+ filter:drop-shadow(0 1px 1px rgba(20,0,0,.5));
+}
+.main-menu-title::before{
+ left:3%;
+ top:-5px;
+ width:27px;
+ height:16px;
+ opacity:.8;
+ background:
+  radial-gradient(ellipse at 30% 52%,#771712 0 3px,transparent 4px),
+  radial-gradient(ellipse at 70% 40%,#8c2119 0 2px,transparent 3.5px),
+  radial-gradient(circle at 95% 85%,#68100d 0 1.3px,transparent 2.4px),
+  radial-gradient(circle at 8% 8%,#68100d 0 1px,transparent 2px);
+ transform:rotate(-18deg);
+}
+.main-menu-title::after{
+ right:4%;
+ bottom:1px;
+ top:auto;
+ width:32px;
+ height:14px;
+ opacity:.74;
+ background:
+  radial-gradient(ellipse at 50% 50%,#701510 0 3px,transparent 4px),
+  radial-gradient(ellipse at 20% 30%,#8a2018 0 1.8px,transparent 3px),
+  radial-gradient(ellipse at 78% 24%,#68100d 0 1.3px,transparent 2.4px),
+  radial-gradient(circle at 95% 82%,#7c1913 0 1px,transparent 2px);
+ transform:rotate(12deg);
+}
+@media(max-height:760px){
+ .wordmark-outlast{font-size:clamp(42px,11.8vw,64px)}
+ .wordmark-trials{font-size:clamp(23px,6.1vw,33px);margin-top:5px}
+}
+@media(max-width:370px){
+ .wordmark-outlast{font-size:clamp(42px,12vw,50px)}
+ .wordmark-trials{font-size:clamp(23px,6.5vw,27px);letter-spacing:5px}
+ .main-menu-title::before{width:23px;height:13px;top:-4px}
+ .main-menu-title::after{width:27px;height:12px}
+}

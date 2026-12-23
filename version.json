@@ -1,8 +1,18 @@
 {
-  "version": "0.6.2",
+  "version": "0.6.3",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.6.3",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed the TM symbol from the OUTLAST TRIALS wordmark, document title and PWA name",
+        "Centered the OUTLAST and TRIALS wordmark as a single aligned group above ARM WRESTLING",
+        "Reworked the ARM WRESTLING title plate with irregular dried-blood stains and scattered splatter marks instead of hanging drip shapes",
+        "Kept the portrait layout, menu navigation, Settings, multiplayer and gameplay intact"
+      ]
+    },
     {
       "version": "0.6.2",
       "date": "2026-12-23",
