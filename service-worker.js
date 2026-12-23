@@ -1,4 +1,4 @@
-const CACHE_NAME='murkoff-arm-wrestling-v0-10-0';
+const CACHE_NAME='murkoff-arm-wrestling-v0-11-0';
 const APP_SHELL=[
  './index.html',
  './styles.css',
@@ -9,6 +9,7 @@ const APP_SHELL=[
  './version.json',
  './assets/reagent-male.webp',
  './assets/reagent-female.webp',
+ './assets/recreation-cell.webp',
  './assets/cellblock-arena.svg'
 ];
 const NETWORK_FIRST_PATHS=['/index.html','/styles.css','/game.js','/update-manager.js','/manifest.json'];

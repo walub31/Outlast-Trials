@@ -1,8 +1,20 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.11.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Rebuilt Singleplayer and Multiplayer to closely match the supplied Murkoff recreation-room design references.",
+        "Introduced distressed cell-block atmosphere, aged paper labels, worn metal borders, warm spotlight accents and a restraint-table backdrop.",
+        "Replaced the previous Reagent portrait artwork with crops taken from the supplied reference mockups.",
+        "Simplified Singleplayer to Reagent selection, three star-rated bot difficulty cards and a large START TRIAL action.",
+        "Simplified Multiplayer to Reagent selection, ONLINE DUEL actions, a six-character room code with share control, and a connected-player START DUEL state.",
+        "Kept the 0.10.0 mechanics and PeerJS room connection flow; preserved a backup branch named backup/v0.10.0."
+      ]
+    },
     {
       "version": "0.10.0",
       "date": "2026-12-23",

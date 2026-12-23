@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.10.0';
+const VERSION='0.11.0';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -85,7 +85,7 @@ function closePeer(){
  if(current?.peer){try{current.peer.destroy();}catch(_){}}
  state.online=null;state.remote=null;
  resetRoomUI();
- status('Choose CREATE ROOM or JOIN ROOM.');
+ status('Create a room or join your friend\'s room.');
 }
 function localArmProgress(){return state.mode==='online'&&state.online?.role==='guest'?-state.armProgress:state.armProgress;}
 function updateScores(){
@@ -299,7 +299,7 @@ function createRoom(){
 }
 function showJoinRoom(){
  closePeer();$('roomActions').classList.add('hidden');$('joinRoomPanel').classList.remove('hidden');$('roomCodeInput').focus();
- status('ENTER YOUR FRIEND’S SIX-CHARACTER CODE');
+ status('ENTER YOUR FRIEND\'S SIX-CHARACTER CODE');
 }
 function joinRoom(){
  const code=$('roomCodeInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);$('roomCodeInput').value=code;
