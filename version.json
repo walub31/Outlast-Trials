@@ -1,8 +1,16 @@
 {
-  "version": "0.13.0",
+  "version": "0.13.1",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.1",
+      "date": "2026-12-23",
+      "changes": [
+        "Added the missing Last Move status element used by the new drive, counter and bot feedback states.",
+        "Synchronized all visible and runtime version markers to 0.13.1."
+      ]
+    },
     {
       "version": "0.13.0",
       "date": "2026-12-23",
