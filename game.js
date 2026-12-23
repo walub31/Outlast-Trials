@@ -256,12 +256,7 @@ function finishArmFight(localWon,broadcast=true){
  updateArmVisual();finishResult(state.mode==='online',localWon);
 }
 function status(message){$('onlineStatus').textContent=message;}
-function makeRoomCode(){
- const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
- let code='';
- for(let i=0;i<6;i++)code+=alphabet[Math.floor(Math.random()*alphabet.length)];
- return code;
-}
+function makeRoomCode(){return String(Math.floor(100000+Math.random()*900000));}
 function sendHello(){send({type:'hello',id:state.online?.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT-01',gender:state.gender});}
 function wire(connection){
  const opened=()=>{if(!state.online)return;state.online.connected=true;sendHello();status('CONNECTED · WAITING FOR YOUR OPPONENT');};
@@ -296,7 +291,7 @@ function attachPeer(role,code){
  peer.on('error',error=>{
   console.warn('PeerJS room error.',error);
   if(error?.type==='unavailable-id')status('ROOM CODE ALREADY IN USE · CANCEL AND CREATE A NEW ROOM');
-  else if(error?.type==='peer-unavailable')status('ROOM NOT FOUND · CHECK THE SIX-CHARACTER CODE');
+  else if(error?.type==='peer-unavailable')status('ROOM NOT FOUND · CHECK THE SIX-DIGIT CODE');
   if(state.online?.role==='guest')$('joinRoomButton').disabled=false;
   else if(error?.type==='network'||error?.type==='server-error')status('CONNECTION SERVICE UNAVAILABLE · TRY AGAIN');
   else status('CONNECTION ERROR · TRY AGAIN');
@@ -330,12 +325,12 @@ function showJoinRoom(){
  $('onlineStartButton').classList.add('hidden');
  $('roomCodeInput').value='';
  $('roomCodeInput').focus();
- status('ENTER YOUR FRIEND\'S SIX-CHARACTER CODE');
+ status('ENTER YOUR FRIEND\'S SIX-DIGIT CODE');
 }
 function joinRoom(){
- const code=$('roomCodeInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+ const code=$('roomCodeInput').value.replace(/\D/g,'').slice(0,6);
  $('roomCodeInput').value=code;
- if(code.length!==6){status('ENTER ALL SIX CHARACTERS OF THE ROOM CODE');return;}
+ if(code.length!==6){status('ENTER ALL SIX DIGITS OF THE ROOM CODE');return;}
  closePeer();
  $('roomActions').classList.remove('hidden');
  $('hostRoomPanel').classList.add('hidden');
@@ -467,7 +462,7 @@ $('cancelJoinButton').addEventListener('click',cancelJoin);
 $('copyRoomButton').addEventListener('click',shareRoomCode);
 $('roomCodeInput').addEventListener('input',()=>{
  const input=$('roomCodeInput');
- input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+ input.value=input.value.replace(/\D/g,'').slice(0,6);
 });
 $('roomCodeInput').addEventListener('keydown',event=>{if(event.key==='Enter')joinRoom();});
 $('onlineStartButton').addEventListener('click',()=>{if(state.online?.role==='host'&&state.online.remote)showOnlineMatch();});
