@@ -5,8 +5,6 @@
  <linearGradient id="hood" x1="0" x2="1"><stop stop-color="#0b100d"/><stop offset=".5" stop-color="#354238"/><stop offset="1" stop-color="#0a100c"/></linearGradient>
  <linearGradient id="mask" y2="1"><stop stop-color="#9b9d88"/><stop offset=".45" stop-color="#424c40"/><stop offset="1" stop-color="#111813"/></linearGradient>
 </defs>
-<rect width="420" height="520" fill="url(#bg)"/>
-<path d="M0 400 74 300h272l74 100v120H0z" fill="#050906" opacity=".55"/>
 <path d="M38 520q17-151 112-198l60-24 60 24q95 47 112 198z" fill="url(#coat)" stroke="#819070" stroke-width="5"/>
 <path d="M126 358 210 411l84-53 33 162H93z" fill="#1b281f" stroke="#718167" stroke-width="4"/>
 <path d="m210 411-36 109h72z" fill="#111a14" stroke="#859477" stroke-width="3"/>
