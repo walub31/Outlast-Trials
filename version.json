@@ -1,8 +1,17 @@
 {
-  "version": "0.5.9",
+  "version": "0.6.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.6.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Simplified Settings update checker into one compact row",
+        "Combined installed version and update status into a single line; removed the duplicate installed/latest version panel",
+        "Kept manual update checking and automatic update availability notifications"
+      ]
+    },
     {
       "version": "0.5.9",
       "date": "2026-12-23",

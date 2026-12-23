@@ -1,12 +1,10 @@
 (() => {
 'use strict';
-const APP_VERSION='0.5.9',INTERVAL=30000;
+const APP_VERSION='0.6.0',INTERVAL=30000;
 const modal=document.getElementById('updateModal');
 const message=document.getElementById('updateMessage');
 const later=document.getElementById('laterUpdateButton');
 const apply=document.getElementById('applyUpdateButton');
-const installed=document.getElementById('installedVersionValue');
-const latest=document.getElementById('latestVersionValue');
 const status=document.getElementById('updateCheckStatus');
 let registration=null,checking=false,found=null,dismissedVersion=null,applying=false;
 
@@ -19,8 +17,6 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 function showStatus(text,kind='normal'){
  if(status){status.textContent=text;status.dataset.state=kind;}
 }
-if(installed)installed.textContent=APP_VERSION;
-if(latest)latest.textContent='—';
 
 const currentUrl=new URL(location.href);
 if(currentUrl.searchParams.has('update')){
@@ -31,28 +27,27 @@ if(currentUrl.searchParams.has('update')){
 async function check(){
  if(checking)return null;
  checking=true;
- showStatus('CHECKING FOR UPDATES...','checking');
- if(latest)latest.textContent='CHECKING...';
+ showStatus('VERSION '+APP_VERSION+' · CHECKING...','checking');
+
  try{
   const response=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('Version check failed: '+response.status);
   const data=await response.json();
   const remote=data.version||APP_VERSION;
-  if(latest)latest.textContent=remote;
+
   if(newer(remote,APP_VERSION)){
    found=remote;
-   showStatus('NEW UPDATE AVAILABLE','available');
+   showStatus('UPDATE AVAILABLE · VERSION '+remote,'available');
    message.textContent='Version '+found+' is available. Install the update to get the latest Murkoff session.';
    if(found!==dismissedVersion)modal.classList.remove('hidden');
    return true;
   }
-  showStatus('YOU ARE USING VERSION '+APP_VERSION+'. NO UPDATE IS AVAILABLE.','current');
+  showStatus('VERSION '+APP_VERSION+' · YOU ARE UP TO DATE','current');
   if(registration)registration.update().catch(()=>{});
   return false;
  }catch(error){
   console.warn('Murkoff update check failed.',error);
-  if(latest)latest.textContent='UNAVAILABLE';
-  showStatus('UPDATE CHECK FAILED. CHECK YOUR CONNECTION AND TRY AGAIN.','error');
+  showStatus('VERSION '+APP_VERSION+' · CHECK FAILED — TRY AGAIN','error');
   return null;
  }finally{checking=false;}
 }
@@ -82,7 +77,7 @@ apply.addEventListener('click',async()=>{
   console.error('Murkoff update installation failed.',error);
   message.textContent='UPDATE FAILED. Please check your connection and try again.';
   apply.disabled=false;apply.textContent='UPDATE NOW';applying=false;
-  showStatus('UPDATE FAILED. TRY AGAIN.','error');
+  showStatus('VERSION '+APP_VERSION+' · UPDATE FAILED — TRY AGAIN','error');
  }
 });
 if('serviceWorker'in navigator){
