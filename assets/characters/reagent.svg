@@ -6,9 +6,6 @@
  <linearGradient id="mask" y2="1"><stop stop-color="#9b9d88"/><stop offset=".45" stop-color="#424c40"/><stop offset="1" stop-color="#111813"/></linearGradient>
  <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
 </defs>
-<rect width="420" height="520" fill="url(#bg)"/>
-<path d="M0 400 74 300l272 0 74 100v120H0z" fill="#050906" opacity=".55"/>
-<ellipse cx="210" cy="498" rx="170" ry="25" fill="#000" opacity=".5" filter="url(#shadow)"/>
 <path d="M42 520q9-150 101-198l67-26 67 26q92 47 101 198z" fill="url(#coat)" stroke="#819070" stroke-width="5"/>
 <path d="M117 359 210 416l93-57 30 161H87z" fill="#1b281f" stroke="#718167" stroke-width="4"/>
 <path d="m210 416-39 104h78z" fill="#111a14" stroke="#859477" stroke-width="3"/>
