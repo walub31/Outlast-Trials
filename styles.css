@@ -1690,3 +1690,33 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 @media(max-width:370px){
  .main-menu-backdrop::after{left:44.1%;top:87.5%;width:11.8%}
 }
+
+
+/* 0.13.6 — align the real Reagent-screen CRT portrait to the television in the background art. */
+.main-menu-backdrop::after{
+ content:"";
+ position:absolute;
+ z-index:1;
+ left:44.05%;
+ top:25.85%;
+ width:12.6%;
+ aspect-ratio:1.42;
+ display:block;
+ background:#08110b url('./assets/dr-easterman-crt.svg') center/cover no-repeat;
+ border:1px solid #53634b;
+ border-radius:42% 42% 7% 7% / 10% 10% 5% 5%;
+ clip-path:polygon(5% 0,95% 0,100% 10%,97% 95%,3% 95%,0 10%);
+ box-shadow:0 0 0 2px #11180f,0 0 12px 3px #a5c18b55,inset 0 0 9px #b5d19b66;
+ opacity:.95;
+ filter:contrast(1.08) brightness(.92) sepia(.12);
+ animation:easterman-crt-flicker 5.2s steps(1,end) infinite;
+ pointer-events:none;
+}
+@keyframes easterman-crt-flicker{
+ 0%,18%,20%,54%,56%,100%{opacity:.95}
+ 19%,55%{opacity:.74}
+ 72%{opacity:.88}
+}
+@media(max-width:370px){
+ .main-menu-backdrop::after{left:43.9%;top:25.9%;width:12.8%}
+}
