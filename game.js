@@ -238,7 +238,7 @@ function finishArmFight(localWon,broadcast=true){
  if(state.resolved)return;
  state.resolved=true;stopLoop();
  if(broadcast&&state.mode==='online'&&state.online?.role==='host')send({type:'matchEnd',winner:localWon?'host':'guest'});
- state.armProgress=state.mode==='online'?(localWon?100:-100):(localWon?100:-100);
+ if(state.mode==='solo')state.armProgress=localWon?100:-100;
  updateArmVisual();finishResult(state.mode==='online',localWon);
 }
 function encode(value){
@@ -410,6 +410,7 @@ $('chooseAgainButton').addEventListener('click',()=>{
  if(state.mode==='online'){closePeer();showScreen('multiplayerScreen');}
  else showScreen('charactersScreen');
 });
+$('playerName').addEventListener('change',()=>{if(state.online?.connected)sendHello();});
 $('createRoomButton').addEventListener('click',createRoom);
 $('showJoinButton').addEventListener('click',()=>{$('guestStep').classList.remove('hidden');$('hostStep').classList.add('hidden');});
 $('prepareAnswerButton').addEventListener('click',prepareJoin);
