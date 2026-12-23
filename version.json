@@ -1,8 +1,20 @@
 {
-  "version": "0.8.1",
+  "version": "0.9.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.9.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Rebuilt the game around Reagent vs Reagent duels; Prime Asset opponents and fighter selection were removed.",
+        "Added male and female Reagent appearance models for both sides of the table.",
+        "Reworked Singleplayer into a Reagent training duel with Easy, Normal and Hard bot profiles, different pointer speeds, reaction intervals, accuracy and pressure.",
+        "Reworked Multiplayer setup to use Reagent profiles and synchronize each player's gender and callsign over the existing WebRTC connection.",
+        "Replaced the old recreation-room background with a Murkoff cellblock duel environment while keeping the main menu composition unchanged.",
+        "Updated PWA assets, version metadata and the service-worker cache."
+      ]
+    },
     {
       "version": "0.8.1",
       "date": "2026-12-23",
