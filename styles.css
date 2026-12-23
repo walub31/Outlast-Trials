@@ -1421,3 +1421,9 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .session-footer .main-menu-footer-meta{gap:5px 8px}
  .session-footer .menu-version,.session-footer .menu-copyright{font-size:6px;letter-spacing:.65px}
 }
+
+/* Final 0.12.0 polish: retain natural portrait/card and table aspect ratios. */
+.multi-mode-screen:before{background-size:100% auto;background-position:center bottom;background-color:#080a08}
+.reagent-choice:after{content:none}
+.app-shell:has(.mode-screen:not(.hidden))>.topbar:after{z-index:0}
+.app-shell:has(.mode-screen:not(.hidden))>.topbar .brand-lockup{position:relative;z-index:1;text-shadow:0 1px 5px #000}
