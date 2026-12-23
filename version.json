@@ -1,8 +1,15 @@
 {
-  "version": "0.13.2",
+  "version": "0.13.3",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.3",
+      "date": "2026-12-23",
+      "changes": [
+        "Improved room-code entry readability: removed the misleading 000000 placeholder, added a clear six-digit prompt, numeric mobile keyboard and more legible digit typography."
+      ]
+    },
     {
       "version": "0.13.2",
       "date": "2026-12-23",
