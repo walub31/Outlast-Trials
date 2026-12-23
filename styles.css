@@ -1610,3 +1610,10 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .drive-meter-shell{margin:8px 0 6px}
  .drive-button{min-height:52px}
 }
+
+
+/* 0.13.2 — remove the decorative oval lamp above the Murkoff header. */
+.app-shell:has(.mode-screen:not(.hidden))>.topbar:after{
+ content:none!important;
+ display:none!important;
+}
