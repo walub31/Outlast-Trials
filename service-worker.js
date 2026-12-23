@@ -6,7 +6,10 @@ const APP_SHELL=[
  './update-manager.js',
  './manifest.json',
  './icon.svg',
- './version.json'
+ './version.json',
+ './assets/characters/reagent.svg',
+ './assets/characters/reagent-female.svg',
+ './assets/cellblock-arena.svg'
 ];
 const NETWORK_FIRST_PATHS=['/index.html','/styles.css','/game.js','/update-manager.js','/manifest.json'];
 
