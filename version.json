@@ -1,8 +1,17 @@
 {
-  "version": "0.8.0",
+  "version": "0.8.1",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.8.1",
+      "date": "2026-12-23",
+      "changes": [
+        "Renamed the main-menu Play entry to Singleplayer so both game modes are clearly selectable from the first screen.",
+        "Kept Singleplayer and Multiplayer as separate direct menu entries; each opens its existing dedicated setup screen.",
+        "Synchronized the app, update manager and service-worker cache versions."
+      ]
+    },
     {
       "version": "0.8.0",
       "date": "2026-12-23",
