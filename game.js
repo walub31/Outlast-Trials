@@ -264,9 +264,12 @@ function wire(connection){
 }
 function attachPeer(role,code){
  if(typeof window.Peer!=='function')throw new Error('MULTIPLAYER SERVICE UNAVAILABLE · CHECK YOUR INTERNET CONNECTION');
- const peer=role==='host'?new window.Peer('MURKOFF-'+code,{debug:0}):new window.Peer(undefined,{debug:0});
+ const peerOptions={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:0};
+ const peer=role==='host'?new window.Peer('MURKOFF-'+code,peerOptions):new window.Peer(undefined,peerOptions);
  state.online={role,peer,dc:null,connected:false,remote:null,localId:'',roomCode:code};
+ const openTimer=setTimeout(()=>{if(state.online?.peer===peer&&!state.online.localId)status('ROOM SERVICE NOT RESPONDING · TRY AGAIN');},15000);
  peer.on('open',id=>{
+  clearTimeout(openTimer);
   if(!state.online||state.online.peer!==peer)return;
   state.online.localId=id;
   if(role==='host'){ $('roomCodeValue').textContent=code;status('ROOM READY · SHARE THE CODE WITH YOUR FRIEND'); }
@@ -281,6 +284,7 @@ function attachPeer(role,code){
   console.warn('PeerJS room error.',error);
   if(error?.type==='unavailable-id')status('ROOM CODE ALREADY IN USE · CANCEL AND CREATE A NEW ROOM');
   else if(error?.type==='peer-unavailable')status('ROOM NOT FOUND · CHECK THE SIX-CHARACTER CODE');
+  if(state.online?.role==='guest')$('joinRoomButton').disabled=false;
   else if(error?.type==='network'||error?.type==='server-error')status('CONNECTION SERVICE UNAVAILABLE · TRY AGAIN');
   else status('CONNECTION ERROR · TRY AGAIN');
  });
@@ -306,7 +310,16 @@ function joinRoom(){
 }
 function cancelRoom(){closePeer();}
 function cancelJoin(){closePeer();}
-function copyRoomCode(){const value=$('roomCodeValue').textContent;if(value&&value!=='------')copy(value);}
+async function shareRoomCode(){
+ const value=$('roomCodeValue').textContent;
+ if(!value||value==='------')return;
+ const invite='Join my Reagent arm-wrestling duel. Room code: '+value;
+ if(navigator.share){
+  try{await navigator.share({title:'Murkoff Recreation Duel',text:invite});return;}
+  catch(error){if(error?.name==='AbortError')return;}
+ }
+ copy(value);
+}
 function maybeStartReady(){
  if(!state.online?.connected||!state.online.remote)return;
  const remote=state.online.remote;
@@ -316,6 +329,7 @@ function maybeStartReady(){
  if(state.online.role==='host'){
   $('onlineStartButton').classList.remove('hidden');$('onlineOpponentStatus').textContent='CONNECTED · READY TO PLAY';status('OPPONENT CONNECTED · START THE DUEL');
  }else{
+  $('joinRoomPanel').classList.add('hidden');
   $('onlineStartButton').classList.add('hidden');$('onlineOpponentStatus').textContent='CONNECTED · WAITING FOR HOST';status('CONNECTED · WAITING FOR THE HOST TO START');
  }
 }
@@ -401,7 +415,7 @@ $('showJoinButton').addEventListener('click',showJoinRoom);
 $('joinRoomButton').addEventListener('click',joinRoom);
 $('cancelRoomButton').addEventListener('click',cancelRoom);
 $('cancelJoinButton').addEventListener('click',cancelJoin);
-$('copyRoomButton').addEventListener('click',copyRoomCode);
+$('copyRoomButton').addEventListener('click',shareRoomCode);
 $('roomCodeInput').addEventListener('input',()=>{
  const input=$('roomCodeInput');
  input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
