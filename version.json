@@ -1,8 +1,17 @@
 {
-  "version": "0.13.7",
+  "version": "0.13.8",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.8",
+      "date": "2026-12-23",
+      "changes": [
+        "Rebuilt the CRT feed from the exact user-supplied silhouette-at-desk photo rather than the previous generated portrait.",
+        "Used a 1.42:1 crop matching the television aperture, retaining the silhouette's head, upper body, glowing cigarette and hands while cropping out the phone's camera-search overlay.",
+        "Centered the full original scene in the CRT and added scanlines, grain, vignette and stronger intermittent flicker."
+      ]
+    },
     {
       "version": "0.13.7",
       "date": "2026-12-23",
