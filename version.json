@@ -1,8 +1,18 @@
 {
-  "version": "0.5.4",
+  "version": "0.5.5",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.5.5",
+      "date": "2026-12-23",
+      "changes": [
+        "Moved manual update checking from the main menu into Settings",
+        "Reduced the main-menu footer to the version on the left and a short unofficial fan-project notice on the right",
+        "Replaced the corrupted menu artwork transport with a clean 640 × 1352 AVIF image and browser-side file validation",
+        "Kept portrait-only, English-only UI, no sound playback and existing solo/multiplayer screens"
+      ]
+    },
     {
       "version": "0.5.4",
       "date": "2026-12-23",

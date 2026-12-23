@@ -2,7 +2,7 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.5.4  
+**Version:** 0.5.5  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
@@ -13,9 +13,9 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Ro
 - Original gritty arm-wrestling artwork fills the screen.
 - OUTLAST TRIALS branding at upper left and MURKOFF CORPORATION at upper right.
 - Four simple menu entries: Play, Multiplayer, Characters and Settings.
-- Centered vertical title, four central menu buttons and Zen Idle-style copyright/version/update footer.
+- Centered vertical title and four central menu buttons, with version and a short fan-project notice in the footer.
 - High-resolution portrait main-menu artwork; no pinch-to-zoom; portrait only.
-- Settings also contains the full copyright and fan-project notice.
+- Settings contains the update check, reduced-motion control and short fan-project notice.
 
 ## Game modes
 - Solo Therapy: continuous arm-wrestling struggle against a selected Prime Asset.
@@ -30,14 +30,17 @@ This GitHub Pages app does not have a central backend or public matchmaking serv
 ## Update system
 - `version.json` is the release source of truth.
 - `update-manager.js` checks on launch and every 30 seconds.
-- New versions show an update dialog.
+- New versions show an update dialog. A manual update check is available in Settings.
 - The service worker uses versioned caches and pre-caches the app shell and local artwork.
 
 ## Test status
 JavaScript syntax, menu button references, screen IDs, version alignment, portrait manifest setting and cached local asset paths are checked statically. Device-level visual testing on iOS Safari and Android Chrome is still required.
 
 ## Version history
-### 0.5.4
+### 0.5.5
+- Moved CHECK FOR UPDATES to Settings.
+- Simplified the menu footer: version left, short fan-project notice right.
+- Replaced the damaged background payload with a validated 640 × 1352 AVIF asset.
 - Centered vertical title stack and clean portrait main-menu layout.
 - High-resolution 640 × 1352 menu artwork displayed without cropping.
 - Zen Idle-style copyright footer, version number and manual update-check button.

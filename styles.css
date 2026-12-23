@@ -304,3 +304,13 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .menu-button-label{font-size:19px}
  .menu-update-button{font-size:7px;padding:7px 8px}
 }
+
+/* 0.5.5 — compact footer and settings update control */
+.main-menu-footer{position:relative;z-index:3;width:min(100%,520px);flex:none;border-top:1px solid #aeb8a15c;padding:10px 2px 0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:#bac2b4;text-shadow:0 1px 5px #000}
+.main-menu-footer .menu-version{position:static;flex:0 0 auto;text-align:left}
+.main-menu-footer .menu-copyright{position:static;flex:1 1 auto;margin:0;text-align:right;font:600 8px/1.35 var(--mono);letter-spacing:1px;color:#bac2b4}
+.main-menu-footer .menu-update-button{display:none!important}
+.update-check-setting{margin:8px 0 3px}
+.update-check-status{min-height:12px;margin:0 0 8px;font:8px/1.4 var(--mono);letter-spacing:1px;color:#bec9af}
+.update-check-setting:disabled{opacity:.65}
+@media(max-width:370px){.main-menu-footer{gap:8px}.main-menu-footer .menu-copyright{font-size:7px;letter-spacing:.7px}}
