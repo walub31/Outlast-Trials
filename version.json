@@ -1,8 +1,15 @@
 {
-  "version": "0.6.4",
+  "version": "0.6.5",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.6.5",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed the highlighted featured styling from PLAY so it matches Multiplayer, Characters and Settings in background, border and text treatment."
+      ]
+    },
     {
       "version": "0.6.4",
       "date": "2026-12-23",
