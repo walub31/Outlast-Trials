@@ -1,8 +1,22 @@
 {
-  "version": "0.11.0",
+  "version": "0.12.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.12.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Rebuilt Singleplayer and Multiplayer to match the supplied screen composition instead of only applying its colors and frames.",
+        "Added cropped male/female Reagent portraits from the supplied reference, with visible aged-paper MALE and FEMALE labels and a warm selected-card glow.",
+        "Added distinct A-01 and A-02 cell scenes showing the restraint arm-wrestling table, chairs and wall lighting at the bottom of the mode screens.",
+        "Added the CRT monitor detail, worn paper section tabs, boxed Easy/Normal/Hard difficulty choices and large aged-metal START TRIAL button.",
+        "Reworked Multiplayer into a PRIVATE MATCH panel with side-by-side CREATE ROOM and JOIN ROOM actions, six individual room-code cells and a share/copy action.",
+        "Kept host and guest start states sensible: host can start only after an opponent connects; guest waits for the host.",
+        "Preserved the 0.11.0 game logic and added the 0.12.0 portrait/table images to the service-worker app shell.",
+        "Created backup branch backup/v0.11.0 before applying these changes."
+      ]
+    },
     {
       "version": "0.11.0",
       "date": "2026-12-23",

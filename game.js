@@ -1,11 +1,11 @@
 (() => {
 'use strict';
-const VERSION='0.11.0';
+const VERSION='0.12.0';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
- male:{label:'MALE REAGENT',short:'MALE',portrait:'./assets/reagent-male.webp'},
- female:{label:'FEMALE REAGENT',short:'FEMALE',portrait:'./assets/reagent-female.webp'}
+ male:{label:'MALE REAGENT',short:'MALE',portrait:'./assets/reagent-male-portrait.webp'},
+ female:{label:'FEMALE REAGENT',short:'FEMALE',portrait:'./assets/reagent-female-portrait.webp'}
 };
 const DIFFICULTY={
  easy:{label:'EASY',pointerSpeed:178,aiInterval:1480,aiJitter:260,accuracy:.55,minDamage:4,maxDamage:7,description:'RELAXED TRAINING · The rival leaves more openings and gives you time to read the pointer.'},
@@ -67,13 +67,26 @@ function applyMenuSettings(){
  $('motionStatus').textContent=menuSettings.reducedMotion?'ON':'OFF';
 }
 function stopLoop(){state.running=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=null;}
+function renderRoomCode(code){
+ const value=String(code||'------').slice(0,6).padEnd(6,'-');
+ const node=$('roomCodeValue');
+ node.replaceChildren(...Array.from(value,character=>{
+  const cell=document.createElement('span');
+  cell.className='room-code-digit';
+  cell.textContent=character;
+  return cell;
+ }));
+ node.setAttribute('aria-label','Room code '+value);
+}
 function resetRoomUI(){
  $('roomActions').classList.remove('hidden');
  $('hostRoomPanel').classList.add('hidden');
  $('joinRoomPanel').classList.add('hidden');
  $('opponentReady').classList.add('hidden');
  $('onlineStartButton').classList.add('hidden');
- $('roomCodeValue').textContent='------';
+ $('onlineStartButton').disabled=true;
+ $('onlineStartButton').querySelector('span').textContent='WAITING FOR PLAYER';
+ renderRoomCode('------');
  $('roomCodeInput').value='';
  $('createRoomButton').disabled=false;
  $('joinRoomButton').disabled=false;
@@ -272,7 +285,7 @@ function attachPeer(role,code){
   clearTimeout(openTimer);
   if(!state.online||state.online.peer!==peer)return;
   state.online.localId=id;
-  if(role==='host'){ $('roomCodeValue').textContent=code;status('ROOM READY · SHARE THE CODE WITH YOUR FRIEND'); }
+  if(role==='host'){ renderRoomCode(code);status('ROOM READY · SHARE THE CODE WITH YOUR FRIEND'); }
   else{ status('LOOKING FOR ROOM · PLEASE WAIT');const connection=peer.connect('MURKOFF-'+code,{reliable:true,serialization:'json'});state.online.dc=connection;wire(connection); }
  });
  if(role==='host')peer.on('connection',connection=>{
@@ -291,20 +304,47 @@ function attachPeer(role,code){
  peer.on('disconnected',()=>status('SIGNAL SERVICE INTERRUPTED · RECONNECTING…'));
 }
 function createRoom(){
- closePeer();const code=makeRoomCode();
- $('roomActions').classList.add('hidden');$('hostRoomPanel').classList.remove('hidden');$('joinRoomPanel').classList.add('hidden');
- $('roomCodeValue').textContent=code;status('CREATING PRIVATE ROOM…');
+ closePeer();
+ const code=makeRoomCode();
+ $('roomActions').classList.remove('hidden');
+ $('hostRoomPanel').classList.remove('hidden');
+ $('joinRoomPanel').classList.add('hidden');
+ $('roomCodeInput').value='';
+ renderRoomCode(code);
+ $('onlineStartButton').classList.remove('hidden');
+ $('onlineStartButton').disabled=true;
+ $('onlineStartButton').querySelector('span').textContent='WAITING FOR PLAYER';
+ status('CREATING PRIVATE ROOM…');
  try{attachPeer('host',code);}
- catch(error){status(error.message||'COULD NOT CREATE ROOM');$('roomActions').classList.remove('hidden');$('hostRoomPanel').classList.add('hidden');}
+ catch(error){
+  status(error.message||'COULD NOT CREATE ROOM');
+  $('hostRoomPanel').classList.add('hidden');
+  $('onlineStartButton').classList.add('hidden');
+ }
 }
 function showJoinRoom(){
- closePeer();$('roomActions').classList.add('hidden');$('joinRoomPanel').classList.remove('hidden');$('roomCodeInput').focus();
+ closePeer();
+ $('roomActions').classList.remove('hidden');
+ $('hostRoomPanel').classList.add('hidden');
+ $('joinRoomPanel').classList.remove('hidden');
+ $('onlineStartButton').classList.add('hidden');
+ $('roomCodeInput').value='';
+ $('roomCodeInput').focus();
  status('ENTER YOUR FRIEND\'S SIX-CHARACTER CODE');
 }
 function joinRoom(){
- const code=$('roomCodeInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);$('roomCodeInput').value=code;
+ const code=$('roomCodeInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+ $('roomCodeInput').value=code;
  if(code.length!==6){status('ENTER ALL SIX CHARACTERS OF THE ROOM CODE');return;}
- closePeer();$('roomActions').classList.add('hidden');$('joinRoomPanel').classList.remove('hidden');$('joinRoomButton').disabled=true;status('CONNECTING TO ROOM…');
+ closePeer();
+ $('roomActions').classList.remove('hidden');
+ $('hostRoomPanel').classList.add('hidden');
+ $('joinRoomPanel').classList.remove('hidden');
+ $('joinRoomButton').disabled=true;
+ $('onlineStartButton').classList.remove('hidden');
+ $('onlineStartButton').disabled=true;
+ $('onlineStartButton').querySelector('span').textContent='CONNECTING…';
+ status('CONNECTING TO ROOM…');
  try{attachPeer('guest',code);}
  catch(error){status(error.message||'COULD NOT JOIN ROOM');$('joinRoomButton').disabled=false;}
 }
@@ -324,13 +364,22 @@ function maybeStartReady(){
  if(!state.online?.connected||!state.online.remote)return;
  const remote=state.online.remote;
  $('onlineOpponentPortrait').src=(GENDERS[remote.gender]||GENDERS.male).portrait;
- $('onlineOpponentPortrait').alt=remote.name;$('onlineOpponentName').textContent=remote.name;
+ $('onlineOpponentPortrait').alt=remote.name;
+ $('onlineOpponentName').textContent=remote.name;
  $('opponentReady').classList.remove('hidden');
+ $('onlineStartButton').classList.remove('hidden');
  if(state.online.role==='host'){
-  $('onlineStartButton').classList.remove('hidden');$('onlineOpponentStatus').textContent='CONNECTED · READY TO PLAY';status('OPPONENT CONNECTED · START THE DUEL');
+  $('hostRoomPanel').classList.remove('hidden');
+  $('onlineStartButton').disabled=false;
+  $('onlineStartButton').querySelector('span').textContent='START MATCH';
+  $('onlineOpponentStatus').textContent='CONNECTED · READY TO PLAY';
+  status('OPPONENT CONNECTED · START THE MATCH');
  }else{
   $('joinRoomPanel').classList.add('hidden');
-  $('onlineStartButton').classList.add('hidden');$('onlineOpponentStatus').textContent='CONNECTED · WAITING FOR HOST';status('CONNECTED · WAITING FOR THE HOST TO START');
+  $('onlineStartButton').disabled=true;
+  $('onlineStartButton').querySelector('span').textContent='WAITING FOR HOST';
+  $('onlineOpponentStatus').textContent='CONNECTED · WAITING FOR HOST';
+  status('CONNECTED · WAITING FOR THE HOST TO START');
  }
 }
 function send(message){if(state.online?.dc?.open)state.online.dc.send(message);}
