@@ -1,8 +1,16 @@
 {
-  "version": "0.13.10",
+  "version": "0.13.11",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.11",
+      "date": "2026-12-23",
+      "changes": [
+        "Corrected the main-menu Easterman overlay geometry against the original 709×1536 menu screenshot: reduced the image to the inner CRT glass area, centered it and restored visible bezel margins on all sides.",
+        "Kept the original monitor frame and contour untouched; removed any overlay border and used a restrained rounded glass edge so the picture no longer sits across or outside the monitor housing."
+      ]
+    },
     {
       "version": "0.13.10",
       "date": "2026-12-23",
