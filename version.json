@@ -1,8 +1,15 @@
 {
-  "version": "0.13.1",
+  "version": "0.13.2",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.2",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed the oversized oval lamp/ceiling-light decoration above the Murkoff Corporation header on Singleplayer and Multiplayer screens."
+      ]
+    },
     {
       "version": "0.13.1",
       "date": "2026-12-23",
