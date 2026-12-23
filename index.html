@@ -7,10 +7,10 @@
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=0.9.0"></head>
+<link rel="stylesheet" href="./styles.css?v=0.10.0"></head>
 <body><div id="orientationLock" class="orientation-lock" role="status" aria-live="polite"><div class="orientation-symbol">↻</div><strong>PORTRAIT MODE ONLY</strong><span>ROTATE YOUR DEVICE TO CONTINUE</span></div><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grain"></div>
 <div class="app-shell">
-<header class="topbar"><div class="brand-lockup"><div class="brand-mark"><span></span><i></i></div><div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">SLEEP ROOM <b>·</b> RECREATION</div></div></div><div class="top-meta"><span class="live-dot"></span><span id="connectionLabel">FACILITY ONLINE</span><span class="version" id="versionLabel">v0.9.0</span></div></header>
+<header class="topbar"><div class="brand-lockup"><div class="brand-mark"><span></span><i></i></div><div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">SLEEP ROOM <b>·</b> RECREATION</div></div></div></header>
 <main id="app">
 <section id="homeScreen" class="screen home-screen">
  <div class="main-menu-stage">
@@ -28,75 +28,79 @@
   </nav>
   <footer class="main-menu-footer">
    <div class="main-menu-footer-meta">
-    <span class="menu-version" id="menuVersionLabel">v0.9.0</span>
+    <span class="menu-version" id="menuVersionLabel">v0.10.0</span>
     <span class="menu-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span>
    </div>
   </footer>
  </div>
 </section>
 
+
 <section id="charactersScreen" class="screen characters-screen hidden mode-screen">
  <div class="page-heading">
   <button id="charactersBackButton" class="back-button" aria-label="Back to main menu">←</button>
   <div><span class="micro-label">MURKOFF RECREATION / SOLO TRIAL</span><h2>SINGLEPLAYER</h2><p>One table. One rival. Your timing decides who gets pinned.</p></div>
-  <span class="page-index">01<br><small>SOLO</small></span>
  </div>
- <section class="reagent-config-card">
-  <div class="config-section-title"><span class="micro-label">YOUR REAGENT / PLAYER 01</span><span class="config-code">SUBJECT FILE · 001</span></div>
-  <div class="reagent-preview">
-   <div class="reagent-art-frame"><img id="soloReagentPortrait" src="./assets/characters/reagent.svg" alt="Male Reagent"></div>
-   <div class="reagent-profile-copy"><span class="micro-label">MURKOFF ISSUE / STANDARD KIT</span><h3 id="soloGenderText">MALE REAGENT</h3><p>Worn prisoner uniform, reinforced gloves and an issued restraint hood. No special advantage. Just skill.</p><span class="reagent-status"><i></i> READY FOR THE TABLE</span></div>
+ <section class="mode-panel solo-panel">
+  <div class="mode-section-head"><span class="micro-label">SELECT YOUR REAGENT</span><span class="section-index">PLAYER 01</span></div>
+  <div class="reagent-choice-grid" role="group" aria-label="Choose your Reagent">
+   <button class="reagent-choice active" data-gender="male" type="button" aria-pressed="true"><img src="./assets/reagent-male.webp" alt="Male Reagent portrait"><span class="reagent-choice-caption"><b>MALE</b><small>REAGENT</small></span><span class="selection-mark">✓</span></button>
+   <button class="reagent-choice" data-gender="female" type="button" aria-pressed="false"><img src="./assets/reagent-female.webp" alt="Female Reagent portrait"><span class="reagent-choice-caption"><b>FEMALE</b><small>REAGENT</small></span><span class="selection-mark">✓</span></button>
   </div>
-  <div class="config-divider"></div>
-  <div class="config-section-title"><span class="micro-label">APPEARANCE</span><span class="config-code">SELECT YOUR REAGENT</span></div>
-  <div class="gender-selector" role="group" aria-label="Choose Reagent appearance">
-   <button class="gender-choice active" data-gender="male" type="button"><span class="gender-symbol">♂</span><span><b>MALE</b><small>REAGENT MODEL A</small></span><i></i></button>
-   <button class="gender-choice" data-gender="female" type="button"><span class="gender-symbol">♀</span><span><b>FEMALE</b><small>REAGENT MODEL B</small></span><i></i></button>
-  </div>
-  <div class="config-divider"></div>
-  <div class="config-section-title"><span class="micro-label">BOT DIFFICULTY</span><span class="config-code">AI PERFORMANCE PROFILE</span></div>
+  <div class="mode-section-head difficulty-heading"><span class="micro-label">BOT DIFFICULTY</span><span class="section-index">TRAINING PROTOCOL</span></div>
   <div class="difficulty-selector" role="group" aria-label="Choose bot difficulty">
-   <button class="difficulty-choice" data-difficulty="easy" type="button"><b>EASY</b><small>More time to react</small><i>01</i></button>
-   <button class="difficulty-choice active" data-difficulty="normal" type="button"><b>NORMAL</b><small>Balanced pressure</small><i>02</i></button>
-   <button class="difficulty-choice" data-difficulty="hard" type="button"><b>HARD</b><small>Fast and accurate</small><i>03</i></button>
+   <button class="difficulty-choice" data-difficulty="easy" type="button" aria-pressed="false"><b>EASY</b><small>More time</small></button>
+   <button class="difficulty-choice active" data-difficulty="normal" type="button" aria-pressed="true"><b>NORMAL</b><small>Balanced</small></button>
+   <button class="difficulty-choice" data-difficulty="hard" type="button" aria-pressed="false"><b>HARD</b><small>Relentless</small></button>
   </div>
   <p class="difficulty-note" id="difficultyNote">STANDARD TRAINING · The rival reacts quickly and punishes missed timing checks.</p>
  </section>
- <div class="character-page-actions"><button id="characterDoneButton" class="primary-button"><span>ENTER THE CELL</span><b>↗</b></button></div>
- <p class="small-print">SOLO THERAPY · REAGENT VS REAGENT TRAINING BOT</p>
+ <button id="characterDoneButton" class="primary-button mode-cta"><span>ENTER THE CELL</span><b>↗</b></button>
 </section>
 <section id="multiplayerScreen" class="screen multiplayer-screen hidden mode-screen">
  <div class="page-heading">
   <button id="multiplayerBackButton" class="back-button" aria-label="Back to main menu">←</button>
-  <div><span class="micro-label">MURKOFF RECREATION / PEER TO PEER</span><h2>MULTIPLAYER</h2><p>Two Reagents. One table. No room for a draw.</p></div>
-  <span class="page-index">02<br><small>DUEL</small></span>
+  <div><span class="micro-label">MURKOFF RECREATION / PRIVATE DUEL</span><h2>MULTIPLAYER</h2><p>One friend. One table. Settle it in the recreation room.</p></div>
  </div>
- <section id="onlinePanel" class="online-panel">
-  <div class="online-heading"><span class="micro-label">LIVE 1 VS 1 / RECREATION CELL</span><h2>Prepare your Reagent.</h2><p>Choose your appearance and name, then create a room or join another player using their room code.</p></div>
-  <div class="online-fighter-picker">
-   <div class="reagent-online-preview"><img id="onlineFighterPortrait" src="./assets/characters/reagent.svg" alt="Your Reagent"><div><span class="micro-label">YOUR PLAYER MODEL</span><strong id="onlineFighterName">REAGENT</strong><small id="onlineFighterRole">MALE · STANDARD ISSUE</small></div><span class="online-ready-mark">01</span></div>
-   <div class="gender-selector compact-gender" role="group" aria-label="Choose Reagent appearance">
-    <button class="gender-choice active" data-gender="male" type="button"><span class="gender-symbol">♂</span><span><b>MALE</b><small>MODEL A</small></span><i></i></button>
-    <button class="gender-choice" data-gender="female" type="button"><span class="gender-symbol">♀</span><span><b>FEMALE</b><small>MODEL B</small></span><i></i></button>
-   </div>
+ <section id="onlinePanel" class="mode-panel multiplayer-panel">
+  <div class="mode-section-head"><span class="micro-label">SELECT YOUR REAGENT</span><span class="section-index">PLAYER 01</span></div>
+  <div class="reagent-choice-grid online-reagent-grid" role="group" aria-label="Choose your Reagent">
+   <button class="reagent-choice active" data-gender="male" type="button" aria-pressed="true"><img src="./assets/reagent-male.webp" alt="Male Reagent portrait"><span class="reagent-choice-caption"><b>MALE</b><small>REAGENT</small></span><span class="selection-mark">✓</span></button>
+   <button class="reagent-choice" data-gender="female" type="button" aria-pressed="false"><img src="./assets/reagent-female.webp" alt="Female Reagent portrait"><span class="reagent-choice-caption"><b>FEMALE</b><small>REAGENT</small></span><span class="selection-mark">✓</span></button>
   </div>
-  <label class="field-label" for="playerName">PLAYER CALLSIGN</label>
-  <input id="playerName" class="text-field" maxlength="18" value="REAGENT-01" autocomplete="nickname">
-  <div class="online-actions">
-   <button id="createRoomButton" class="secondary-action"><b>＋</b><span>CREATE ROOM<small>Host a 1 vs 1 duel</small></span></button>
-   <button id="showJoinButton" class="secondary-action"><b>↗</b><span>JOIN WITH CODE<small>Enter the host code</small></span></button>
+  <label class="field-label callsign-label" for="playerName">CALLSIGN <span>OPTIONAL</span></label>
+  <input id="playerName" class="text-field callsign-field" maxlength="18" value="REAGENT-01" autocomplete="nickname" placeholder="Your name">
+  <div id="roomActions" class="room-actions">
+   <button id="createRoomButton" class="room-action create-action" type="button"><span class="room-action-icon">＋</span><span><b>CREATE ROOM</b><small>Invite your friend</small></span></button>
+   <button id="showJoinButton" class="room-action" type="button"><span class="room-action-icon">↗</span><span><b>JOIN ROOM</b><small>Enter their code</small></span></button>
   </div>
-  <div id="hostStep" class="signal-step hidden"><div class="step-title"><b>01</b><span>SHARE YOUR ROOM CODE</span></div><textarea id="offerCodeOutput" class="code-field" readonly placeholder="Creating connection code …"></textarea><button id="copyOfferButton" class="outline-button">COPY ROOM CODE</button><label class="field-label" for="answerCodeInput">PASTE THE OTHER REAGENT'S ANSWER</label><textarea id="answerCodeInput" class="code-field" placeholder="Paste the answer code here …"></textarea><button id="connectHostButton" class="primary-button compact-button">CONNECT PLAYER <b>→</b></button></div>
-  <div id="guestStep" class="signal-step hidden"><div class="step-title"><b>01</b><span>ENTER THE HOST ROOM CODE</span></div><textarea id="offerCodeInput" class="code-field" placeholder="Paste the host room code here …"></textarea><button id="prepareAnswerButton" class="primary-button compact-button">JOIN ROOM <b>→</b></button><div id="answerBlock" class="hidden"><div class="step-title"><b>02</b><span>SEND YOUR ANSWER BACK</span></div><textarea id="answerCodeOutput" class="code-field" readonly></textarea><button id="copyAnswerButton" class="outline-button">COPY ANSWER CODE</button></div></div>
-  <div class="connection-status"><span class="status-pulse"></span><span id="onlineStatus">Not connected.</span></div>
-  <button id="onlineStartButton" class="primary-button hidden"><span>START 1 VS 1 DUEL</span><b>↗</b></button>
-  <p class="network-note">Direct peer-to-peer connection. Room codes are exchanged manually; there is no public matchmaking server. Share codes privately. Some networks may require a TURN relay.</p>
+  <section id="hostRoomPanel" class="room-state hidden">
+   <div class="mode-section-head"><span class="micro-label">YOUR ROOM IS READY</span><span class="section-index">PRIVATE / 1 VS 1</span></div>
+   <div class="room-code-row"><strong id="roomCodeValue">------</strong><button id="copyRoomButton" class="copy-code-button" type="button" aria-label="Copy room code"><span>▢</span> COPY</button></div>
+   <p class="room-hint">Send this code to your friend. They enter it under JOIN ROOM.</p>
+   <button id="cancelRoomButton" class="text-button room-cancel" type="button">CANCEL ROOM</button>
+  </section>
+  <section id="joinRoomPanel" class="room-state hidden">
+   <div class="mode-section-head"><span class="micro-label">JOIN A PRIVATE ROOM</span><span class="section-index">ENTER CODE</span></div>
+   <label class="field-label" for="roomCodeInput">FRIEND'S ROOM CODE</label>
+   <div class="join-code-row"><input id="roomCodeInput" class="text-field room-code-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"><button id="joinRoomButton" class="join-code-button" type="button">JOIN <b>→</b></button></div>
+   <button id="cancelJoinButton" class="text-button room-cancel" type="button">CANCEL</button>
+  </section>
+  <div id="opponentReady" class="opponent-ready hidden">
+   <img id="onlineOpponentPortrait" src="./assets/reagent-female.webp" alt="Connected Reagent">
+   <div><span class="micro-label">OPPONENT CONNECTED</span><strong id="onlineOpponentName">REAGENT-02</strong><small id="onlineOpponentStatus">READY AT THE TABLE</small></div>
+   <span class="ready-indicator">✓</span>
+  </div>
+  <div class="connection-status"><span class="status-pulse"></span><span id="onlineStatus">Choose CREATE ROOM or JOIN ROOM.</span></div>
+  <button id="onlineStartButton" class="primary-button mode-cta hidden" type="button"><span>START DUEL</span><b>↗</b></button>
+  <p class="network-note">Private room · Direct player-to-player match. Share your code only with your friend.</p>
  </section>
-</section><section id="matchScreen" class="screen match-screen hidden">
+</section>
+<section id="matchScreen" class="screen match-screen hidden">
 <div class="match-heading"><button class="back-button" id="backButton" aria-label="Back">←</button><div><span class="micro-label" id="matchEyebrow">RECREATION ROOM / MATCH IN PROGRESS</span><h2>ARM WRESTLING</h2></div><div class="round-chip" id="roundLabel">LIVE MATCH</div></div>
 <div class="versus-row"><div class="fighter-tag player-tag"><span class="tag-caption" id="playerTagLabel">YOUR REAGENT</span><strong id="playerTagName">REAGENT-01</strong></div><div class="versus-mark">VS</div><div class="fighter-tag enemy-tag"><span class="tag-caption" id="enemyTagLabel">RIVAL REAGENT</span><strong id="enemyShortName">REAGENT-02</strong></div></div>
 <div class="arena" id="arena"><img class="arena-bg" src="./assets/cellblock-arena.svg" alt="Murkoff recreation cell"><div class="arena-vignette"></div><div class="arena-topline"><span>CAM 04 · LIVE FEED</span><span id="arenaStatus">CELL READY</span></div>
-<div class="arena-fighter player-figure"><img id="arenaPlayerArt" src="./assets/characters/reagent.svg" alt=""></div><div class="arena-fighter enemy-figure"><img id="arenaEnemyArt" src="./assets/characters/reagent.svg" alt=""></div><svg class="arm-rig" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+<div class="arena-fighter player-figure"><img id="arenaPlayerArt" src="./assets/reagent-male.webp" alt=""></div><div class="arena-fighter enemy-figure"><img id="arenaEnemyArt" src="./assets/reagent-female.webp" alt=""></div><svg class="arm-rig" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
 <defs>
  <linearGradient id="skinA" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ead0aa"/><stop offset=".22" stop-color="#c59a73"/><stop offset=".55" stop-color="#9a6d4c"/><stop offset="1" stop-color="#3d2c22"/></linearGradient>
  <linearGradient id="skinB" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#e0c29c"/><stop offset=".3" stop-color="#b98a64"/><stop offset=".68" stop-color="#865b42"/><stop offset="1" stop-color="#493125"/></linearGradient>
@@ -119,7 +123,7 @@
 <path d="M449 197 C467 205 478 218 489 231 M551 197 C533 205 522 218 511 231" fill="none" stroke="#6b4935" stroke-width="5" stroke-linecap="round"/></g>
 </svg><div class="grip-wrap" id="gripWrap" aria-hidden="true"></div>
 <div class="table-top"><span class="table-bolt left-bolt"></span><span class="table-bolt right-bolt"></span><span class="table-logo">M</span></div><div class="table-front"></div><div class="impact-ring" id="impactRing"></div><div class="arena-scanline"></div></div>
-<div class="fighter-portraits"><div><img id="playerPortrait" src="./assets/characters/reagent.svg" alt=""><span id="playerPortraitName">REAGENT</span></div><div class="fighter-vs">VS</div><div><img id="enemyPortrait" src="./assets/characters/reagent.svg" alt=""><span id="enemyPortraitName">REAGENT-02</span></div></div>
+<div class="fighter-portraits"><div><img id="playerPortrait" src="./assets/reagent-male.webp" alt=""><span id="playerPortraitName">REAGENT</span></div><div class="fighter-vs">VS</div><div><img id="enemyPortrait" src="./assets/reagent-female.webp" alt=""><span id="enemyPortraitName">REAGENT-02</span></div></div>
 <div class="strength-block"><div class="strength-labels"><span>YOUR PUSH</span><span id="pressureOpponentLabel">RIVAL PUSH</span></div><div class="strength-track"><div id="strengthFill" class="strength-fill"></div><div class="strength-center"></div></div><div class="strength-names"><strong id="playerScore">0</strong><span>ARM CONTROL</span><strong id="enemyScore">0</strong></div></div>
 <div class="timing-card" id="timingCard">
 <div class="timing-copy"><span class="micro-label" id="phaseLabel">TIMING SKILL CHECK</span><h3 id="timingTitle">Watch the pointer.</h3>
@@ -130,19 +134,19 @@
 <div id="roundFeedback" class="round-feedback" aria-live="polite">WAIT FOR THE POINTER · ONE PRESS PER ATTEMPT.</div></div><p class="small-print match-footnote">MURKOFF RECREATION DEPT. · REAGENT PERFORMANCE RECORDED</p></section>
 <section id="resultScreen" class="screen result-screen hidden"><div class="result-stamp" id="resultStamp">REAGENT REPORT</div><span class="micro-label">MATCH COMPLETE / FILE CLOSED</span><h1 id="resultTitle">YOU<br><em>WIN.</em></h1><p id="resultDescription" class="result-description"></p>
 <div class="result-stats"><div><span>YOUR POINTS</span><strong id="finalPlayerScore">0</strong></div><div><span>RIVAL</span><strong id="finalEnemyScore">0</strong></div><div><span>TOTAL WINS</span><strong id="winsCount">0</strong></div></div><button id="rematchButton" class="primary-button"><span>REMATCH</span><b>↗</b></button><button id="chooseAgainButton" class="text-button">CHOOSE ANOTHER OPPONENT</button><p class="small-print">MURKOFF RECREATION CELL · PERSONNEL PERFORMANCE LOGGED.</p></section>
-</main><footer class="footer"><span>© MURKOFF RECREATION DEPT. · FAN PROJECT</span><span id="footerVersion">VERSION 0.9.0</span></footer></div>
+</main><footer class="main-menu-footer session-footer"><div class="main-menu-footer-meta"><span class="menu-version">v0.10.0</span><span class="menu-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span></div></footer></div>
 <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
  <div class="modal-card settings-card">
   <span class="micro-label">MURKOFF RECREATION SYSTEM</span>
   <h2 id="settingsTitle">SETTINGS</h2>
-  <button id="checkUpdatesButton" class="settings-toggle update-check-setting version-check-single" type="button" aria-live="polite"><span><strong>CHECK FOR UPDATES</strong><small id="updateCheckStatus">VERSION 0.9.0 · TAP TO CHECK</small></span><b aria-hidden="true">↻</b></button>
+  <button id="checkUpdatesButton" class="settings-toggle update-check-setting version-check-single" type="button" aria-live="polite"><span><strong>CHECK FOR UPDATES</strong><small id="updateCheckStatus">VERSION 0.10.0 · TAP TO CHECK</small></span><b aria-hidden="true">↻</b></button>
   <button id="reducedMotionButton" class="settings-toggle" type="button" aria-pressed="false"><span><strong>REDUCED MOTION</strong><small>Disable screen shake and ambient movement.</small></span><b id="motionStatus">OFF</b></button>
   <div class="settings-footer-meta" id="settingsFooterMeta">
-   <span class="settings-footer-version" id="settingsVersionLabel">v0.9.0</span>
+   <span class="settings-footer-version" id="settingsVersionLabel">v0.10.0</span>
    <span class="settings-footer-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span>
   </div>
   <button id="settingsCloseButton" class="primary-button compact-button">DONE <b>✓</b></button>
  </div>
 </div>
 <div id="updateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><div class="modal-card"><span class="micro-label">MURKOFF SYSTEM NOTICE</span><h2 id="updateTitle">UPDATE AVAILABLE</h2><p id="updateMessage">A new version is available.</p><div class="modal-actions"><button id="laterUpdateButton" class="outline-button">LATER</button><button id="applyUpdateButton" class="primary-button compact-button">UPDATE NOW</button></div></div></div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="./game.js?v=0.9.0"></script><script src="./update-manager.js?v=0.9.0"></script></body></html>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="./game.js?v=0.10.0"></script><script src="./update-manager.js?v=0.10.0"></script></body></html>
