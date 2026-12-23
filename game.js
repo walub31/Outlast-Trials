@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.6.4';
+const VERSION='0.7.0';
 const subjects=[
 {id:'coyle',name:'Sergeant Leland Coyle',short:'COYLE',tag:'THE POLICEMAN',description:'A corrupt police sergeant in a worn uniform and cap, with his signature electric cattle prod.',strength:66,skill:46,portrait:'./assets/characters/coyle.webp'},
 {id:'gooseberry',name:'Mother Gooseberry',short:'GOOSEBERRY',tag:'THE DOCTOR',description:'Phyllis Futterman, the unsettling television host, with Doctor Futterman at her side.',strength:73,skill:58,portrait:'./assets/characters/gooseberry.webp'},
@@ -9,9 +9,11 @@ const subjects=[
 {id:'liliya',name:'Liliya Bogomolova',short:'LILIYA',tag:'THE DOLL',description:'A pale, unsettling figure with wild hair and a severe, haunted expression.',strength:76,skill:70,portrait:'./assets/characters/liliya.webp'},
 {id:'whitehorn',name:'Prescott Whitehorn',short:'WHITEHORN',tag:'THE GENERAL',description:'A towering, intimidating Prime Asset with a commanding military presence.',strength:88,skill:82,portrait:'./assets/characters/whitehorn.webp'}];
 const $=id=>document.getElementById(id),screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
-const state={selected:'gooseberry',mode:'solo',round:1,rounds:1,playerScore:50,enemyScore:50,combo:0,angle:0,targetAngle:270,raf:null,running:false,paused:false,resolved:false,wins:0,losses:0,online:null,activeOpponent:null,armProgress:0,pushing:false,remotePushing:false,lastTick:0,lastSync:0};
+const state={selected:'coyle',onlineFighter:'coyle',mode:'solo',round:1,rounds:1,playerScore:50,enemyScore:50,combo:0,angle:0,targetAngle:270,raf:null,running:false,paused:false,resolved:false,wins:0,losses:0,online:null,activeOpponent:null,armProgress:0,pushing:false,remotePushing:false,lastTick:0,lastSync:0};
 try{const d=JSON.parse(localStorage.getItem('murkoffArmWrestling')||'{}');state.wins=Number(d.wins)||0;state.losses=Number(d.losses)||0;}catch(_){}
 const subject=()=>subjects.find(s=>s.id===state.selected)||subjects[0];
+const onlineFighter=()=>subjects.find(s=>s.id===state.onlineFighter)||subjects[0];
+const localFighter={id:'reagent',name:'REAGENT',short:'YOU',tag:'THE REAGENT',strength:50,skill:50,portrait:'./assets/characters/reagent.svg'};
 const showScreen=id=>screens.forEach(x=>$(x).classList.toggle('hidden',x!==id));
 const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2300);};
 const save=()=>{try{localStorage.setItem('murkoffArmWrestling',JSON.stringify({wins:state.wins,losses:state.losses}));}catch(_){}};
@@ -20,7 +22,17 @@ function renderRoster(){
  $('opponentGrid').innerHTML=subjects.map(s=>'<button class="opponent-card '+(state.selected===s.id?'selected':'')+'" data-subject="'+s.id+'" aria-pressed="'+(state.selected===s.id)+'"><div class="portrait"><img src="'+s.portrait+'" alt="'+safe(s.name)+'"></div><span class="card-info"><strong class="card-name">'+safe(s.name.replace('Sergeant ',''))+'</strong><span class="card-role">'+s.tag+'</span><span class="difficulty"><span style="width:'+s.strength+'%"></span></span></span></button>').join('');
  $('opponentGrid').querySelectorAll('[data-subject]').forEach(b=>b.addEventListener('click',()=>{state.selected=b.dataset.subject;renderRoster();if(state.online?.connected)send({type:'hello',id:state.online.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT',character:state.selected});}));
  const s=subject();$('selectedPortrait').src=s.portrait;$('selectedPortrait').alt=s.name;$('selectedName').textContent=s.name.toUpperCase();$('selectedDescription').textContent=s.description;
- $('selectedRating').innerHTML='STRENGTH<br><b>'+s.strength+'</b>';$('rosterCount').textContent='06 SUBJECTS · '+s.short;
+ $('selectedRating').innerHTML='STRENGTH<br><b>'+s.strength+'</b>';$('rosterCount').textContent='06 PRIME ASSETS · '+s.short;
+}
+function renderOnlineFighter(){
+ const s=onlineFighter();$('onlineCharacterSelect').value=s.id;$('onlineFighterPortrait').src=s.portrait;$('onlineFighterPortrait').alt=s.name;$('onlineFighterName').textContent=s.name.toUpperCase();$('onlineFighterRole').textContent=s.tag;
+}
+function showArenaCharacters(player,enemy){
+ $('playerTagLabel').textContent=player.tag||'REAGENT';$('playerTagName').textContent=player.short||player.name||'YOU';
+ $('enemyTagLabel').textContent=enemy.tag||'PRIME ASSET';$('enemyShortName').textContent=enemy.short||enemy.name||'RIVAL';
+ $('arenaPlayerArt').src=player.portrait;$('arenaEnemyArt').src=enemy.portrait;
+ $('playerPortrait').src=player.portrait;$('playerPortrait').alt=player.name||player.short;$('playerPortraitName').textContent=player.short||player.name;
+ $('enemyPortrait').src=enemy.portrait;$('enemyPortrait').alt=enemy.name||enemy.short;$('enemyPortraitName').textContent=enemy.short||enemy.name;
 }
 function setMode(m){state.mode=m;}
 
@@ -67,7 +79,7 @@ function stopArmLoop(){state.running=false;if(state.raf)cancelAnimationFrame(sta
 function armFightTick(now){
  if(!state.running||state.resolved)return;const dt=Math.max(0,Math.min(.05,(now-state.lastTick)/1000));state.lastTick=now;
  if(state.mode==='solo'){
-  const rival=state.activeOpponent||subjects[0],playerPower=state.pushing?48+subject().skill*.04:0,rivalPower=13+rival.strength*.12+Math.max(0,Math.sin(now/730))*3.5;
+  const rival=state.activeOpponent||subjects[0],playerSkill=state.mode==='solo'?localFighter.skill:onlineFighter().skill,playerPower=state.pushing?48+playerSkill*.04:0,rivalPower=13+rival.strength*.12+Math.max(0,Math.sin(now/730))*3.5;
   state.armProgress=clamp(state.armProgress+(playerPower-rivalPower)*dt,-100,100);updateArmVisual();
   if(state.armProgress>=100){finishArmFight(true);return;}if(state.armProgress<=-100){finishArmFight(false);return;}
  }else if(state.online?.role==='host'){
@@ -95,10 +107,9 @@ function setPushState(active){
   impact();updateArmVisual();
  }else if(state.mode==='online'&&state.online?.role==='guest')send({type:'push',active:false});
 }
-function soloOpponent(){return subjects.find(s=>s.id===(state.selected==='coyle'?'gooseberry':'coyle'))||subjects[0];}
 function startSolo(){
- closePeer();state.mode='solo';state.round=1;state.playerScore=50;state.enemyScore=50;state.combo=0;state.activeOpponent=soloOpponent();
- const me={...subject(),short:subject().short,name:subject().name},them={...state.activeOpponent,short:state.activeOpponent.short,name:state.activeOpponent.name};
+ closePeer();state.mode='solo';state.round=1;state.playerScore=50;state.enemyScore=50;state.combo=0;state.activeOpponent=subject();
+ const me={...localFighter},them={...state.activeOpponent};
  showArenaCharacters(me,them);$('matchEyebrow').textContent='RECREATION ROOM / SOLO THERAPY';$('pressureOpponentLabel').textContent='RIVAL PUSH';showScreen('matchScreen');startArmFight();
 }
 function finishResult(online,localWon){
@@ -107,7 +118,7 @@ function finishResult(online,localWon){
  $('resultTitle').innerHTML=won?'YOU<br><em>WIN.</em>':'YOU WERE<br><em>DEFEATED.</em>';
  const enemy=online?(state.online?.remote?.name||'YOUR OPPONENT'):(state.activeOpponent?.name||'YOUR OPPONENT');
  $('resultDescription').textContent=online?(won?'You won the live arm-wrestling duel against '+enemy+'. Murkoff has saved your result.':enemy+' forced your arm down. The session is over.'):(won?enemy+' could not hold the table. Murkoff has recorded your result.':enemy+' forced your arm down. Report for another session when ready.');
- state.playerScore=won?100:0;state.enemyScore=won?0:100;$('finalPlayerScore').textContent=state.playerScore;$('finalEnemyScore').textContent=state.enemyScore;$('winsCount').textContent=state.wins;showScreen('resultScreen');
+ state.playerScore=won?100:0;state.enemyScore=won?0:100;$('finalPlayerScore').textContent=state.playerScore;$('finalEnemyScore').textContent=state.enemyScore;$('winsCount').textContent=state.wins;$('chooseAgainButton').textContent=online?'BACK TO MULTIPLAYER':'CHOOSE ANOTHER OPPONENT';showScreen('resultScreen');
 }
 function finishArmFight(localWon,broadcast=true){
  if(state.resolved)return;state.resolved=true;stopArmLoop();state.pushing=false;state.remotePushing=false;
@@ -123,7 +134,7 @@ function decode(value){const bin=atob(value.trim().replace(/\s/g,'')),bytes=Uint
 function waitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();let done=false;const finish=()=>{if(done)return;done=true;pc.removeEventListener('icegatheringstatechange',check);resolve();};const check=()=>{if(pc.iceGatheringState==='complete')finish();};pc.addEventListener('icegatheringstatechange',check);setTimeout(finish,12000);});}
 function status(s){$('onlineStatus').textContent=s;}
 function wire(dc){
- const opened=()=>{if(!state.online)return;state.online.connected=true;dc.send(JSON.stringify({type:'hello',id:state.online.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT',character:state.selected}));status('Connected. Waiting for the other player …');$('connectionLabel').textContent='P2P CONNECTED';};
+ const opened=()=>{if(!state.online)return;state.online.connected=true;dc.send(JSON.stringify({type:'hello',id:state.online.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT',character:state.onlineFighter}));status('Connected. Waiting for the other player …');$('connectionLabel').textContent='P2P CONNECTED';};
  dc.onopen=opened;dc.onclose=()=>{status('Connection closed.');$('connectionLabel').textContent='FACILITY ONLINE';};dc.onerror=()=>status('Connection error. Check the room code.');dc.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}peerMessage(m);};if(dc.readyState==='open')opened();
 }
 function createPeer(role){
@@ -158,23 +169,22 @@ function peerMessage(m){
 }
 function showOnlineMatch(){
  if(!state.online?.remote)return;state.mode='online';stopArmLoop();state.activeOpponent=null;state.playerScore=50;state.enemyScore=50;
- const me={...subject(),short:subject().short,name:$('playerName').value.trim()||'REAGENT'},them={...state.online.remote.character,short:state.online.remote.character.short,name:state.online.remote.name};
+ const me={...onlineFighter(),short:onlineFighter().short,name:$('playerName').value.trim()||'REAGENT'},them={...state.online.remote.character,short:state.online.remote.character.short,name:state.online.remote.name};
  showArenaCharacters(me,them);$('matchEyebrow').textContent='ONLINE ARENA / LIVE 1 VS 1';$('pressureOpponentLabel').textContent='RIVAL PUSH';showScreen('matchScreen');
  if(state.online.role==='host')send({type:'beginMatch'});startArmFight();
 }
 function copy(value){if(!value)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>toast('Code copied.')).catch(()=>fallbackCopy(value));else fallbackCopy(value);}
 function fallbackCopy(value){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Code copied.');}catch(_){toast('Please copy the code manually.');}t.remove();}
 
-$('startButton').addEventListener('click',startSolo);
-$('onlineMenuButton').addEventListener('click',()=>showScreen('multiplayerScreen'));
-$('charactersMenuButton').addEventListener('click',()=>{renderRoster();showScreen('charactersScreen');});
+$('startButton').addEventListener('click',()=>{renderRoster();showScreen('charactersScreen');});
+$('onlineMenuButton').addEventListener('click',()=>{renderOnlineFighter();showScreen('multiplayerScreen');});
 $('settingsMenuButton').addEventListener('click',()=>{$('settingsModal').classList.remove('hidden');});
 $('settingsCloseButton').addEventListener('click',()=>{$('settingsModal').classList.add('hidden');});
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))$('settingsModal').classList.add('hidden');});
 $('reducedMotionButton').addEventListener('click',()=>{menuSettings.reducedMotion=!menuSettings.reducedMotion;try{localStorage.setItem('murkoffMenuSettings',JSON.stringify(menuSettings));}catch(_){}applyMenuSettings();});
 applyMenuSettings();
 $('charactersBackButton').addEventListener('click',()=>showScreen('homeScreen'));
-$('characterDoneButton').addEventListener('click',()=>showScreen('homeScreen'));
+$('characterDoneButton').addEventListener('click',startSolo);
 $('multiplayerBackButton').addEventListener('click',()=>{closePeer();showScreen('homeScreen');});
 $('backButton').addEventListener('click',()=>{const returnScreen=state.mode==='online'?'multiplayerScreen':'homeScreen';closePeer();showScreen(returnScreen);});
 $('tapButton').addEventListener('pointerdown',e=>{e.preventDefault();try{$('tapButton').setPointerCapture(e.pointerId);}catch(_){}setPushState(true);});
@@ -183,7 +193,8 @@ $('tapButton').addEventListener('pointercancel',()=>setPushState(false));
 $('tapButton').addEventListener('lostpointercapture',()=>setPushState(false));
 $('tapButton').addEventListener('contextmenu',e=>e.preventDefault());
 $('rematchButton').addEventListener('click',()=>{if(state.mode==='online'&&state.online?.connected){if(state.online.role==='host')showOnlineMatch();else toast('Ask the host to request a rematch.');}else startSolo();});
-$('chooseAgainButton').addEventListener('click',()=>{closePeer();renderRoster();showScreen('charactersScreen');});
+$('chooseAgainButton').addEventListener('click',()=>{if(state.mode==='online'){closePeer();renderOnlineFighter();showScreen('multiplayerScreen');}else{renderRoster();showScreen('charactersScreen');}});
+$('onlineCharacterSelect').addEventListener('change',()=>{state.onlineFighter=$('onlineCharacterSelect').value;renderOnlineFighter();if(state.online?.connected)send({type:'hello',id:state.online.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT',character:state.onlineFighter});});
 $('createRoomButton').addEventListener('click',createRoom);
 $('showJoinButton').addEventListener('click',()=>{$('guestStep').classList.remove('hidden');$('hostStep').classList.add('hidden');});
 $('prepareAnswerButton').addEventListener('click',prepareJoin);
@@ -232,5 +243,5 @@ $('checkUpdatesButton').addEventListener('click',async()=>{
 });
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='solo'&&state.running)pauseArmFight();else if(!document.hidden&&state.paused&&!$('matchScreen').classList.contains('hidden'))resumeArmFight();});
-$('versionLabel').textContent='v'+VERSION;$('menuVersionLabel').textContent='v'+VERSION;$('footerVersion').textContent='VERSION '+VERSION;renderRoster();setMode('solo');
+$('versionLabel').textContent='v'+VERSION;$('menuVersionLabel').textContent='v'+VERSION;$('footerVersion').textContent='VERSION '+VERSION;renderRoster();renderOnlineFighter();setMode('solo');
 })();
