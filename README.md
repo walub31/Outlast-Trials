@@ -2,13 +2,13 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreation room.
 
-**Version:** 0.13.7  
+**Version:** 0.13.8  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
 **Audio:** Disabled — no sound playback is implemented.
 
-## Visual direction — 0.13.7
+## Visual direction — 0.13.8
 - Retains the male/female Reagent portraits from the supplied reference.
 - Removes the decorative CRT/vent icon from the selection screens.
 - Fixes the six-digit room-code display with six equal-width cells.
@@ -51,6 +51,11 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scoring logic, solo bot-counter logic, multiplayer drive-message validation, asset paths, version alignment and service-worker asset references are checked statically/simulated. A real iPhone test and two-device multiplayer test are still required.
 
 ## Version history
+### 0.13.8
+- Replaced the prior generated portrait with the exact source silhouette-at-desk photo supplied by the user.
+- Cropped it to the CRT's 1.42:1 aperture, preserving the head, torso, glowing cigarette and hands and removing the phone camera-search overlay.
+- Added green CRT tint, scanlines, grain, vignette and stronger intermittent flicker.
+
 ### 0.13.7
 - Replaced the prior monitor portrait with the exact user-supplied silhouette image, centered and cropped to the CRT's 16:9 display.
 - Increased the intermittent CRT flicker and preserved the green surveillance treatment and scanlines.
