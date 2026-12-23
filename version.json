@@ -1,8 +1,17 @@
 {
-  "version": "0.13.11",
+  "version": "0.13.12",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.12",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed the Dr. Easterman image from the main-menu CRT completely, restoring the original empty television screen.",
+        "Removed the Easterman overlay styling and flicker animation, and removed the unused Easterman image assets from the repository.",
+        "Bumped the app and service-worker cache versions consistently."
+      ]
+    },
     {
       "version": "0.13.11",
       "date": "2026-12-23",
