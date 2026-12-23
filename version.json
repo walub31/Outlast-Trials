@@ -14,7 +14,8 @@
         "Reworked Multiplayer into a PRIVATE MATCH panel with side-by-side CREATE ROOM and JOIN ROOM actions, six individual room-code cells and a share/copy action.",
         "Kept host and guest start states sensible: host can start only after an opponent connects; guest waits for the host.",
         "Preserved the 0.11.0 game logic and added the 0.12.0 portrait/table images to the service-worker app shell.",
-        "Created backup branch backup/v0.11.0 before applying these changes."
+        "Created backup branch backup/v0.11.0 before applying these changes.",
+        "Room codes are six digits only; join input accepts numeric characters only."
       ]
     },
     {
