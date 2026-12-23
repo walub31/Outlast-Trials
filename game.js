@@ -119,7 +119,7 @@ const HIT_ZONES=[
 ];
 function currentNeedleAngle(now){
  const config=DIFFICULTY[state.difficulty]||DIFFICULTY.normal;
- const speed=config.pointerSpeed+Math.min(state.combo,8)*10;
+ const speed=config.pointerSpeed+Math.min(state.combo,8)*4;
  return (Math.max(0,now-state.matchStartedAt)*speed/1000)%360;
 }
 function zoneAt(angle){return HIT_ZONES.find(zone=>angle>=zone.start&&angle<zone.end)||null;}
