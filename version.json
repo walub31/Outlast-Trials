@@ -1,8 +1,15 @@
 {
-  "version": "0.13.3",
+  "version": "0.13.4",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.4",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed the decorative icons from Singleplayer, Multiplayer and Settings in the main menu; centered the button labels."
+      ]
+    },
     {
       "version": "0.13.3",
       "date": "2026-12-23",
