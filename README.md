@@ -54,7 +54,7 @@ JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scori
 ### 0.13.12
 - Removed the Easterman image and all related CRT overlay effects; the original television screen is restored.
 
-### 0.13.12
+### 0.13.11
 - Reduced the Easterman picture to the exact inner CRT-glass proportions, centered it and kept the original monitor bezel visible around all four sides.
 - Removed the too-wide placement that caused the overlay to cover the monitor contour; kept only a subtle rounded glass edge, scanlines and restrained flicker.
 
