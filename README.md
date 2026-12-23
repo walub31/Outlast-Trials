@@ -24,7 +24,7 @@ Singleplayer and Multiplayer now follow the supplied screenshot composition:
 
 ## Multiplayer
 - Choose a male or female Reagent.
-- CREATE ROOM creates a private six-character room code displayed in six separate boxes.
+- CREATE ROOM creates a private six-digit numeric room code displayed in six separate boxes.
 - Use the share icon to send the code with the native share sheet where supported; otherwise it copies the code.
 - JOIN ROOM lets the other player enter the invite code.
 - The host can START MATCH only after the opponent connects. The guest sees WAITING FOR HOST.
