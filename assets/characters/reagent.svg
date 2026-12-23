@@ -1,1 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520"><defs><linearGradient id="bg" y2="1"><stop stop-color="#455b43"/><stop offset=".48" stop-color="#18241b"/><stop offset="1" stop-color="#070c09"/></linearGradient><linearGradient id="cloth" x2="1"><stop stop-color="#4a5743"/><stop offset=".5" stop-color="#1b241c"/><stop offset="1" stop-color="#344333"/></linearGradient></defs><rect width="420" height="520" fill="url(#bg)"/><path d="M22 520q4-165 105-210h166q100 46 105 210" fill="url(#cloth)" stroke="#819777" stroke-width="5"/><path d="M119 215q-18-143 92-171 102 23 92 171l-28 92H150z" fill="#141b15" stroke="#718269" stroke-width="6"/><path d="M145 195q16-81 65-93 54 7 67 92l-16 100-53 40-53-40z" fill="#0b110d" stroke="#596b50" stroke-width="5"/><path d="M157 197q50-34 105 0" fill="none" stroke="#859879" stroke-width="5"/><path d="M181 224h58" stroke="#a9c092" stroke-width="6" opacity=".8"/><path d="M174 314 210 361l37-47 52 67-41 56H159l-41-56z" fill="#29372a" stroke="#829577" stroke-width="5"/><path d="M210 360v108M163 391h94" stroke="#9eaf8c" stroke-width="4"/><path d="M75 520 95 410l63-35 22 145M345 520l-20-110-63-35-22 145" fill="#202c22" stroke="#63785b" stroke-width="5"/><path d="M70 110h280M55 125h310" stroke="#8ba27b" stroke-opacity=".15" stroke-width="3"/><rect x="8" y="8" width="404" height="504" fill="none" stroke="#b5c9a4" stroke-opacity=".25" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#64715b"/><stop offset=".42" stop-color="#243126"/><stop offset="1" stop-color="#080d09"/></linearGradient>
+ <linearGradient id="coat" x1="0" x2="1"><stop stop-color="#657158"/><stop offset=".45" stop-color="#263329"/><stop offset="1" stop-color="#59654d"/></linearGradient>
+ <linearGradient id="hood" x1="0" x2="1"><stop stop-color="#0b100d"/><stop offset=".5" stop-color="#354238"/><stop offset="1" stop-color="#0a100c"/></linearGradient>
+ <linearGradient id="mask" y2="1"><stop stop-color="#9b9d88"/><stop offset=".45" stop-color="#424c40"/><stop offset="1" stop-color="#111813"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="420" height="520" fill="url(#bg)"/>
+<path d="M0 400 74 300l272 0 74 100v120H0z" fill="#050906" opacity=".55"/>
+<ellipse cx="210" cy="498" rx="170" ry="25" fill="#000" opacity=".5" filter="url(#shadow)"/>
+<path d="M42 520q9-150 101-198l67-26 67 26q92 47 101 198z" fill="url(#coat)" stroke="#819070" stroke-width="5"/>
+<path d="M117 359 210 416l93-57 30 161H87z" fill="#1b281f" stroke="#718167" stroke-width="4"/>
+<path d="m210 416-39 104h78z" fill="#111a14" stroke="#859477" stroke-width="3"/>
+<path d="M136 327 210 393l74-66 24 42-98 97-98-97z" fill="#354332" stroke="#8a9877" stroke-width="5"/>
+<path d="M178 390h64v84h-64z" fill="#131b15" stroke="#879476" stroke-width="4"/>
+<path d="M189 406h42v22h-42z" fill="#b9b69a"/><text x="210" y="422" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#1c241b">01</text>
+<path d="M99 361 68 520M321 361l31 159" stroke="#a4ad8c" stroke-opacity=".5" stroke-width="11"/>
+<path d="M117 176q-3-135 93-154 96 19 93 154l-20 142q-24 57-73 65-49-8-73-65z" fill="url(#hood)" stroke="#9ba489" stroke-width="6"/>
+<path d="M128 159q9-101 82-120 73 19 82 120l-22 118q-16 51-60 61-44-10-60-61z" fill="#17221a" stroke="#5b6956" stroke-width="4"/>
+<path d="M139 196q71-36 142 0l-10 87q-61 36-122 0z" fill="url(#mask)" stroke="#b1b19a" stroke-width="5"/>
+<path d="M153 207q57-20 114 0" fill="none" stroke="#d0cdb3" stroke-width="3" opacity=".7"/>
+<path d="M164 236h36M220 236h36" stroke="#b9c5a6" stroke-width="8" stroke-linecap="round"/>
+<path d="M204 224h12v27h-12z" fill="#111a14" stroke="#99a48b" stroke-width="2"/>
+<path d="M169 269h82l-8 22h-66z" fill="#1a241d" stroke="#87947b" stroke-width="3"/>
+<path d="M185 278h50" stroke="#aab696" stroke-width="4" stroke-linecap="round"/>
+<path d="M114 172q-14-79 32-121l-5 102M306 172q14-79-32-121l5 102" fill="none" stroke="#839076" stroke-width="7"/>
+<path d="M77 382h-29v88h29M343 382h29v88h-29" fill="#1a251c" stroke="#829174" stroke-width="4"/>
+<path d="M40 423h33M347 423h33" stroke="#b6c09f" stroke-width="4"/>
+<path d="M29 34h362v452H29z" fill="none" stroke="#d1d6b8" stroke-opacity=".24" stroke-width="2"/>
+<path d="M42 60h14M42 60v14M378 60h-14M378 60v14M42 460h14M42 460v-14M378 460h-14M378 460v-14" stroke="#d2d7b8" stroke-width="3"/>
+<text x="210" y="501" fill="#d2dac3" font-family="monospace" font-size="9" letter-spacing="3" text-anchor="middle">MURKOFF / REAGENT 01</text>
+</svg>
