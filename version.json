@@ -1,8 +1,18 @@
 {
-  "version": "0.5.5",
+  "version": "0.5.6",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.5.6",
+      "date": "2026-12-23",
+      "changes": [
+        "Corrected the six artwork parts to consistent binary AVIF data and joined them with ArrayBuffer in the browser",
+        "Validated the final 16,398-byte AVIF payload before displaying the portrait background",
+        "Kept the Settings update check and minimal version/fan-project footer",
+        "Kept gameplay, multiplayer, portrait-only mode, zoom protection and silent operation unchanged"
+      ]
+    },
     {
       "version": "0.5.5",
       "date": "2026-12-23",

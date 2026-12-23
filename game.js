@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.5.5';
+const VERSION='0.5.6';
 const subjects=[
 {id:'coyle',name:'Sergeant Leland Coyle',short:'COYLE',tag:'THE POLICEMAN',description:'A corrupt police sergeant in a worn uniform and cap, with his signature electric cattle prod.',strength:66,skill:46,portrait:'./assets/characters/coyle.webp'},
 {id:'gooseberry',name:'Mother Gooseberry',short:'GOOSEBERRY',tag:'THE DOCTOR',description:'Phyllis Futterman, the unsettling television host, with Doctor Futterman at her side.',strength:73,skill:58,portrait:'./assets/characters/gooseberry.webp'},
@@ -203,14 +203,15 @@ async function loadMenuArtwork(){
   const chunks=await Promise.all(paths.map(async path=>{
    const response=await fetch(path,{cache:'force-cache'});
    if(!response.ok)throw new Error('Artwork part unavailable: '+path);
-   return (await response.text()).trim();
+   return new Uint8Array(await response.arrayBuffer());
   }));
-  const encoded=chunks.join('');
-  if(encoded.length!==21864||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw new Error('Artwork payload is incomplete.');
-  const binary=atob(encoded);
-  if(binary.slice(4,8)!=='ftyp'||binary.slice(8,12)!=='avif')throw new Error('Artwork is not a valid AVIF image.');
-  const bytes=new Uint8Array(binary.length);
-  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const totalBytes=chunks.reduce((total,part)=>total+part.length,0);
+  if(totalBytes!==16398)throw new Error('Artwork size mismatch: '+totalBytes);
+  const bytes=new Uint8Array(totalBytes);
+  let offset=0;
+  for(const part of chunks){bytes.set(part,offset);offset+=part.length;}
+  const signature=String.fromCharCode(...bytes.slice(4,12));
+  if(signature!=='ftypavif')throw new Error('Artwork is not a valid AVIF image.');
   const objectUrl=URL.createObjectURL(new Blob([bytes],{type:'image/avif'}));
   const backdrop=document.querySelector('.main-menu-backdrop');
   const preview=new Image();
