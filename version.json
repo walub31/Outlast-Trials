@@ -1,8 +1,19 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.8.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Replaced continuous hold/tap arm-wrestling with a rotating timing skill-check wheel inspired by The Outlast Trials.",
+        "Added green, red and narrow white target zones; accurate presses build a combo and award increasing pressure.",
+        "Pointer speed increases with combo; missed presses reset the combo. Holding the button no longer provides an advantage.",
+        "Solo opponents now make timed automatic counter-hits based on their skill and strength.",
+        "Multiplayer duels now exchange timed hit results through the existing WebRTC room connection."
+      ]
+    },
     {
       "version": "0.7.0",
       "date": "2026-12-23",
