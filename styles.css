@@ -680,3 +680,76 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .timing-card .tap-button small{font:7px var(--mono);letter-spacing:1.2px;color:#d4e2c9}
 .timing-card .round-feedback{grid-column:1/-1;text-align:center;color:#bdcfae;font-size:8px;letter-spacing:1.1px;min-height:14px}
 @media(max-width:370px){.timing-card{grid-template-columns:minmax(0,1fr) 104px;padding:10px;gap:7px}.dial{width:100px;height:100px}.dial-needle{height:38px;transform-origin:1px 43px}.dial-center{inset:31px}}
+
+/* 0.9.0 — Reagent-only recreation cell redesign. Main-menu rules above remain unchanged. */
+.mode-screen{width:min(100%,650px);margin:0 auto;padding:10px 0 24px}
+.mode-screen .page-heading{grid-template-columns:42px minmax(0,1fr) auto;margin-bottom:12px}
+.mode-screen .page-heading h2{font-size:30px}
+.reagent-config-card,.multiplayer-screen .online-panel{border:1px solid #53664d;background:linear-gradient(145deg,#17231a,#0a110c);padding:14px;box-shadow:0 12px 26px #0006}
+.config-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.config-code{font-size:7px;letter-spacing:1px;color:#82917e;text-align:right}
+.reagent-preview{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center;margin:12px 0}
+.reagent-art-frame{height:145px;overflow:hidden;border:1px solid #65795b;background:linear-gradient(145deg,#3b4b37,#0a100c);box-shadow:inset 0 0 24px #0008}
+.reagent-art-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:contrast(1.05) saturate(.8)}
+.reagent-profile-copy h3{font:800 26px/.95 var(--display);letter-spacing:.8px;margin:6px 0;color:#e4eadc}
+.reagent-profile-copy p{font-size:8px;line-height:1.55;color:#aab7a2;margin:7px 0 10px}
+.reagent-status{font-size:7px;letter-spacing:1px;color:#bfd0ad}
+.reagent-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a6c58e;box-shadow:0 0 8px #a6c58e;margin-right:5px}
+.config-divider{height:1px;background:#64745b55;margin:13px 0}
+.gender-selector{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.gender-choice{min-height:58px;display:grid;grid-template-columns:30px 1fr 14px;align-items:center;gap:8px;padding:8px 10px;text-align:left;border:1px solid #455542;background:linear-gradient(120deg,#0d150f,#1a251b);color:#e0e6d9}
+.gender-choice.active{border-color:#b4c99c;background:linear-gradient(120deg,#28392a,#172219);box-shadow:inset 0 0 0 1px #a4ba8a33}
+.gender-symbol{font:30px/1 var(--display);text-align:center;color:#a9bd93}
+.gender-choice b{display:block;font:800 17px/1 var(--display);letter-spacing:.7px}
+.gender-choice small{display:block;font:6px var(--mono);letter-spacing:.7px;color:#91a08a;margin-top:4px}
+.gender-choice i{width:10px;height:10px;border:1px solid #809073;border-radius:50%;display:block}
+.gender-choice.active i{background:#c9d8b5;box-shadow:0 0 0 3px #8da77d55}
+.difficulty-selector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.difficulty-choice{position:relative;min-height:68px;padding:9px 7px 8px;text-align:left;border:1px solid #455542;background:#0d150f;color:#e0e6d9;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.difficulty-choice.active{border-color:#b6c99c;background:linear-gradient(145deg,#2c3c2b,#152018);box-shadow:inset 0 0 0 1px #a4ba8a33}
+.difficulty-choice b{font:800 17px var(--display);letter-spacing:.8px}
+.difficulty-choice small{font-size:6px;line-height:1.3;color:#98a692}
+.difficulty-choice i{position:absolute;right:7px;top:6px;font:7px var(--mono);color:#7b8c74;font-style:normal}
+.difficulty-note{font-size:7px;line-height:1.5;letter-spacing:.45px;color:#aebda5;margin:9px 1px 0;min-height:22px}
+.character-page-actions{margin-top:14px}
+.reagent-online-preview{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:11px;padding:8px;border:1px solid #485b43;background:#0c140e}
+.reagent-online-preview img{width:62px;height:76px;object-fit:cover;border:1px solid #7d8d6d}
+.reagent-online-preview strong{display:block;font:800 21px var(--display);margin-top:4px;color:#e4eadc}
+.reagent-online-preview small{display:block;font-size:7px;letter-spacing:1px;color:#a9b79f;margin-top:3px}
+.online-ready-mark{font:800 24px var(--display);color:#708468;border-left:1px solid #4f6048;padding-left:10px}
+.compact-gender .gender-choice{min-height:49px;grid-template-columns:25px 1fr 10px;padding:6px}
+.compact-gender .gender-symbol{font-size:24px}
+.compact-gender .gender-choice b{font-size:14px}
+.compact-gender .gender-choice small{font-size:5px}
+.multiplayer-screen .online-panel{margin:0}
+.multiplayer-screen .online-heading h2{font:800 27px var(--display);margin:5px 0}
+.multiplayer-screen .online-heading p{font-size:8px;line-height:1.55;color:#aab8a2;margin-bottom:12px}
+.multiplayer-screen .field-label{margin-top:12px}
+.multiplayer-screen .network-note{font-size:7px;line-height:1.6}
+.multiplayer-screen .connection-status{min-height:25px}
+.match-screen .match-heading h2{font-size:27px}
+.match-screen .versus-row{padding:10px 3px 8px}
+.match-screen .fighter-tag strong{font-size:17px}
+.match-screen .arena{border-color:#69755e;box-shadow:inset 0 0 70px #000e,0 12px 24px #0009}
+.match-screen .arena-bg{filter:brightness(.58) saturate(.72) contrast(1.05);object-position:center 55%}
+.match-screen .arena-vignette{background:radial-gradient(ellipse at 50% 43%,transparent 0,#07100a66 66%,#050806e8 100%),linear-gradient(180deg,#07110a44,#0a120c33 50%,#050806dd)}
+.match-screen .arena-topline{font-size:7px;letter-spacing:1.2px}
+.match-screen .player-figure,.match-screen .enemy-figure{width:44%;height:78%}
+.match-screen .arena-fighter img{object-fit:contain;object-position:center bottom}
+.match-screen .enemy-figure img{transform:scaleX(-1)}
+.match-screen .fighter-portraits img{object-position:center 15%;background:#111a13}
+.match-screen .strength-labels span{font-size:7px}
+.match-screen .round-chip{font-size:7px}
+.result-screen .result-description{max-width:440px;margin-left:auto;margin-right:auto}
+@media(min-width:650px){.mode-screen{padding-left:24px;padding-right:24px}.match-screen{max-width:650px;margin:0 auto}.match-screen .arena{height:390px}}
+@media(max-width:370px){
+ .mode-screen .page-heading h2{font-size:25px}
+ .reagent-preview{grid-template-columns:98px minmax(0,1fr);gap:10px}
+ .reagent-art-frame{height:132px}
+ .reagent-profile-copy h3{font-size:22px}
+ .difficulty-choice{min-height:63px;padding:7px 5px}
+ .difficulty-choice b{font-size:15px}
+ .difficulty-choice small{font-size:5px}
+ .match-screen .arena{height:255px}
+ .match-screen .arena-fighter{width:48%;height:76%}
+}
