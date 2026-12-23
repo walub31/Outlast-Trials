@@ -1,8 +1,16 @@
 {
-  "version": "0.6.1",
+  "version": "0.6.2",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.6.2",
+      "date": "2026-12-23",
+      "changes": [
+        "Added subtle dark-red blood spatters and a small dripping detail to the ARM WRESTLING title plate",
+        "Kept the title text fully readable and preserved the existing portrait menu composition"
+      ]
+    },
     {
       "version": "0.6.1",
       "date": "2026-12-23",

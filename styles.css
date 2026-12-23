@@ -476,3 +476,54 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .settings-footer-meta{gap:5px 8px}
  .settings-footer-version,.settings-footer-copyright{font-size:6px;letter-spacing:.65px}
 }
+
+/* 0.6.2 — subtle dried-blood treatment for the ARM WRESTLING title plate */
+.main-menu-title{
+ position:relative;
+ isolation:isolate;
+ background-color:#d6d1b3;
+ background-image:
+  radial-gradient(ellipse at 3% 72%,rgba(104,17,13,.82) 0 1.7px,transparent 4px),
+  radial-gradient(ellipse at 8% 87%,rgba(124,24,17,.62) 0 1px,transparent 3px),
+  radial-gradient(ellipse at 17% 96%,rgba(82,12,10,.5) 0 1.4px,transparent 4px),
+  radial-gradient(ellipse at 88% 18%,rgba(112,16,13,.72) 0 1.7px,transparent 4px),
+  radial-gradient(ellipse at 95% 73%,rgba(93,12,9,.78) 0 2px,transparent 4.5px),
+  radial-gradient(ellipse at 80% 92%,rgba(127,23,17,.48) 0 1px,transparent 3px),
+  linear-gradient(165deg,transparent 0 80%,rgba(100,17,12,.18) 81%,transparent 87%),
+  linear-gradient(0deg,#d6d1b3,#d6d1b3);
+ text-shadow:0 1px 0 rgba(91,13,9,.24);
+}
+.main-menu-title::before{
+ content:"";
+ position:absolute;
+ z-index:2;
+ left:12%;
+ bottom:-8px;
+ width:43px;
+ height:13px;
+ pointer-events:none;
+ opacity:.84;
+ background:linear-gradient(180deg,#772019 0%,#64130f 52%,#3e0a09 100%);
+ clip-path:polygon(0 0,100% 0,94% 34%,82% 100%,70% 38%,50% 62%,41% 100%,31% 42%,0 0);
+ filter:drop-shadow(0 1px 1px rgba(20,0,0,.65));
+}
+.main-menu-title::after{
+ content:"";
+ position:absolute;
+ z-index:2;
+ right:5%;
+ top:-4px;
+ width:32px;
+ height:19px;
+ pointer-events:none;
+ opacity:.78;
+ background:
+  radial-gradient(circle at 18% 65%,#761711 0 1.4px,transparent 2.5px),
+  radial-gradient(circle at 40% 32%,#8d2118 0 1.6px,transparent 2.7px),
+  radial-gradient(circle at 65% 70%,#68110d 0 2px,transparent 3px),
+  radial-gradient(ellipse at 83% 30%,rgba(103,14,10,.78) 0 1.4px,transparent 3px);
+}
+@media(max-width:370px){
+ .main-menu-title::before{width:34px;height:10px;bottom:-6px}
+ .main-menu-title::after{width:25px;height:15px;top:-3px}
+}
