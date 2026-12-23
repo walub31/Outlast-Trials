@@ -1,8 +1,20 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.10.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Redesigned Singleplayer and Multiplayer as compact matching Murkoff recreation screens with a shared portrait-led Reagent selector.",
+        "Replaced schematic SVG characters with realistic male and female Reagent portraits across setup and duel screens.",
+        "Removed Facility Online and the top-right version; all screens now use the same bottom version and copyright line as the main menu.",
+        "Replaced manual WebRTC offer/answer strings with a six-character private room code using PeerJS signaling and a direct peer-to-peer gameplay connection.",
+        "Added create room, copy invite code, join room, opponent-connected state and host-start flow.",
+        "Pinned PeerJS client version 1.5.5 and synchronized update metadata and offline assets."
+      ]
+    },
     {
       "version": "0.9.0",
       "date": "2026-12-23",
