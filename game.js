@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.7.0';
+const VERSION='0.8.0';
 const subjects=[
 {id:'coyle',name:'Sergeant Leland Coyle',short:'COYLE',tag:'THE POLICEMAN',description:'A corrupt police sergeant in a worn uniform and cap, with his signature electric cattle prod.',strength:66,skill:46,portrait:'./assets/characters/coyle.webp'},
 {id:'gooseberry',name:'Mother Gooseberry',short:'GOOSEBERRY',tag:'THE DOCTOR',description:'Phyllis Futterman, the unsettling television host, with Doctor Futterman at her side.',strength:73,skill:58,portrait:'./assets/characters/gooseberry.webp'},
@@ -9,7 +9,7 @@ const subjects=[
 {id:'liliya',name:'Liliya Bogomolova',short:'LILIYA',tag:'THE DOLL',description:'A pale, unsettling figure with wild hair and a severe, haunted expression.',strength:76,skill:70,portrait:'./assets/characters/liliya.webp'},
 {id:'whitehorn',name:'Prescott Whitehorn',short:'WHITEHORN',tag:'THE GENERAL',description:'A towering, intimidating Prime Asset with a commanding military presence.',strength:88,skill:82,portrait:'./assets/characters/whitehorn.webp'}];
 const $=id=>document.getElementById(id),screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
-const state={selected:'coyle',onlineFighter:'coyle',mode:'solo',round:1,rounds:1,playerScore:50,enemyScore:50,combo:0,angle:0,targetAngle:270,raf:null,running:false,paused:false,resolved:false,wins:0,losses:0,online:null,activeOpponent:null,armProgress:0,pushing:false,remotePushing:false,lastTick:0,lastSync:0};
+const state={selected:'coyle',onlineFighter:'coyle',mode:'solo',round:1,rounds:1,playerScore:50,enemyScore:50,combo:0,angle:0,targetAngle:270,raf:null,running:false,paused:false,resolved:false,wins:0,losses:0,online:null,activeOpponent:null,armProgress:0,pushing:false,remotePushing:false,lastTick:0,lastSync:0,matchStartedAt:0,nextRivalCheck:0};
 try{const d=JSON.parse(localStorage.getItem('murkoffArmWrestling')||'{}');state.wins=Number(d.wins)||0;state.losses=Number(d.losses)||0;}catch(_){}
 const subject=()=>subjects.find(s=>s.id===state.selected)||subjects[0];
 const onlineFighter=()=>subjects.find(s=>s.id===state.onlineFighter)||subjects[0];
@@ -71,42 +71,71 @@ function animateClash(progress){
 }
 function updateArmVisual(){
  const p=localArmProgress();animateClash(p);updateScores();
- $('arenaStatus').textContent=p>8?'PLAYER PUSHING':p< -8?'RIVAL PUSHING':'EVEN MATCH';
- $('timingTitle').textContent=p>55?'Keep pushing!':p< -55?'Fight back!':'Push through.';
- $('roundFeedback').textContent=p>8?'YOU HAVE THE ADVANTAGE':p< -8?'THE RIVAL IS PUSHING BACK':'THE MATCH IS EVEN · KEEP THE PRESSURE.';
+ $('arenaStatus').textContent=p>8?'PLAYER ADVANTAGE':p< -8?'RIVAL ADVANTAGE':'MATCH EVEN';
+ if(p>55)$('timingTitle').textContent='You are taking control.';else if(p< -55)$('timingTitle').textContent='The rival is taking control.';else $('timingTitle').textContent='Watch the pointer.';
 }
 function stopArmLoop(){state.running=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=null;}
+const HIT_ZONES=[
+ {start:34,end:58,points:5,label:'GOOD',color:'green'},
+ {start:119,end:134,points:9,label:'GREAT',color:'red'},
+ {start:211,end:219,points:16,label:'PERFECT',color:'white'},
+ {start:300,end:320,points:6,label:'GOOD',color:'green'}
+];
+function currentNeedleAngle(now){const elapsed=Math.max(0,now-state.matchStartedAt),speed=205+Math.min(state.combo,10)*17;return (elapsed*speed/1000)%360;}
+function zoneAt(angle){
+ for(const zone of HIT_ZONES){let a=(angle-zone.start+360)%360;if(a<((zone.end-zone.start+360)%360))return zone;}
+ return null;
+}
 function armFightTick(now){
- if(!state.running||state.resolved)return;const dt=Math.max(0,Math.min(.05,(now-state.lastTick)/1000));state.lastTick=now;
+ if(!state.running||state.resolved)return;
+ const angle=currentNeedleAngle(now);
+ $('dialNeedle').style.transform='rotate('+angle+'deg)';
  if(state.mode==='solo'){
-  const rival=state.activeOpponent||subjects[0],playerSkill=state.mode==='solo'?localFighter.skill:onlineFighter().skill,playerPower=state.pushing?48+playerSkill*.04:0,rivalPower=13+rival.strength*.12+Math.max(0,Math.sin(now/730))*3.5;
-  state.armProgress=clamp(state.armProgress+(playerPower-rivalPower)*dt,-100,100);updateArmVisual();
-  if(state.armProgress>=100){finishArmFight(true);return;}if(state.armProgress<=-100){finishArmFight(false);return;}
- }else if(state.online?.role==='host'){
-  const playerPower=state.pushing?48+subject().skill*.035:0,rivalPower=state.remotePushing?48+(state.online.remote?.character?.skill||50)*.035:0;
-  state.armProgress=clamp(state.armProgress+(playerPower-rivalPower)*dt,-100,100);updateArmVisual();
-  if(now-state.lastSync>90){state.lastSync=now;send({type:'armState',progress:state.armProgress});}
-  if(state.armProgress>=100){send({type:'matchEnd',winner:'host'});finishArmFight(true,false);return;}
-  if(state.armProgress<=-100){send({type:'matchEnd',winner:'guest'});finishArmFight(false,false);return;}
+  if(now>=state.nextRivalCheck){
+   const rival=state.activeOpponent||subjects[0],chance=.56+rival.skill/260;
+   const hit=Math.random()<chance,points=hit?Math.round(4+rival.strength/18+Math.random()*3):0;
+   if(hit){state.armProgress=clamp(state.armProgress-points,-100,100);$('lastHitLabel').textContent='RIVAL HIT';$('roundFeedback').textContent=(rival.short||'RIVAL')+' LANDED A HIT · -'+points;}
+   state.nextRivalCheck=now+Math.max(650,1450-rival.skill*5)+Math.random()*450;
+   updateArmVisual();
+  }
+ }else if(state.online?.role==='host'&&now-state.lastSync>120){
+  state.lastSync=now;send({type:'armState',progress:state.armProgress});
+ }
+ if(state.mode!=='online'||state.online?.role==='host'){
+  if(state.armProgress>=100){if(state.mode==='online')send({type:'matchEnd',winner:'host'});finishArmFight(true,false);return;}
+  if(state.armProgress<=-100){if(state.mode==='online')send({type:'matchEnd',winner:'guest'});finishArmFight(false,false);return;}
  }
  state.raf=requestAnimationFrame(armFightTick);
 }
 function startArmLoop(){state.running=true;state.lastTick=performance.now();state.raf=requestAnimationFrame(armFightTick);}
 function startArmFight(){
  stopArmLoop();state.resolved=false;state.paused=false;state.armProgress=0;state.pushing=false;state.remotePushing=false;state.lastSync=0;
+ state.combo=0;state.matchStartedAt=performance.now();state.nextRivalCheck=state.matchStartedAt+1050;
  $('arena').style.setProperty('--left-arm-rotation','0deg');$('arena').style.setProperty('--right-arm-rotation','0deg');$('arena').style.setProperty('--grip-tilt','0deg');
- $('tapButton').disabled=false;$('tapButton').classList.remove('hidden');$('tapButton').querySelector('span').textContent='PUSH!';$('tapButton').querySelector('small').textContent='HOLD OR TAP RAPIDLY';
- $('roundLabel').textContent='LIVE MATCH';$('arenaStatus').textContent='GRIP READY';$('phaseLabel').textContent='LIVE GRIP CONTROL';
- $('timingHint').textContent='Hold the button or tap rapidly. Every press moves the arm immediately.';updateArmVisual();
- if(state.mode==='solo'||state.online?.role==='host')startArmLoop();else {state.running=true;$('roundFeedback').textContent='CONNECTED · WAITING FOR THE FIRST PUSH';}
+ $('tapButton').disabled=false;$('tapButton').classList.remove('hidden');$('tapButton').querySelector('span').textContent='PRESS!';$('tapButton').querySelector('small').textContent='TIMED PRESS · NOT HOLD';
+ $('roundLabel').textContent='LIVE MATCH';$('arenaStatus').textContent='GRIP READY';$('phaseLabel').textContent='TIMING SKILL CHECK';
+ $('timingTitle').textContent='Watch the pointer.';$('timingHint').textContent='Press when the pointer enters a colored segment. Red and white zones give the strongest push.';
+ $('comboCount').textContent='x0';$('lastHitLabel').textContent='READY';$('roundFeedback').textContent='WAIT FOR THE POINTER · ONE PRESS PER ATTEMPT.';
+ $('dialNeedle').style.transform='rotate(0deg)';updateArmVisual();startArmLoop();
 }
-function setPushState(active){
- if(active&&(!state.running||state.resolved))return;if(active===state.pushing)return;state.pushing=active;
- if(active){if(state.mode==='solo'||state.online?.role==='host')state.armProgress=clamp(state.armProgress+4,-100,100);
-  else if(state.mode==='online'&&state.online?.role==='guest'){state.armProgress=clamp(state.armProgress-4,-100,100);send({type:'push',active:true});}
-  impact();updateArmVisual();
- }else if(state.mode==='online'&&state.online?.role==='guest')send({type:'push',active:false});
+function registerSkillCheck(){
+ if(!state.running||state.resolved)return;
+ const angle=currentNeedleAngle(performance.now()),zone=zoneAt(angle);
+ if(zone){
+  state.combo++;const points=zone.points+Math.min(8,state.combo-1);
+  $('lastHitLabel').textContent=zone.label;$('comboCount').textContent='x'+state.combo;
+  $('roundFeedback').textContent=zone.label+' HIT · +'+points+' PRESSURE';
+  impact();
+  if(state.mode==='solo'){state.armProgress=clamp(state.armProgress+points,-100,100);updateArmVisual();}
+  else if(state.online?.role==='host'){state.armProgress=clamp(state.armProgress+points,-100,100);send({type:'armState',progress:state.armProgress});updateArmVisual();}
+  else if(state.online?.role==='guest'){send({type:'skillHit',points});}
+ }else{
+  state.combo=0;$('comboCount').textContent='x0';$('lastHitLabel').textContent='MISS';
+  $('roundFeedback').textContent='MISSED · COMBO RESET';
+  if(state.mode==='online'&&state.online?.role==='guest')send({type:'skillMiss'});
+ }
 }
+
 function startSolo(){
  closePeer();state.mode='solo';state.round=1;state.playerScore=50;state.enemyScore=50;state.combo=0;state.activeOpponent=subject();
  const me={...localFighter},them={...state.activeOpponent};
@@ -127,7 +156,7 @@ function finishArmFight(localWon,broadcast=true){
  updateArmVisual();finishResult(state.mode==='online',localWon);
 }
 function resumeArmFight(){if(state.resolved||state.running)return;state.paused=false;startArmLoop();}
-function pauseArmFight(){if(!state.running||state.mode!=='solo')return;state.pushing=false;stopArmLoop();state.paused=true;$('timingHint').textContent='SESSION PAUSED · PRESS THE PUSH BUTTON TO CONTINUE.';}
+function pauseArmFight(){if(!state.running||state.mode!=='solo')return;state.pushing=false;stopArmLoop();state.paused=true;$('timingHint').textContent='SESSION PAUSED · RESUME WHEN READY.';}
 
 function encode(value){const bytes=new TextEncoder().encode(JSON.stringify(value));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin);}
 function decode(value){const bin=atob(value.trim().replace(/\s/g,'')),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes));}
@@ -163,7 +192,8 @@ function peerMessage(m){
  if(!state.online)return;
  if(m.type==='hello'){if(m.id===state.online.localId)return;const ch=subjects.find(s=>s.id===m.character);if(!ch)return;state.online.remote={id:m.id,name:String(m.name||'REAGENT').slice(0,18),character:ch};maybeStartReady();return;}
  if(m.type==='beginMatch'&&state.online.role==='guest'){showOnlineMatch();return;}
- if(m.type==='push'&&state.online.role==='host'){const active=!!m.active;if(active&&!state.remotePushing)state.armProgress=clamp(state.armProgress-4,-100,100);state.remotePushing=active;updateArmVisual();return;}
+ if(m.type==='skillHit'&&state.online.role==='host'){const points=clamp(Number(m.points)||0,0,30);state.armProgress=clamp(state.armProgress-points,-100,100);send({type:'armState',progress:state.armProgress});updateArmVisual();return;}
+ if(m.type==='skillMiss'&&state.online.role==='host'){return;}
  if(m.type==='armState'&&state.online.role==='guest'){if(Number.isFinite(m.progress)){state.armProgress=clamp(m.progress,-100,100);updateArmVisual();}return;}
  if(m.type==='matchEnd'){const localWon=m.winner===state.online.role;state.armProgress=m.winner==='host'?100:-100;finishArmFight(localWon,false);return;}
 }
@@ -187,11 +217,7 @@ $('charactersBackButton').addEventListener('click',()=>showScreen('homeScreen'))
 $('characterDoneButton').addEventListener('click',startSolo);
 $('multiplayerBackButton').addEventListener('click',()=>{closePeer();showScreen('homeScreen');});
 $('backButton').addEventListener('click',()=>{const returnScreen=state.mode==='online'?'multiplayerScreen':'homeScreen';closePeer();showScreen(returnScreen);});
-$('tapButton').addEventListener('pointerdown',e=>{e.preventDefault();try{$('tapButton').setPointerCapture(e.pointerId);}catch(_){}setPushState(true);});
-$('tapButton').addEventListener('pointerup',()=>setPushState(false));
-$('tapButton').addEventListener('pointercancel',()=>setPushState(false));
-$('tapButton').addEventListener('lostpointercapture',()=>setPushState(false));
-$('tapButton').addEventListener('contextmenu',e=>e.preventDefault());
+$('tapButton').addEventListener('click',registerSkillCheck);
 $('rematchButton').addEventListener('click',()=>{if(state.mode==='online'&&state.online?.connected){if(state.online.role==='host')showOnlineMatch();else toast('Ask the host to request a rematch.');}else startSolo();});
 $('chooseAgainButton').addEventListener('click',()=>{if(state.mode==='online'){closePeer();renderOnlineFighter();showScreen('multiplayerScreen');}else{renderRoster();showScreen('charactersScreen');}});
 $('onlineCharacterSelect').addEventListener('change',()=>{state.onlineFighter=$('onlineCharacterSelect').value;renderOnlineFighter();if(state.online?.connected)send({type:'hello',id:state.online.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT',character:state.onlineFighter});});
