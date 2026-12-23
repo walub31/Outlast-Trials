@@ -1,8 +1,17 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.6.1",
+      "date": "2026-12-23",
+      "changes": [
+        "Moved the version and unofficial fan-project copyright line into Settings",
+        "Matched the centered, muted blue-grey footer treatment from the supplied reference",
+        "Kept the Settings footer version synchronized with the running app version"
+      ]
+    },
     {
       "version": "0.6.0",
       "date": "2026-12-23",

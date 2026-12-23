@@ -450,3 +450,29 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .version-check-single #updateCheckStatus[data-state="available"]{color:#e7d79c}
 .version-check-single #updateCheckStatus[data-state="error"]{color:#d99b8c}
 .version-check-single #updateCheckStatus[data-state="checking"]{color:#aab6a0}
+
+/* 0.6.1 — settings footer matches the centered main-menu reference */
+.settings-footer-meta{
+ width:100%;
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ align-items:center;
+ gap:8px 13px;
+ border-top:1px solid #78849444;
+ margin:18px 0 12px;
+ padding:13px 4px 0;
+ text-align:center;
+}
+.settings-footer-version,
+.settings-footer-copyright{
+ color:#788494;
+ font:700 clamp(6px,1.65vw,9px)/1.45 Arial,sans-serif;
+ letter-spacing:clamp(.8px,.25vw,1.5px);
+ text-transform:uppercase;
+ white-space:nowrap;
+}
+@media(max-width:370px){
+ .settings-footer-meta{gap:5px 8px}
+ .settings-footer-version,.settings-footer-copyright{font-size:6px;letter-spacing:.65px}
+}

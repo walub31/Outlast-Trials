@@ -1,11 +1,12 @@
 (() => {
 'use strict';
-const APP_VERSION='0.6.0',INTERVAL=30000;
+const APP_VERSION='0.6.1',INTERVAL=30000;
 const modal=document.getElementById('updateModal');
 const message=document.getElementById('updateMessage');
 const later=document.getElementById('laterUpdateButton');
 const apply=document.getElementById('applyUpdateButton');
 const status=document.getElementById('updateCheckStatus');
+const settingsVersion=document.getElementById('settingsVersionLabel');
 let registration=null,checking=false,found=null,dismissedVersion=null,applying=false;
 
 function newer(a,b){
@@ -14,6 +15,7 @@ function newer(a,b){
  return false;
 }
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+if(settingsVersion)settingsVersion.textContent='v'+APP_VERSION;
 function showStatus(text,kind='normal'){
  if(status){status.textContent=text;status.dataset.state=kind;}
 }
