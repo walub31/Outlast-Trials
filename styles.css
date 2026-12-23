@@ -357,3 +357,39 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .main-menu-footer .menu-version{font-size:7px;letter-spacing:1.1px}
  .main-menu-footer .menu-copyright{font-size:5.7px;letter-spacing:.9px}
 }
+
+/* 0.5.8 — centered single-line version and copyright */
+.main-menu-footer{
+ width:100%;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ border-top:1px solid #78849444;
+ padding:10px 4px 0;
+}
+.main-menu-footer-meta{
+ width:100%;
+ display:flex;
+ flex-flow:row wrap;
+ justify-content:center;
+ align-items:center;
+ gap:8px 13px;
+ text-align:center;
+}
+.main-menu-footer-meta .menu-version,
+.main-menu-footer-meta .menu-copyright{
+ flex:none;
+ margin:0;
+ color:#788494;
+ font:700 clamp(6px,1.65vw,9px)/1.45 Arial,sans-serif;
+ letter-spacing:clamp(.8px,.25vw,1.5px);
+ text-transform:uppercase;
+ text-align:center;
+ text-shadow:none;
+ white-space:nowrap;
+}
+@media(max-width:370px){
+ .main-menu-footer-meta{gap:5px 8px}
+ .main-menu-footer-meta .menu-version,
+ .main-menu-footer-meta .menu-copyright{font-size:6px;letter-spacing:.65px}
+}

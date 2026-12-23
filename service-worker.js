@@ -1,6 +1,80 @@
-const CACHE_NAME='murkoff-arm-wrestling-v0-5-7';
-const APP_SHELL=['./','./index.html','./styles.css','./game.js','./update-manager.js','./manifest.json','./icon.svg','./version.json','./assets/sleep-room.svg','./assets/arm-wrestling-menu.webp','./assets/menu-background.webp','./assets/menu-avif-part-01.b64','./assets/menu-avif-part-02.b64','./assets/menu-avif-part-03.b64','./assets/menu-avif-part-04.b64','./assets/menu-avif-part-05.b64','./assets/menu-avif-part-06.b64','./assets/characters/reagent.svg','./assets/characters/coyle.webp','./assets/characters/gooseberry.webp','./assets/characters/franco.webp','./assets/characters/kress.webp','./assets/characters/liliya.webp','./assets/characters/whitehorn.webp'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(APP_SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting();});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;if(u.pathname.endsWith('/version.json')){e.respondWith(fetch(e.request,{cache:'no-store'}).catch(()=>caches.match(e.request)));return;}e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{if(r?.ok){const copy=r.clone();caches.open(CACHE_NAME).then(cache=>cache.put(e.request,copy));}return r;}).catch(()=>caches.match('./index.html'))));});
+const CACHE_NAME='murkoff-arm-wrestling-v0-5-8';
+const APP_SHELL=[
+ './index.html',
+ './styles.css',
+ './game.js',
+ './update-manager.js',
+ './manifest.json',
+ './icon.svg',
+ './version.json'
+];
+const NETWORK_FIRST_PATHS=['/index.html','/styles.css','/game.js','/update-manager.js','/manifest.json'];
+
+self.addEventListener('install',event=>{
+ event.waitUntil(
+  caches.open(CACHE_NAME)
+   .then(cache=>cache.addAll(APP_SHELL))
+   .then(()=>self.skipWaiting())
+ );
+});
+
+self.addEventListener('activate',event=>{
+ event.waitUntil(
+  caches.keys()
+   .then(keys=>Promise.all(
+    keys.filter(key=>key.startsWith('murkoff-arm-wrestling-')&&key!==CACHE_NAME)
+     .map(key=>caches.delete(key))
+   ))
+   .then(()=>self.clients.claim())
+ );
+});
+
+self.addEventListener('message',event=>{
+ if(event.data?.type==='SKIP_WAITING')self.skipWaiting();
+});
+
+self.addEventListener('fetch',event=>{
+ if(event.request.method!=='GET')return;
+ const url=new URL(event.request.url);
+ if(url.origin!==self.location.origin)return;
+
+ // The version endpoint must always be checked against the live deployment.
+ if(url.pathname.endsWith('/version.json')){
+  event.respondWith(
+   fetch(event.request,{cache:'no-store'})
+    .then(response=>response)
+    .catch(()=>caches.match(event.request).then(cached=>cached||caches.match('./version.json')))
+  );
+  return;
+ }
+
+ // Always prefer the deployed app shell. Cached files are an offline fallback,
+ // not the first choice, so an installed PWA cannot remain stuck on old JS/CSS.
+ const isAppShell=event.request.mode==='navigate'||
+  NETWORK_FIRST_PATHS.some(path=>url.pathname.endsWith(path));
+ if(isAppShell){
+  event.respondWith(
+   fetch(event.request,{cache:'no-store'})
+    .then(response=>{
+     if(response&&response.ok){
+      const copy=response.clone();
+      caches.open(CACHE_NAME).then(cache=>cache.put(event.request,copy)).catch(()=>{});
+     }
+     return response;
+    })
+    .catch(()=>caches.match(event.request).then(cached=>cached||caches.match('./index.html')))
+  );
+  return;
+ }
+
+ // Images and other static assets remain cache-first for fast repeat launches.
+ event.respondWith(
+  caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
+   if(response&&response.ok){
+    const copy=response.clone();
+    caches.open(CACHE_NAME).then(cache=>cache.put(event.request,copy)).catch(()=>{});
+   }
+   return response;
+  }).catch(()=>caches.match('./index.html')))
+ );
+});

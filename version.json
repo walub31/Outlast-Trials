@@ -1,8 +1,20 @@
 {
-  "version": "0.5.7",
+  "version": "0.5.8",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.5.8",
+      "date": "2026-12-23",
+      "changes": [
+        "Fixed the update flow: Update Now refreshes only this game's caches and reloads through a unique cache-busting URL",
+        "Changed service-worker handling to prefer the live HTML, CSS and JavaScript with cached offline fallbacks",
+        "Reduced the service-worker install shell to essential app files so optional artwork cannot block installation",
+        "Limited cache cleanup to this game's cache namespace so other GitHub Pages projects are preserved",
+        "Centered the version number and copyright together as one footer group",
+        "Added versioned CSS and JavaScript URLs to prevent stale app assets from being reused"
+      ]
+    },
     {
       "version": "0.5.7",
       "date": "2026-12-23",
