@@ -1709,13 +1709,13 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  box-shadow:0 0 0 2px #11180f,0 0 12px 3px #a5c18b55,inset 0 0 9px #b5d19b66;
  opacity:.95;
  filter:contrast(1.08) brightness(.92) sepia(.12);
- animation:easterman-crt-flicker 3.6s steps(1,end) infinite;
+ animation:easterman-crt-flicker 2.9s steps(1,end) infinite;
  pointer-events:none;
 }
 @keyframes easterman-crt-flicker{
- 0%,12%,14%,37%,39%,68%,70%,100%{opacity:.96;filter:contrast(1.1) brightness(.95) sepia(.12)}
- 13%,38%,69%{opacity:.58;filter:contrast(1.35) brightness(.62) sepia(.2)}
- 71%{opacity:.82;filter:contrast(1.2) brightness(.82) sepia(.16)}
+ 0%,11%,13%,34%,36%,61%,63%,100%{opacity:.98;filter:contrast(1.12) brightness(.96) sepia(.18)}
+ 12%,35%,62%{opacity:.48;filter:contrast(1.42) brightness(.55) sepia(.30)}
+ 64%{opacity:.78;filter:contrast(1.25) brightness(.78) sepia(.22)}
 }
 @media(max-width:370px){
  .main-menu-backdrop::after{left:43.9%;top:25.9%;width:12.8%}
