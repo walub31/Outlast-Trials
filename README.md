@@ -1,8 +1,8 @@
-# THE OUTLAST TRIALS — ARM WRESTLING
+# OUTLAST TRIALS — ARM WRESTLING
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.5.6  
+**Version:** 0.5.7  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
@@ -37,7 +37,9 @@ This GitHub Pages app does not have a central backend or public matchmaking serv
 JavaScript syntax, menu button references, screen IDs, version alignment, portrait manifest setting and cached local asset paths are checked statically. Device-level visual testing on iOS Safari and Android Chrome is still required.
 
 ## Version history
-### 0.5.6
+### 0.5.7
+- Removed THE from the title wordmark; branding now reads OUTLAST / TRIALS.
+- Restyled the footer copyright in the muted, uppercase, widely tracked style of the Zen Idle reference, with version left and copyright right.
 - Corrected the six artwork parts to binary AVIF data; browser now combines their ArrayBuffers into a validated image.
 - Kept the Settings update check and minimal footer (version left, fan-project notice right).
 - Moved CHECK FOR UPDATES to Settings.

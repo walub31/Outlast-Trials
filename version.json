@@ -1,8 +1,18 @@
 {
-  "version": "0.5.6",
+  "version": "0.5.7",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.5.7",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed THE from the main title so the wordmark reads OUTLAST / TRIALS",
+        "Restyled the copyright footer to match the muted blue-grey, uppercase, widely tracked Zen Idle reference",
+        "Kept the version at the left and a short OUTLAST TRIALS fan-project credit at the right",
+        "Updated the document and app display names and synchronized all version identifiers"
+      ]
+    },
     {
       "version": "0.5.6",
       "date": "2026-12-23",

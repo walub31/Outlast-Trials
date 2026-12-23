@@ -314,3 +314,46 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .update-check-status{min-height:12px;margin:0 0 8px;font:8px/1.4 var(--mono);letter-spacing:1px;color:#bec9af}
 .update-check-setting:disabled{opacity:.65}
 @media(max-width:370px){.main-menu-footer{gap:8px}.main-menu-footer .menu-copyright{font-size:7px;letter-spacing:.7px}}
+
+/* 0.5.7 — Outlast Trials wordmark and restrained copyright styling */
+.wordmark-the{display:none!important}
+.main-menu-footer{
+ border-top:0;
+ padding:7px 2px 0;
+ gap:12px;
+}
+.main-menu-footer .menu-version{
+ color:#788494;
+ font:700 8px/1.4 Arial,sans-serif;
+ letter-spacing:1.6px;
+ text-shadow:none;
+ white-space:nowrap;
+}
+.main-menu-footer .menu-copyright{
+ color:#788494;
+ font:700 clamp(6px,1.6vw,9px)/1.4 Arial,sans-serif;
+ letter-spacing:clamp(1.05px,.28vw,1.8px);
+ text-transform:uppercase;
+ text-shadow:none;
+ white-space:nowrap;
+}
+.legal-notice{
+ border:0;
+ background:transparent;
+ box-shadow:none;
+ padding:10px 0;
+ text-align:center;
+}
+.legal-notice>.micro-label{display:none}
+.legal-notice p{
+ margin:0;
+ color:#788494;
+ font:700 8px/1.5 Arial,sans-serif;
+ letter-spacing:1.6px;
+ text-transform:uppercase;
+}
+@media(max-width:370px){
+ .main-menu-footer{gap:7px}
+ .main-menu-footer .menu-version{font-size:7px;letter-spacing:1.1px}
+ .main-menu-footer .menu-copyright{font-size:5.7px;letter-spacing:.9px}
+}
