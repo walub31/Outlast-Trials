@@ -1,8 +1,18 @@
 {
-  "version": "0.13.8",
+  "version": "0.13.9",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.13.9",
+      "date": "2026-12-23",
+      "changes": [
+        "Fixed the Easterman CRT image source: use the actual uploaded JPEG rather than the previous incorrect embedded image.",
+        "Cropped out the phone's camera-search overlay and preserved the full seated silhouette, head, upper body, cigarette, hands and desk.",
+        "Exported a genuine 568×400 WebP asset and fitted it to the inner CRT glass without the old polygon clip-path.",
+        "Added green monochrome phosphor grading, fixed scanlines, CRT vignette/glow and intermittent flicker. Rebuilt the PWA precache list."
+      ]
+    },
     {
       "version": "0.13.8",
       "date": "2026-12-23",

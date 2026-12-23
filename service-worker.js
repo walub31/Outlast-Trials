@@ -1,4 +1,4 @@
-const CACHE_NAME='murkoff-arm-wrestling-v0-13-8';
+const CACHE_NAME='murkoff-arm-wrestling-v0-13-9';
 const APP_SHELL=[
  './index.html',
  './styles.css',
@@ -12,7 +12,7 @@ const APP_SHELL=[
  './assets/cell-solo-table.webp',
  './assets/cell-multiplayer-table.webp',
  './assets/cellblock-arena.svg',
- './assets/dr-easterman-crt.svg'
+ './assets/dr-easterman-crt.webp'
 ];
 const NETWORK_FIRST_PATHS=['/index.html','/styles.css','/game.js','/update-manager.js','/manifest.json'];
 

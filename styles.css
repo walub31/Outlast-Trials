@@ -1663,60 +1663,33 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .main-menu-button .menu-icon{display:none!important}
 
 
-/* 0.13.5 — Dr. Easterman appears inside the main-menu CRT monitor. */
+/* 0.13.9 — actual user-provided desk silhouette, fitted to the CRT glass. */
 .main-menu-backdrop::after{
  content:"";
  position:absolute;
- z-index:1;
- left:44.25%;
- top:87.2%;
- width:11.5%;
- aspect-ratio:1.72;
+ z-index:3;
+ left:44.7%;
+ top:25.1%;
+ width:11.7%;
+ aspect-ratio:1.22;
  display:block;
- background:#0b130d url('./assets/dr-easterman-crt.svg') center/cover no-repeat;
- border:2px solid #53634b;
- border-radius:2px;
- box-shadow:0 0 0 2px #11180f,0 0 12px 3px #a5c18b55,inset 0 0 9px #b5d19b66;
- opacity:.92;
- filter:contrast(1.08) brightness(.92) sepia(.12);
- animation: easterman-crt-flicker 5.2s steps(1,end) infinite;
+ background:
+  repeating-linear-gradient(0deg,rgba(219,232,201,.15) 0px,rgba(219,232,201,.15) 1px,transparent 1px,transparent 3px),
+  linear-gradient(180deg,rgba(8,18,11,.10),rgba(4,11,7,.16)),
+  url('./assets/dr-easterman-crt.webp') center center / cover no-repeat;
+ border:1px solid rgba(151,173,128,.72);
+ border-radius:7% 7% 10% 10% / 5% 5% 8% 8%;
+ box-shadow:0 0 0 2px rgba(8,15,9,.9),0 0 13px 3px rgba(146,183,120,.43),inset 0 0 13px rgba(193,218,168,.36);
+ opacity:.98;
+ filter:contrast(1.12) brightness(.94);
+ animation:easterman-crt-flicker 3.2s steps(1,end) infinite;
  pointer-events:none;
 }
 @keyframes easterman-crt-flicker{
- 0%,18%,20%,54%,56%,100%{opacity:.92}
- 19%,55%{opacity:.72}
- 72%{opacity:.86}
+ 0%,17%,19%,43%,45%,72%,74%,100%{opacity:.98;filter:contrast(1.12) brightness(.94)}
+ 18%,44%,73%{opacity:.56;filter:contrast(1.35) brightness(.58)}
+ 75%{opacity:.84;filter:contrast(1.2) brightness(.78)}
 }
 @media(max-width:370px){
- .main-menu-backdrop::after{left:44.1%;top:87.5%;width:11.8%}
-}
-
-
-/* 0.13.6 — align the real Reagent-screen CRT portrait to the television in the background art. */
-.main-menu-backdrop::after{
- content:"";
- position:absolute;
- z-index:1;
- left:44.05%;
- top:25.85%;
- width:12.6%;
- aspect-ratio:1.42;
- display:block;
- background:#08110b url('./assets/dr-easterman-crt.svg') center/cover no-repeat;
- border:1px solid #53634b;
- border-radius:42% 42% 7% 7% / 10% 10% 5% 5%;
- clip-path:polygon(5% 0,95% 0,100% 10%,97% 95%,3% 95%,0 10%);
- box-shadow:0 0 0 2px #11180f,0 0 12px 3px #a5c18b55,inset 0 0 9px #b5d19b66;
- opacity:.95;
- filter:contrast(1.08) brightness(.92) sepia(.12);
- animation:easterman-crt-flicker 2.9s steps(1,end) infinite;
- pointer-events:none;
-}
-@keyframes easterman-crt-flicker{
- 0%,11%,13%,34%,36%,61%,63%,100%{opacity:.98;filter:contrast(1.12) brightness(.96) sepia(.18)}
- 12%,35%,62%{opacity:.48;filter:contrast(1.42) brightness(.55) sepia(.30)}
- 64%{opacity:.78;filter:contrast(1.25) brightness(.78) sepia(.22)}
-}
-@media(max-width:370px){
- .main-menu-backdrop::after{left:43.9%;top:25.9%;width:12.8%}
+ .main-menu-backdrop::after{left:44.7%;top:25.15%;width:11.8%}
 }
