@@ -1644,3 +1644,20 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  .room-code-input{height:48px;font-size:21px;letter-spacing:1px}
  .room-code-input::placeholder{font-size:12px;letter-spacing:.5px}
 }
+
+
+/* 0.13.4 — text-only centered main menu actions. */
+.main-menu-button{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:0!important;
+ padding-left:18px!important;
+ padding-right:18px!important;
+}
+.main-menu-button .menu-button-label{
+ display:block;
+ width:100%;
+ text-align:center!important;
+}
+.main-menu-button .menu-icon{display:none!important}
