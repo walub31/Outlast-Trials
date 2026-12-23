@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="wall" y2="1"><stop stop-color="#5a6250"/><stop offset=".4" stop-color="#28332a"/><stop offset="1" stop-color="#111812"/></linearGradient>
+ <linearGradient id="floor" y2="1"><stop stop-color="#384338"/><stop offset="1" stop-color="#090e0b"/></linearGradient>
+ <linearGradient id="tube" y2="1"><stop stop-color="#f0ffd7" stop-opacity=".85"/><stop offset="1" stop-color="#a8c58b" stop-opacity="0"/></linearGradient>
+ <pattern id="mesh" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 0 22 22M22 0 0 22" stroke="#a1ad8c" stroke-opacity=".24" stroke-width="1"/></pattern>
+ <pattern id="concrete" width="190" height="130" patternUnits="userSpaceOnUse"><path d="M9 35l28-11 13 3M103 82l20-8 19 4M43 112l8-5 21 3" stroke="#d6d3b0" stroke-opacity=".08" stroke-width="3" fill="none"/><circle cx="158" cy="24" r="2" fill="#c5c7a6" opacity=".12"/></pattern>
+ <radialGradient id="light"><stop stop-color="#d7f0b2" stop-opacity=".4"/><stop offset="1" stop-color="#d7f0b2" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1000" height="600" fill="url(#wall)"/><path d="M0 0h1000v74H0z" fill="#101812"/>
+<path d="M0 78h1000v315H0z" fill="url(#concrete)" opacity=".8"/><path d="M0 85h1000M0 390h1000" stroke="#101712" stroke-width="10"/>
+<path d="M0 92h1000M0 385h1000" stroke="#829078" stroke-opacity=".35" stroke-width="3"/>
+<g fill="#111a14" stroke="#718069" stroke-width="7"><rect x="34" y="118" width="218" height="248"/><rect x="748" y="118" width="218" height="248"/><rect x="355" y="124" width="290" height="124" stroke-width="5"/></g>
+<g fill="url(#mesh)"><rect x="46" y="130" width="194" height="224"/><rect x="760" y="130" width="194" height="224"/></g>
+<g stroke="#98a58a" stroke-width="7" opacity=".8"><path d="M65 125v236M92 125v236M119 125v236M146 125v236M173 125v236M200 125v236M227 125v236"/><path d="M775 125v236M802 125v236M829 125v236M856 125v236M883 125v236M910 125v236M937 125v236"/></g>
+<g stroke="#78876f" stroke-width="3" opacity=".65"><path d="M40 180h205M40 260h205M755 180h205M755 260h205"/></g>
+<g fill="#c2c8a9" font-family="monospace" text-anchor="middle"><text x="144" y="108" font-size="16" letter-spacing="4">CELL 01</text><text x="856" y="108" font-size="16" letter-spacing="4">CELL 02</text><text x="500" y="164" font-size="18" letter-spacing="6">MURKOFF</text><text x="500" y="190" font-size="9" letter-spacing="3">RECREATION / OBSERVATION</text></g>
+<g fill="#0b120d" stroke="#809075" stroke-width="4"><rect x="75" y="286" width="145" height="47"/><rect x="780" y="286" width="145" height="47"/></g>
+<g stroke="#a4b293" stroke-opacity=".35" stroke-width="4" fill="none"><path d="M0 0 130 90M1000 0 870 90M280 0 340 90M720 0 660 90"/><path d="M0 75h1000M25 0v600M975 0v600"/></g>
+<path d="M0 397h1000v203H0z" fill="url(#floor)"/><path d="M0 424h1000M0 510h1000" stroke="#98a58d" stroke-opacity=".19" stroke-width="3"/>
+<path d="M60 600 405 395h190L940 600" fill="none" stroke="#95a58a" stroke-opacity=".22" stroke-width="4"/>
+<path d="M350 600 460 395M650 600 540 395" stroke="#a0ab90" stroke-opacity=".15" stroke-width="3"/>
+<path d="M0 454q90-30 170 0t165 0q130-35 260 0t235 0q95-28 170 0" fill="none" stroke="#c1d0a6" stroke-opacity=".15" stroke-width="6"/>
+<g fill="url(#tube)"><ellipse cx="500" cy="110" rx="340" ry="195"/><ellipse cx="142" cy="170" rx="180" ry="160"/><ellipse cx="858" cy="170" rx="180" ry="160"/></g>
+<g><rect x="370" y="38" width="260" height="13" rx="4" fill="#cdd7b0"/><rect x="350" y="35" width="300" height="32" fill="#d5efb7" opacity=".08"/><path d="M375 51v24M625 51v24" stroke="#b1bc9a" stroke-width="5"/></g>
+<g fill="#a5bb8b"><circle cx="22" cy="210" r="4"/><circle cx="978" cy="210" r="4"/><circle cx="500" cy="84" r="4"/></g>
+<rect width="1000" height="600" fill="#040806" opacity=".2"/><rect x="7" y="7" width="986" height="586" fill="none" stroke="#c3cdb3" stroke-opacity=".2" stroke-width="2"/>
+</svg>
