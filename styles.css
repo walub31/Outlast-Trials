@@ -659,3 +659,24 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .online-fighter-preview small{color:#a7b69d;font-size:7px;letter-spacing:1px}
 .online-fighter-picker .field-label{margin-top:9px}
 .online-fighter-picker select{appearance:auto;-webkit-appearance:menulist}
+
+/* 0.8.0 — Outlast Trials style rotating timing wheel */
+.timing-card{margin-top:11px;border:1px solid #6b805c;background:linear-gradient(145deg,#1b2a1e,#0b120d);padding:13px;display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px 10px;align-items:center;box-shadow:0 7px 18px #0008}
+.timing-copy h3{font:800 24px/.95 var(--display);margin:6px 0 5px}
+.timing-copy p{font-size:8px;line-height:1.5;color:#abb8a2;margin:0}
+.dial-wrap{display:grid;place-items:center}
+.dial{width:112px;height:112px;border-radius:50%;border:5px solid #526448;position:relative;background:conic-gradient(from 0deg,#202c22 0deg 34deg,#73945b 34deg 58deg,#202c22 58deg 119deg,#b7352d 119deg 134deg,#202c22 134deg 211deg,#f1ead6 211deg 219deg,#202c22 219deg 300deg,#73945b 300deg 320deg,#202c22 320deg 360deg);box-shadow:inset 0 0 0 5px #090e0a,0 0 18px #0009,0 0 12px #91b17a22}
+.dial:before{content:'';position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,transparent 55%,#090e0a 58%,#090e0a 65%,transparent 68%)}
+.dial:after{content:'';position:absolute;inset:18px;border:1px dashed #9cab8877;border-radius:50%}
+.dial-center{position:absolute;inset:35px;border-radius:50%;background:radial-gradient(circle,#334331,#101811);border:1px solid #93a77f;display:grid;place-items:center;z-index:3;text-align:center}
+.dial-center span{font-size:6px;line-height:1.4;letter-spacing:1px;color:#d3e2c6}
+.dial-needle{position:absolute;z-index:4;left:calc(50% - 1px);top:8px;width:2px;height:43px;background:#f1f3df;transform-origin:1px 48px;transform:rotate(0deg);box-shadow:0 0 6px #dff3cb}
+.dial-needle:after{content:'';position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:#d6e9b5;box-shadow:0 0 8px #c7f09c}
+.combo-readout{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:7px;border-top:1px solid #41513e;font:7px var(--mono);letter-spacing:1px;color:#9dad94}
+.combo-readout strong{font:800 16px var(--display);color:#e2edda}
+.combo-readout span:last-child{margin-left:auto;color:#c4d5b6}
+.timing-card .tap-button{grid-column:1/-1;width:100%;min-height:55px;border:1px solid #a7c38f;background:linear-gradient(90deg,#4a6641,#2d4a32);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font:700 23px var(--display);letter-spacing:1px;box-shadow:inset 0 1px #fff2;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.timing-card .tap-button:active{background:linear-gradient(90deg,#789363,#3d6542);transform:scale(.99)}
+.timing-card .tap-button small{font:7px var(--mono);letter-spacing:1.2px;color:#d4e2c9}
+.timing-card .round-feedback{grid-column:1/-1;text-align:center;color:#bdcfae;font-size:8px;letter-spacing:1.1px;min-height:14px}
+@media(max-width:370px){.timing-card{grid-template-columns:minmax(0,1fr) 104px;padding:10px;gap:7px}.dial{width:100px;height:100px}.dial-needle{height:38px;transform-origin:1px 43px}.dial-center{inset:31px}}
