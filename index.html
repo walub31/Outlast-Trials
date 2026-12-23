@@ -7,10 +7,10 @@
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=0.5.8"></head>
+<link rel="stylesheet" href="./styles.css?v=0.5.9"></head>
 <body><div id="orientationLock" class="orientation-lock" role="status" aria-live="polite"><div class="orientation-symbol">↻</div><strong>PORTRAIT MODE ONLY</strong><span>ROTATE YOUR DEVICE TO CONTINUE</span></div><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grain"></div>
 <div class="app-shell">
-<header class="topbar"><div class="brand-lockup"><div class="brand-mark"><span></span><i></i></div><div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">SLEEP ROOM <b>·</b> RECREATION</div></div></div><div class="top-meta"><span class="live-dot"></span><span id="connectionLabel">FACILITY ONLINE</span><span class="version" id="versionLabel">v0.5.8</span></div></header>
+<header class="topbar"><div class="brand-lockup"><div class="brand-mark"><span></span><i></i></div><div><div class="brand-kicker">MURKOFF CORPORATION</div><div class="brand-name">SLEEP ROOM <b>·</b> RECREATION</div></div></div><div class="top-meta"><span class="live-dot"></span><span id="connectionLabel">FACILITY ONLINE</span><span class="version" id="versionLabel">v0.5.9</span></div></header>
 <main id="app">
 <section id="homeScreen" class="screen home-screen">
  <div class="main-menu-stage">
@@ -29,7 +29,7 @@
   </nav>
   <footer class="main-menu-footer">
    <div class="main-menu-footer-meta">
-    <span class="menu-version" id="menuVersionLabel">v0.5.8</span>
+    <span class="menu-version" id="menuVersionLabel">v0.5.9</span>
     <span class="menu-copyright">© 2026 OUTLAST TRIALS · UNOFFICIAL FAN PROJECT</span>
    </div>
   </footer>
@@ -91,14 +91,17 @@
 <div id="roundFeedback" class="round-feedback" aria-live="polite">THE MATCH IS LIVE · KEEP THE PRESSURE.</div></div><p class="small-print match-footnote">MURKOFF RECREATION DEPT. · SUBJECT PERFORMANCE RECORDED</p></section>
 <section id="resultScreen" class="screen result-screen hidden"><div class="result-stamp" id="resultStamp">SUBJECT REPORT</div><span class="micro-label">MATCH COMPLETE / FILE CLOSED</span><h1 id="resultTitle">YOU<br><em>WIN.</em></h1><p id="resultDescription" class="result-description"></p>
 <div class="result-stats"><div><span>YOUR POINTS</span><strong id="finalPlayerScore">0</strong></div><div><span>RIVAL</span><strong id="finalEnemyScore">0</strong></div><div><span>TOTAL WINS</span><strong id="winsCount">0</strong></div></div><button id="rematchButton" class="primary-button"><span>REMATCH</span><b>↗</b></button><button id="chooseAgainButton" class="text-button">CHANGE CHARACTER</button><p class="small-print">NO SUBJECTS WERE RELEASED DURING THIS ACTIVITY.</p></section>
-</main><footer class="footer"><span>© MURKOFF RECREATION DEPT. · FAN PROJECT</span><span id="footerVersion">VERSION 0.5.8</span></footer></div>
+</main><footer class="footer"><span>© MURKOFF RECREATION DEPT. · FAN PROJECT</span><span id="footerVersion">VERSION 0.5.9</span></footer></div>
 <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
  <div class="modal-card settings-card">
   <span class="micro-label">MURKOFF RECREATION SYSTEM</span>
   <h2 id="settingsTitle">SETTINGS</h2>
-  <p>Adjust visual effects for this device. Game progress and character selection are kept separately.</p>
+  <div class="version-check-panel" aria-live="polite">
+   <div class="version-check-row"><span>INSTALLED VERSION</span><strong id="installedVersionValue">0.5.9</strong></div>
+   <div class="version-check-row"><span>LATEST VERSION</span><strong id="latestVersionValue">CHECKING...</strong></div>
+   <p id="updateCheckStatus" class="update-check-status">CHECKING FOR UPDATES...</p>
+  </div>
   <button id="checkUpdatesButton" class="settings-toggle update-check-setting" type="button"><span><strong>CHECK FOR UPDATES</strong><small>Check for the latest version.</small></span><b aria-hidden="true">↻</b></button>
-  <p id="updateCheckStatus" class="update-check-status" aria-live="polite"></p>
   <button id="reducedMotionButton" class="settings-toggle" type="button" aria-pressed="false"><span><strong>REDUCED MOTION</strong><small>Disable screen shake and ambient movement.</small></span><b id="motionStatus">OFF</b></button>
   <div class="legal-notice" id="copyrightNotice">
    <span class="micro-label">FAN PROJECT</span>
@@ -108,4 +111,4 @@
  </div>
 </div>
 <div id="updateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><div class="modal-card"><span class="micro-label">MURKOFF SYSTEM NOTICE</span><h2 id="updateTitle">UPDATE AVAILABLE</h2><p id="updateMessage">A new version is available.</p><div class="modal-actions"><button id="laterUpdateButton" class="outline-button">LATER</button><button id="applyUpdateButton" class="primary-button compact-button">UPDATE NOW</button></div></div></div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="./game.js?v=0.5.8"></script><script src="./update-manager.js?v=0.5.8"></script></body></html>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><script src="./game.js?v=0.5.9"></script><script src="./update-manager.js?v=0.5.9"></script></body></html>
