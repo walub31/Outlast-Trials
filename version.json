@@ -1,8 +1,16 @@
 {
-  "version": "0.6.2",
+  "version": "0.6.3",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-23",
   "changelog": [
+    {
+      "version": "0.6.3",
+      "date": "2026-12-23",
+      "changes": [
+        "Removed the TM symbol from the OUTLAST TRIALS wordmark and app title",
+        "Kept the ARM WRESTLING title treatment and all existing menu visuals unchanged"
+      ]
+    },
     {
       "version": "0.6.2",
       "date": "2026-12-23",

@@ -2,7 +2,7 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.6.2  
+**Version:** 0.6.3  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
@@ -37,7 +37,8 @@ This GitHub Pages app does not have a central backend or public matchmaking serv
 JavaScript syntax, menu button references, screen IDs, version alignment, portrait manifest setting and cached local asset paths are checked statically. Device-level visual testing on iOS Safari and Android Chrome is still required.
 
 ## Version history
-### 0.6.2
+### 0.6.3
+- Removed the TM symbol from the OUTLAST TRIALS wordmark and app title.
 - Added a subtle dried-blood treatment to the ARM WRESTLING title plate while keeping the text readable.
 - Added the centered divider, version and fan-project copyright footer to Settings, matching the supplied reference.
 - Simplified Settings to one compact Check for Updates row with the current version and live status; removed the duplicate version panel.
