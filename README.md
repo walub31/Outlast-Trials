@@ -2,7 +2,7 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.7.0  
+**Version:** 0.8.0  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
@@ -37,6 +37,11 @@ This GitHub Pages app does not have a central backend or public matchmaking serv
 JavaScript syntax, menu button references, screen IDs, version alignment, portrait manifest setting and cached local asset paths are checked statically. Device-level visual testing on iOS Safari and Android Chrome is still required.
 
 ## Version history
+### 0.8.0
+- Replaced continuous button holding with an Outlast Trials-inspired rotating timing wheel and colored skill-check zones.
+- Accurate presses build combo and pressure; red/white zones award stronger hits, pointer speed increases with combo, and misses reset combo.
+- Solo opponents counter with timed automatic hits; multiplayer exchanges hit results through WebRTC.
+
 ### 0.7.0
 - Main menu now contains Play, Multiplayer and Settings; the standalone Characters button has been removed.
 - Play now opens a Prime Asset opponent picker and starts a solo match as the Reagent against the selected Outlast Trials subject.
