@@ -2,7 +2,7 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Room.
 
-**Version:** 0.8.0  
+**Version:** 0.8.1  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
@@ -12,17 +12,17 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff Sleep Ro
 - Portrait title screen based on the supplied reference.
 - Original gritty arm-wrestling artwork fills the screen.
 - OUTLAST TRIALS branding at upper left and MURKOFF CORPORATION at upper right.
-- Three simple menu entries: Play, Multiplayer and Settings. The standalone Characters entry has been removed.
-- Centered vertical title and four central menu buttons, with version and a short fan-project notice in the footer.
+- Three simple menu entries: Singleplayer, Multiplayer and Settings. Singleplayer opens the opponent picker directly; Multiplayer opens the room setup directly.
+- Centered vertical title and three central menu buttons, with version and a short fan-project notice in the footer.
 - High-resolution portrait main-menu artwork; no pinch-to-zoom; portrait only.
 - Settings contains the update check, reduced-motion control and short fan-project notice.
 
 ## Game modes
-- Solo Therapy: choose one of six Prime Assets from Play, then arm-wrestle as the Reagent against that opponent.
+- Solo Therapy: choose one of six Prime Assets from Singleplayer, then arm-wrestle as the Reagent against that opponent.
 - Online Duel: choose a fighter in Multiplayer, then create a room or join by code for a direct 1v1 WebRTC match.
 
 ## Controls
-Press and hold PUSH to drive the arm, or tap repeatedly for quick force impulses. The opponent applies counter-pressure. The struggle ends immediately when one side is pinned.
+Watch the rotating pointer and press when it enters a colored target zone. Accurate timing builds a combo and applies pressure; missing a zone resets the combo.
 
 ## Online connection
 This GitHub Pages app does not have a central backend or public matchmaking server. Players exchange a WebRTC offer/answer room code manually. Gameplay data is sent over a peer-to-peer data channel. Some networks may require a TURN relay.
@@ -37,6 +37,10 @@ This GitHub Pages app does not have a central backend or public matchmaking serv
 JavaScript syntax, menu button references, screen IDs, version alignment, portrait manifest setting and cached local asset paths are checked statically. Device-level visual testing on iOS Safari and Android Chrome is still required.
 
 ## Version history
+### 0.8.1
+- Renamed Play to Singleplayer so Singleplayer and Multiplayer are separate, direct choices in the main menu.
+- Both entries retain their existing dedicated setup screens; Settings remains a separate menu option.
+
 ### 0.8.0
 - Replaced continuous button holding with an Outlast Trials-inspired rotating timing wheel and colored skill-check zones.
 - Accurate presses build combo and pressure; red/white zones award stronger hits, pointer speed increases with combo, and misses reset combo.
