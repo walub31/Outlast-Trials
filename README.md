@@ -2,13 +2,13 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreation room.
 
-**Version:** 0.13.0  
+**Version:** 0.13.1  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
 **Audio:** Disabled — no sound playback is implemented.
 
-## Visual direction — 0.13.0
+## Visual direction — 0.13.1
 - Retains the male/female Reagent portraits from the supplied reference.
 - Removes the decorative CRT/vent icon from the selection screens.
 - Fixes the six-digit room-code display with six equal-width cells.
@@ -51,6 +51,9 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scoring logic, solo bot-counter logic, multiplayer drive-message validation, asset paths, version alignment and service-worker asset references are checked statically/simulated. A real iPhone test and two-device multiplayer test are still required.
 
 ## Version history
+### 0.13.1
+- Added the Last Move status row required by the revised match UI.
+
 ### 0.13.0
 - Fixed six-digit room code stacking in Multiplayer.
 - Removed the CRT/vent decoration from Reagent selection screens.
