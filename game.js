@@ -1,11 +1,11 @@
 (() => {
 'use strict';
-const VERSION='0.9.0';
+const VERSION='0.10.0';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
- male:{label:'MALE REAGENT',short:'MALE',portrait:'./assets/characters/reagent.svg'},
- female:{label:'FEMALE REAGENT',short:'FEMALE',portrait:'./assets/characters/reagent-female.svg'}
+ male:{label:'MALE REAGENT',short:'MALE',portrait:'./assets/reagent-male.webp'},
+ female:{label:'FEMALE REAGENT',short:'FEMALE',portrait:'./assets/reagent-female.webp'}
 };
 const DIFFICULTY={
  easy:{label:'EASY',pointerSpeed:178,aiInterval:1480,aiJitter:260,accuracy:.55,minDamage:4,maxDamage:7,description:'RELAXED TRAINING · The rival leaves more openings and gives you time to read the pointer.'},
@@ -41,21 +41,13 @@ function toast(message){
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2400);
 }
 function applyGender(){
- const appearance=currentAppearance();
- $('soloReagentPortrait').src=appearance.portrait;
- $('soloReagentPortrait').alt=appearance.label;
- $('soloGenderText').textContent=appearance.label;
- $('onlineFighterPortrait').src=appearance.portrait;
- $('onlineFighterPortrait').alt=appearance.label;
- $('onlineFighterName').textContent='REAGENT';
- $('onlineFighterRole').textContent=appearance.short+' · STANDARD ISSUE';
- document.querySelectorAll('.gender-choice').forEach(button=>{
+ document.querySelectorAll('.reagent-choice').forEach(button=>{
   const selected=button.dataset.gender===state.gender;
   button.classList.toggle('active',selected);
   button.setAttribute('aria-pressed',String(selected));
  });
  save();
- if(state.online?.connected)send({type:'hello',id:state.online.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT-01',gender:state.gender});
+ if(state.online?.connected)sendHello();
 }
 function setDifficulty(level){
  if(!DIFFICULTY[level])return;
@@ -75,16 +67,25 @@ function applyMenuSettings(){
  $('motionStatus').textContent=menuSettings.reducedMotion?'ON':'OFF';
 }
 function stopLoop(){state.running=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=null;}
+function resetRoomUI(){
+ $('roomActions').classList.remove('hidden');
+ $('hostRoomPanel').classList.add('hidden');
+ $('joinRoomPanel').classList.add('hidden');
+ $('opponentReady').classList.add('hidden');
+ $('onlineStartButton').classList.add('hidden');
+ $('roomCodeValue').textContent='------';
+ $('roomCodeInput').value='';
+ $('createRoomButton').disabled=false;
+ $('joinRoomButton').disabled=false;
+}
 function closePeer(){
  stopLoop();
- if(state.online?.pc){try{state.online.dc?.close();state.online.pc.close();}catch(_){}}
+ const current=state.online;
+ if(current?.dc){try{current.dc.close();}catch(_){}}
+ if(current?.peer){try{current.peer.destroy();}catch(_){}}
  state.online=null;state.remote=null;
- $('createRoomButton').disabled=false;$('prepareAnswerButton').disabled=false;
- $('onlineStartButton').classList.add('hidden');$('hostStep').classList.add('hidden');
- $('guestStep').classList.add('hidden');$('answerBlock').classList.add('hidden');
- ['offerCodeOutput','answerCodeInput','offerCodeInput','answerCodeOutput'].forEach(id=>$(id).value='');
- $('connectionLabel').textContent='FACILITY ONLINE';
- status('Not connected.');
+ resetRoomUI();
+ status('Choose CREATE ROOM or JOIN ROOM.');
 }
 function localArmProgress(){return state.mode==='online'&&state.online?.role==='guest'?-state.armProgress:state.armProgress;}
 function updateScores(){
@@ -118,7 +119,7 @@ const HIT_ZONES=[
  {start:300,end:320,points:6,label:'GOOD'}
 ];
 function currentNeedleAngle(now){
- const config=DIFFICULTY[state.difficulty]||DIFFICULTY.normal;
+ const config=state.mode==='online'?DIFFICULTY.normal:(DIFFICULTY[state.difficulty]||DIFFICULTY.normal);
  const speed=config.pointerSpeed+Math.min(state.combo,8)*4;
  return (Math.max(0,now-state.matchStartedAt)*speed/1000)%360;
 }
@@ -241,117 +242,101 @@ function finishArmFight(localWon,broadcast=true){
  if(state.mode==='solo')state.armProgress=localWon?100:-100;
  updateArmVisual();finishResult(state.mode==='online',localWon);
 }
-function encode(value){
- const bytes=new TextEncoder().encode(JSON.stringify(value));let binary='';
- bytes.forEach(byte=>binary+=String.fromCharCode(byte));return btoa(binary);
-}
-function decode(value){
- const binary=atob(value.trim().replace(/\s/g,'')),bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
- return JSON.parse(new TextDecoder().decode(bytes));
-}
-function waitIce(pc){
- return new Promise(resolve=>{
-  if(pc.iceGatheringState==='complete')return resolve();
-  let done=false;
-  const finish=()=>{if(done)return;done=true;pc.removeEventListener('icegatheringstatechange',check);resolve();};
-  const check=()=>{if(pc.iceGatheringState==='complete')finish();};
-  pc.addEventListener('icegatheringstatechange',check);setTimeout(finish,12000);
- });
-}
 function status(message){$('onlineStatus').textContent=message;}
-function sendHello(){
- send({type:'hello',id:state.online?.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT-01',gender:state.gender});
+function makeRoomCode(){
+ const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ let code='';
+ for(let i=0;i<6;i++)code+=alphabet[Math.floor(Math.random()*alphabet.length)];
+ return code;
 }
-function wire(dc){
- const opened=()=>{
-  if(!state.online)return;
-  state.online.connected=true;sendHello();
-  status('Connected. Waiting for the other Reagent …');
-  $('connectionLabel').textContent='P2P CONNECTED';
- };
- dc.onopen=opened;
- dc.onclose=()=>{status('Connection closed.');$('connectionLabel').textContent='FACILITY ONLINE';};
- dc.onerror=()=>status('Connection error. Check the room code.');
- dc.onmessage=event=>{let message;try{message=JSON.parse(event.data);}catch(_){return;}peerMessage(message);};
- if(dc.readyState==='open')opened();
+function sendHello(){send({type:'hello',id:state.online?.localId,name:$('playerName').value.trim().slice(0,18)||'REAGENT-01',gender:state.gender});}
+function wire(connection){
+ const opened=()=>{if(!state.online)return;state.online.connected=true;sendHello();status('CONNECTED · WAITING FOR YOUR OPPONENT');};
+ connection.on('open',opened);
+ connection.on('data',payload=>{
+  let message=payload;
+  if(typeof payload==='string'){try{message=JSON.parse(payload);}catch(_){return;}}
+  peerMessage(message);
+ });
+ connection.on('close',()=>{if(state.online)status('CONNECTION CLOSED · CREATE A NEW ROOM');});
+ connection.on('error',error=>{console.warn('PeerJS connection error.',error);status('CONNECTION ERROR · CHECK YOUR CODE AND TRY AGAIN');});
+ if(connection.open)opened();
 }
-function createPeer(role){
- if(!window.RTCPeerConnection)throw new Error('WebRTC is not supported by this browser.');
- stopLoop();
- if(state.online?.pc){try{state.online.dc?.close();state.online.pc.close();}catch(_){}}
- state.online=null;state.remote=null;$('connectionLabel').textContent='FACILITY ONLINE';
- const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
- state.online={role,pc,dc:null,connected:false,remote:null,localId:role==='host'?'A':'B'};
- pc.onconnectionstatechange=()=>{
-  if(['failed','disconnected'].includes(pc.connectionState))status('Connection interrupted. Create a new room code and try again.');
- };
- if(role==='host'){
-  const dc=pc.createDataChannel('murkoff-reagent-duel',{ordered:true});state.online.dc=dc;wire(dc);
- }else pc.ondatachannel=event=>{state.online.dc=event.channel;wire(event.channel);};
- return pc;
+function attachPeer(role,code){
+ if(typeof window.Peer!=='function')throw new Error('MULTIPLAYER SERVICE UNAVAILABLE · CHECK YOUR INTERNET CONNECTION');
+ const peer=role==='host'?new window.Peer('MURKOFF-'+code,{debug:0}):new window.Peer(undefined,{debug:0});
+ state.online={role,peer,dc:null,connected:false,remote:null,localId:'',roomCode:code};
+ peer.on('open',id=>{
+  if(!state.online||state.online.peer!==peer)return;
+  state.online.localId=id;
+  if(role==='host'){ $('roomCodeValue').textContent=code;status('ROOM READY · SHARE THE CODE WITH YOUR FRIEND'); }
+  else{ status('LOOKING FOR ROOM · PLEASE WAIT');const connection=peer.connect('MURKOFF-'+code,{reliable:true,serialization:'json'});state.online.dc=connection;wire(connection); }
+ });
+ if(role==='host')peer.on('connection',connection=>{
+  if(!state.online||state.online.peer!==peer)return;
+  if(state.online.dc?.open){connection.close();return;}
+  state.online.dc=connection;wire(connection);
+ });
+ peer.on('error',error=>{
+  console.warn('PeerJS room error.',error);
+  if(error?.type==='unavailable-id')status('ROOM CODE ALREADY IN USE · CANCEL AND CREATE A NEW ROOM');
+  else if(error?.type==='peer-unavailable')status('ROOM NOT FOUND · CHECK THE SIX-CHARACTER CODE');
+  else if(error?.type==='network'||error?.type==='server-error')status('CONNECTION SERVICE UNAVAILABLE · TRY AGAIN');
+  else status('CONNECTION ERROR · TRY AGAIN');
+ });
+ peer.on('disconnected',()=>status('SIGNAL SERVICE INTERRUPTED · RECONNECTING…'));
 }
-async function createRoom(){
- try{
-  $('createRoomButton').disabled=true;status('Creating direct room …');
-  const pc=createPeer('host'),offer=await pc.createOffer();
-  await pc.setLocalDescription(offer);await waitIce(pc);
-  $('offerCodeOutput').value=encode(pc.localDescription);
-  $('hostStep').classList.remove('hidden');$('guestStep').classList.add('hidden');
-  status('Room created. Send the code to your opponent.');
- }catch(error){status(error.message||'Could not create room.');$('createRoomButton').disabled=false;}
+function createRoom(){
+ closePeer();const code=makeRoomCode();
+ $('roomActions').classList.add('hidden');$('hostRoomPanel').classList.remove('hidden');$('joinRoomPanel').classList.add('hidden');
+ $('roomCodeValue').textContent=code;status('CREATING PRIVATE ROOM…');
+ try{attachPeer('host',code);}
+ catch(error){status(error.message||'COULD NOT CREATE ROOM');$('roomActions').classList.remove('hidden');$('hostRoomPanel').classList.add('hidden');}
 }
-async function prepareJoin(){
- try{
-  $('prepareAnswerButton').disabled=true;status('Joining room …');
-  const pc=createPeer('guest');
-  await pc.setRemoteDescription(decode($('offerCodeInput').value));
-  const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await waitIce(pc);
-  $('answerCodeOutput').value=encode(pc.localDescription);
-  $('answerBlock').classList.remove('hidden');status('Answer code created. Send it back to the host.');
- }catch(error){status('Invalid room code or connection failed: '+(error.message||''));$('prepareAnswerButton').disabled=false;}
+function showJoinRoom(){
+ closePeer();$('roomActions').classList.add('hidden');$('joinRoomPanel').classList.remove('hidden');$('roomCodeInput').focus();
+ status('ENTER YOUR FRIEND’S SIX-CHARACTER CODE');
 }
-async function connectHost(){
- try{
-  if(!state.online||state.online.role!=='host')throw new Error('No active host room.');
-  await state.online.pc.setRemoteDescription(decode($('answerCodeInput').value));
-  status('Answer accepted. Connecting …');
- }catch(error){status('Invalid answer code: '+(error.message||''));}
+function joinRoom(){
+ const code=$('roomCodeInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);$('roomCodeInput').value=code;
+ if(code.length!==6){status('ENTER ALL SIX CHARACTERS OF THE ROOM CODE');return;}
+ closePeer();$('roomActions').classList.add('hidden');$('joinRoomPanel').classList.remove('hidden');$('joinRoomButton').disabled=true;status('CONNECTING TO ROOM…');
+ try{attachPeer('guest',code);}
+ catch(error){status(error.message||'COULD NOT JOIN ROOM');$('joinRoomButton').disabled=false;}
 }
+function cancelRoom(){closePeer();}
+function cancelJoin(){closePeer();}
+function copyRoomCode(){const value=$('roomCodeValue').textContent;if(value&&value!=='------')copy(value);}
 function maybeStartReady(){
  if(!state.online?.connected||!state.online.remote)return;
+ const remote=state.online.remote;
+ $('onlineOpponentPortrait').src=(GENDERS[remote.gender]||GENDERS.male).portrait;
+ $('onlineOpponentPortrait').alt=remote.name;$('onlineOpponentName').textContent=remote.name;
+ $('opponentReady').classList.remove('hidden');
  if(state.online.role==='host'){
-  $('onlineStartButton').classList.remove('hidden');
-  status('Opponent connected: '+state.online.remote.name+'. Start the duel when ready.');
+  $('onlineStartButton').classList.remove('hidden');$('onlineOpponentStatus').textContent='CONNECTED · READY TO PLAY';status('OPPONENT CONNECTED · START THE DUEL');
  }else{
-  $('onlineStartButton').classList.add('hidden');
-  status('Connected to '+state.online.remote.name+'. Waiting for the host.');
+  $('onlineStartButton').classList.add('hidden');$('onlineOpponentStatus').textContent='CONNECTED · WAITING FOR HOST';status('CONNECTED · WAITING FOR THE HOST TO START');
  }
 }
-function send(message){
- if(state.online?.dc?.readyState==='open')state.online.dc.send(JSON.stringify(message));
-}
+function send(message){if(state.online?.dc?.open)state.online.dc.send(message);}
 function peerMessage(message){
- if(!state.online)return;
+ if(!state.online||!message||typeof message!=='object')return;
  if(message.type==='hello'){
   if(message.id===state.online.localId)return;
   if(!['male','female'].includes(message.gender))return;
-  state.online.remote={id:message.id,name:String(message.name||'REAGENT').slice(0,18),gender:message.gender};
-  maybeStartReady();return;
+  state.online.remote={id:message.id,name:String(message.name||'REAGENT').slice(0,18),gender:message.gender};maybeStartReady();return;
  }
  if(message.type==='beginMatch'&&state.online.role==='guest'){showOnlineMatch(false);return;}
  if(message.type==='skillHit'&&state.online.role==='host'){
-  const points=clamp(Number(message.points)||0,0,30);
-  state.armProgress=clamp(state.armProgress-points,-100,100);
+  const points=clamp(Number(message.points)||0,0,30);state.armProgress=clamp(state.armProgress-points,-100,100);
   send({type:'armState',progress:state.armProgress});updateArmVisual();return;
  }
  if(message.type==='armState'&&state.online.role==='guest'){
-  if(Number.isFinite(message.progress)){state.armProgress=clamp(message.progress,-100,100);updateArmVisual();}
-  return;
+  if(Number.isFinite(message.progress)){state.armProgress=clamp(message.progress,-100,100);updateArmVisual();}return;
  }
  if(message.type==='matchEnd'){
-  const localWon=message.winner===state.online.role;
-  state.armProgress=message.winner==='host'?100:-100;
-  finishArmFight(localWon,false);return;
+  const localWon=message.winner===state.online.role;state.armProgress=message.winner==='host'?100:-100;finishArmFight(localWon,false);return;
  }
 }
 function showOnlineMatch(notifyGuest=true){
@@ -379,7 +364,7 @@ function fallbackCopy(value){
 
 $('startButton').addEventListener('click',()=>{applyGender();setDifficulty(state.difficulty);showScreen('charactersScreen');});
 $('onlineMenuButton').addEventListener('click',()=>{applyGender();showScreen('multiplayerScreen');});
-document.querySelectorAll('.gender-choice').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.gender==='male'||button.dataset.gender==='female'){state.gender=button.dataset.gender;applyGender();}}));
+document.querySelectorAll('.reagent-choice').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.gender==='male'||button.dataset.gender==='female'){state.gender=button.dataset.gender;applyGender();}}));
 document.querySelectorAll('.difficulty-choice').forEach(button=>button.addEventListener('click',()=>setDifficulty(button.dataset.difficulty)));
 $('settingsMenuButton').addEventListener('click',()=>{$('settingsModal').classList.remove('hidden');});
 $('settingsCloseButton').addEventListener('click',()=>{$('settingsModal').classList.add('hidden');});
@@ -412,13 +397,17 @@ $('chooseAgainButton').addEventListener('click',()=>{
 });
 $('playerName').addEventListener('change',()=>{if(state.online?.connected)sendHello();});
 $('createRoomButton').addEventListener('click',createRoom);
-$('showJoinButton').addEventListener('click',()=>{$('guestStep').classList.remove('hidden');$('hostStep').classList.add('hidden');});
-$('prepareAnswerButton').addEventListener('click',prepareJoin);
-$('connectHostButton').addEventListener('click',connectHost);
+$('showJoinButton').addEventListener('click',showJoinRoom);
+$('joinRoomButton').addEventListener('click',joinRoom);
+$('cancelRoomButton').addEventListener('click',cancelRoom);
+$('cancelJoinButton').addEventListener('click',cancelJoin);
+$('copyRoomButton').addEventListener('click',copyRoomCode);
+$('roomCodeInput').addEventListener('input',()=>{
+ const input=$('roomCodeInput');
+ input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+});
+$('roomCodeInput').addEventListener('keydown',event=>{if(event.key==='Enter')joinRoom();});
 $('onlineStartButton').addEventListener('click',()=>{if(state.online?.role==='host'&&state.online.remote)showOnlineMatch();});
-$('copyOfferButton').addEventListener('click',()=>copy($('offerCodeOutput').value));
-$('copyAnswerButton').addEventListener('click',()=>copy($('answerCodeOutput').value));
-
 document.addEventListener('visibilitychange',()=>{
  if(state.mode==='solo'&&document.hidden&&state.running){stopLoop();state.paused=true;$('timingHint').textContent='SESSION PAUSED · RETURN TO CONTINUE.';}
  else if(state.mode==='solo'&&!document.hidden&&state.paused&&!state.resolved){state.paused=false;startArmLoop();}
