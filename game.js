@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.26';
+const VERSION='0.13.27';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -1168,5 +1168,10 @@ async function loadMenuArtwork(){
   preview.src=objectUrl;
  }catch(error){console.warn('High-resolution menu artwork could not be loaded.',error);}
 }
+// Global anti-selection guard: prevent text highlighting, native selection handles,
+// long-press context menus and dragging anywhere in the game. Inputs remain typeable.
+document.addEventListener('selectstart',event=>event.preventDefault(),{capture:true});
+document.addEventListener('contextmenu',event=>event.preventDefault(),{capture:true});
+document.addEventListener('dragstart',event=>event.preventDefault(),{capture:true});
 loadMenuArtwork();
 })();

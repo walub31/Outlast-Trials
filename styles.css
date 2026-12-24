@@ -1702,3 +1702,9 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 /* 0.13.26 — decorative name-field labels are not selectable; the input remains editable. */
 .player-name-field,.player-name-field .callsign-label,.player-name-field .callsign-label *,.player-name-field .callsign-hint{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .player-name-field .callsign-field{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+
+/* 0.13.27 — disable text selection and native touch callouts throughout the entire game. */
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+html,body{-webkit-user-select:none!important;user-select:none!important;overscroll-behavior:contain}
+img,svg,video,canvas{-webkit-user-drag:none;user-drag:none}

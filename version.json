@@ -1,8 +1,17 @@
 {
-  "version": "0.13.26",
+  "version": "0.13.27",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.27",
+      "date": "2026-12-24",
+      "changes": [
+        "Disabled text selection globally across the entire game, including game screens, status labels, buttons, images and player-name decorations.",
+        "Disabled native iOS touch callouts, selection handles, context menus and dragging within the game interface.",
+        "Kept all text inputs typeable; only text selection/highlighting is disabled."
+      ]
+    },
     {
       "version": "0.13.26",
       "date": "2026-12-24",
