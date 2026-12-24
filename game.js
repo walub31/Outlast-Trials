@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.17';
+const VERSION='0.13.18';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -777,7 +777,7 @@ function peerMessage(message){
  if(!state.online||!message||typeof message!=='object')return;
  if(message.type==='hello'){
   if(message.id===state.online.localId)return;
-  if(message.protocol!==1||!['male','female'].includes(message.gender))return;
+  if((message.protocol&&message.protocol!==1)||!['male','female'].includes(message.gender))return;
   state.online.remote={id:message.id,name:String(message.name||'REAGENT').slice(0,18),gender:message.gender};maybeStartReady();return;
  }
  if(message.type==='beginMatch'&&state.online.role==='guest'){showOnlineMatch(false);return;}

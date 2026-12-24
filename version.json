@@ -1,8 +1,15 @@
 {
-  "version": "0.13.17",
+  "version": "0.13.18",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.18",
+      "date": "2026-12-24",
+      "changes": [
+        "Kept the multiplayer hello handshake backward-compatible with earlier cached app versions while retaining the current protocol marker for updated clients."
+      ]
+    },
     {
       "version": "0.13.17",
       "date": "2026-12-24",
