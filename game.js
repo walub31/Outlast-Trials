@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.23';
+const VERSION='0.13.24';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -27,7 +27,6 @@ try{
  if(saved.gender==='male'||saved.gender==='female')state.gender=saved.gender;
  if(DIFFICULTY[saved.difficulty])state.difficulty=saved.difficulty;
 }catch(_){}
-let roomSetupToken=0;
 const showScreen=id=>screens.forEach(screen=>$(screen).classList.toggle('hidden',screen!==id));
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -116,7 +115,6 @@ function clearPeerTimers(current){
  });
 }
 function closePeer(){
- roomSetupToken++;
  stopLoop();
  const current=state.online;
  clearPeerTimers(current);
@@ -566,12 +564,7 @@ function renderLobby(){
   $('onlineStartButton').disabled=true;
   $('onlineStartButton').querySelector('span').textContent='WAITING FOR HOST';
  }
- if(current.turnConfigured&&current.turnExpiresAt){
-  const minutes=Math.max(0,Math.floor((current.turnExpiresAt-Date.now())/60000));
-  $('lobbyStatusText').textContent=lobbyMessage+' · RELAY '+minutes+' MIN LEFT';
- }else{
-  $('lobbyStatusText').textContent=lobbyMessage;
- }
+ $('lobbyStatusText').textContent=lobbyMessage;
 }
 function markOnlineReady(){
  const current=state.online;
@@ -594,8 +587,7 @@ function finishRoomJoinFailure(message){
  if(current.connectionRetryTimer){clearTimeout(current.connectionRetryTimer);current.connectionRetryTimer=null;}
  if(current.dc){const old=current.dc;current.dc=null;try{old.close();}catch(_){}}
  renderLobby();
- const relayHint=!current.turnConfigured&&/WEBRTC|DIRECT CONNECTION|ICE|TIMED OUT/i.test(String(current.lastConnectionError||message));
- status(relayHint?message+' · TURN RELAY MAY BE REQUIRED · CHECK SETTINGS':message);
+ status(message);
  $('joinRoomButton').disabled=false;
  $('onlineStartButton').classList.add('hidden');
  $('onlineStartButton').disabled=true;
@@ -769,56 +761,18 @@ function wire(connection){
  },ROOM_CONNECTION_TIMEOUT_MS);
  if(connection.open)opened();
 }
-async function loadIceServerConfiguration(){
- let endpoint='',raw='',expiresAt=0;
- try{
-  endpoint=localStorage.getItem('murkoffTurnCredentialsUrl')||'';
-  raw=localStorage.getItem('murkoffTurnCredentialsJson')||'';
-  expiresAt=Number(localStorage.getItem('murkoffTurnCredentialsExpiresAt'))||0;
- }catch(_){}
- if(raw){
-  if(!expiresAt||Date.now()>=expiresAt){
-   try{
-    localStorage.removeItem('murkoffTurnCredentialsJson');
-    localStorage.removeItem('murkoffTurnCredentialsExpiresAt');
-   }catch(_){}
-   throw new Error('FREE TURN CREDENTIALS EXPIRED · GENERATE AND IMPORT A NEW JSON FILE IN SETTINGS');
-  }
-  let iceServers;
-  try{iceServers=validateTurnIceServers(JSON.parse(raw));}
-  catch(error){throw new Error('SAVED TURN CREDENTIALS INVALID · IMPORT THE JSON FILE AGAIN');}
-  const hasStun=iceServers.some(server=>{
-   const urls=Array.isArray(server?.urls)?server.urls:[server?.urls];
-   return urls.some(url=>typeof url==='string'&&/^stun:/i.test(url));
-  });
-  if(!hasStun)iceServers.unshift({urls:'stun:stun.l.google.com:19302'});
-  return {iceServers,turnConfigured:true,turnExpiresAt:expiresAt};
- }
- if(!endpoint){
-  return {iceServers:[{urls:'stun:stun.l.google.com:19302'}],turnConfigured:false};
- }
- let parsed;
- try{parsed=new URL(endpoint);}catch(_){throw new Error('TURN SETTINGS INVALID · OPEN SETTINGS / NETWORK RELAY');}
- if(parsed.protocol!=='https:')throw new Error('TURN ENDPOINT MUST USE HTTPS');
- const response=await fetch(parsed.href,{method:'GET',cache:'no-store',mode:'cors'});
- if(!response.ok)throw new Error('TURN CREDENTIALS REQUEST FAILED · HTTP '+response.status);
- let payload;
- try{payload=await response.json();}catch(_){throw new Error('TURN SERVICE RETURNED INVALID JSON');}
- const supplied=extractIceServerList(payload);
- const iceServers=validateTurnIceServers(supplied);
- const hasStun=iceServers.some(server=>{
-  const urls=Array.isArray(server?.urls)?server.urls:[server?.urls];
-  return urls.some(url=>typeof url==='string'&&/^stun:/i.test(url));
- });
- if(!hasStun)iceServers.unshift({urls:'stun:stun.l.google.com:19302'});
- return {iceServers,turnConfigured:true};
+function loadIceServerConfiguration(){
+ return {
+  iceServers:[
+   {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+   {urls:'stun:stun.getbaton.io:3478'}
+  ]
+ };
 }
 
-async function attachPeer(role,code,setupToken=roomSetupToken){
+function attachPeer(role,code){
  if(typeof window.Peer!=='function')throw new Error('MULTIPLAYER SERVICE UNAVAILABLE · CHECK YOUR INTERNET CONNECTION');
- status('PREPARING NETWORK ROUTE…');
- const iceConfiguration=await loadIceServerConfiguration();
- if(setupToken!==roomSetupToken)return;
+ const iceConfiguration=loadIceServerConfiguration();
  const peerOptions={
   host:'0.peerjs.com',
   port:443,
@@ -836,8 +790,6 @@ async function attachPeer(role,code,setupToken=roomSetupToken){
   :new window.Peer(undefined,peerOptions);
  state.online={
   role,peer,dc:null,connected:false,connectionPending:false,remote:null,localId:'',roomCode:code,
-  turnConfigured:iceConfiguration.turnConfigured,
-  turnExpiresAt:iceConfiguration.turnExpiresAt||0,
   localReady:false,connectionFailed:false,connectionAttempts:0,
   peerOpenTimer:null,connectionWatchdog:null,connectionRetryTimer:null,reconnectTimer:null
  };
@@ -903,9 +855,7 @@ async function attachPeer(role,code,setupToken=roomSetupToken){
    current.dc=null;
    if(failedConnection){try{failedConnection.close();}catch(_){}}
    renderLobby();
-   status(current.turnConfigured
-    ?'WEBRTC NEGOTIATION FAILED · PLAYER 02 CAN RETRY'
-    :'WEBRTC FAILED · TURN RELAY MAY BE REQUIRED · CHECK SETTINGS');
+   status('WEBRTC NEGOTIATION FAILED · PLAYER 02 CAN RETRY');
    return;
   }
   if(role==='host'&&error?.type==='unavailable-id'){
@@ -951,9 +901,8 @@ async function attachPeer(role,code,setupToken=roomSetupToken){
   },900);
  });
 }
-async function createRoom(){
+function createRoom(){
  closePeer();
- const setupToken=roomSetupToken;
  const code=makeRoomCode();
  $('roomActions').classList.remove('hidden');
  $('hostRoomPanel').classList.remove('hidden');
@@ -964,9 +913,8 @@ async function createRoom(){
  $('onlineStartButton').disabled=true;
  $('onlineStartButton').querySelector('span').textContent='WAITING FOR PLAYER';
  status('CREATING PRIVATE ROOM…');
- try{await attachPeer('host',code,setupToken);}
+ try{attachPeer('host',code);}
  catch(error){
-  if(setupToken!==roomSetupToken)return;
   status(error.message||'COULD NOT CREATE ROOM');
   $('hostRoomPanel').classList.add('hidden');
   $('onlineStartButton').classList.add('hidden');
@@ -983,12 +931,11 @@ function showJoinRoom(){
  $('roomCodeInput').focus();
  status('ENTER YOUR FRIEND\'S SIX-DIGIT CODE');
 }
-async function joinRoom(){
+function joinRoom(){
  const code=$('roomCodeInput').value.replace(/\D/g,'').slice(0,6);
  $('roomCodeInput').value=code;
  if(code.length!==6){status('ENTER ALL SIX DIGITS OF THE ROOM CODE');return;}
  closePeer();
- const setupToken=roomSetupToken;
  $('roomActions').classList.remove('hidden');
  $('hostRoomPanel').classList.add('hidden');
  $('joinRoomPanel').classList.remove('hidden');
@@ -997,9 +944,8 @@ async function joinRoom(){
  $('onlineStartButton').disabled=true;
  $('onlineStartButton').querySelector('span').textContent='CONNECTING…';
  status('CONNECTING TO ROOM…');
- try{await attachPeer('guest',code,setupToken);}
+ try{attachPeer('guest',code);}
  catch(error){
-  if(setupToken!==roomSetupToken)return;
   status(error.message||'COULD NOT JOIN ROOM');
   $('joinRoomButton').disabled=false;
   $('playerName').disabled=false;
@@ -1113,109 +1059,11 @@ $('settingsMenuButton').addEventListener('click',()=>{$('settingsModal').classLi
 $('settingsCloseButton').addEventListener('click',()=>{$('settingsModal').classList.add('hidden');});
 $('settingsModal').addEventListener('click',event=>{if(event.target===$('settingsModal'))$('settingsModal').classList.add('hidden');});
 $('checkUpdatesButton').addEventListener('click',()=>{if(typeof window.checkMurkoffUpdate==='function')window.checkMurkoffUpdate();});
-function loadTurnRelaySettings(){
- let endpoint='',expiresAt=0,raw='';
- try{
-  endpoint=localStorage.getItem('murkoffTurnCredentialsUrl')||'';
-  raw=localStorage.getItem('murkoffTurnCredentialsJson')||'';
-  expiresAt=Number(localStorage.getItem('murkoffTurnCredentialsExpiresAt'))||0;
- }catch(_){}
- $('turnCredentialsUrl').value=endpoint;
- if(raw&&expiresAt>Date.now()){
-  $('turnRelaySummaryStatus').textContent='TEMP RELAY SAVED';
-  $('turnRelayStatus').textContent='NO-ACCOUNT TURN CREDENTIALS SAVED · APPROX. '+Math.max(1,Math.floor((expiresAt-Date.now())/60000))+' MIN LEFT';
- }else if(raw){
-  $('turnRelaySummaryStatus').textContent='EXPIRED';
-  $('turnRelayStatus').textContent='TEMPORARY CREDENTIALS EXPIRED · GENERATE A NEW FILE';
- }else if(endpoint){
-  $('turnRelaySummaryStatus').textContent='ENDPOINT SAVED';
-  $('turnRelayStatus').textContent='HTTPS ENDPOINT SAVED ON THIS DEVICE · FETCHED WHEN A ROOM OPENS';
- }else{
-  $('turnRelaySummaryStatus').textContent='NOT SET';
-  $('turnRelayStatus').textContent='DIRECT STUN ONLY · NO TURN RELAY CONFIGURED';
- }
-}
-$('turnCredentialsFile').addEventListener('change',event=>{
- const file=event.target.files?.[0];
- if(!file)return;
- if(file.size>250000){$('turnRelayStatus').textContent='FILE TOO LARGE · SELECT THE TURN JSON DOWNLOAD';return;}
- const reader=new FileReader();
- reader.onload=()=>{
-  $('turnCredentialsUrl').value=String(reader.result||'');
-  $('turnRelayStatus').textContent='FILE LOADED · PRESS SAVE / ACTIVATE RELAY';
- };
- reader.onerror=()=>{$('turnRelayStatus').textContent='COULD NOT READ FILE · TRY PASTING THE JSON';};
- reader.readAsText(file);
-});
-function extractIceServerList(payload){
- if(Array.isArray(payload))return payload;
- if(!payload||typeof payload!=='object')return null;
- const candidates=[
-  payload.iceServers,payload.ice_servers,payload.servers,
-  payload.data?.iceServers,payload.result?.iceServers,
-  payload.credentials?.iceServers
- ];
- return candidates.find(Array.isArray)||null;
-}
-function validateTurnIceServers(iceServers){
- if(!Array.isArray(iceServers)||!iceServers.length)throw new Error('NO ICE SERVERS FOUND IN THE JSON FILE');
- const turnServers=iceServers.filter(server=>{
-  const urls=Array.isArray(server?.urls)?server.urls:[server?.urls];
-  return urls.some(url=>typeof url==='string'&&/^turns?:/i.test(url));
- });
- if(!turnServers.length)throw new Error('JSON FILE CONTAINS NO TURN RELAY URL');
- if(turnServers.some(server=>!server.username||!server.credential))throw new Error('TURN USERNAME OR CREDENTIAL IS MISSING');
- return iceServers;
-}
-function saveTurnRelaySettings(){
- const value=$('turnCredentialsUrl').value.trim();
- if(!value){
-  try{
-   localStorage.removeItem('murkoffTurnCredentialsUrl');
-   localStorage.removeItem('murkoffTurnCredentialsJson');
-   localStorage.removeItem('murkoffTurnCredentialsExpiresAt');
-  }catch(_){}
-  loadTurnRelaySettings();
-  toast('TURN RELAY REMOVED · DIRECT CONNECTION ONLY');
-  return;
- }
- if(/^https:\/\//i.test(value)){
-  try{
-   const parsed=new URL(value);
-   if(!parsed.hostname||parsed.username||parsed.password)throw new Error('INVALID HTTPS ENDPOINT');
-  }catch(error){$('turnRelayStatus').textContent='INVALID URL · USE AN HTTPS CREDENTIALS ENDPOINT';return;}
-  try{
-   localStorage.setItem('murkoffTurnCredentialsUrl',value);
-   localStorage.removeItem('murkoffTurnCredentialsJson');
-   localStorage.removeItem('murkoffTurnCredentialsExpiresAt');
-  }catch(_){$('turnRelayStatus').textContent='COULD NOT SAVE · CHECK BROWSER STORAGE';return;}
-  loadTurnRelaySettings();
-  toast('TURN ENDPOINT SAVED ON THIS DEVICE');
-  return;
- }
- let payload,iceServers;
- try{
-  payload=JSON.parse(value);
-  iceServers=validateTurnIceServers(extractIceServerList(payload));
- }catch(error){
-  $('turnRelayStatus').textContent=String(error.message||'INVALID TURN JSON').toUpperCase();
-  return;
- }
- // Public no-account evaluation credentials are documented as valid for one hour.
- // Store a conservative 45-minute window from import so the app stops using them early.
- const expiresAt=Date.now()+45*60*1000;
- try{
-  localStorage.setItem('murkoffTurnCredentialsJson',JSON.stringify(iceServers));
-  localStorage.setItem('murkoffTurnCredentialsExpiresAt',String(expiresAt));
-  localStorage.removeItem('murkoffTurnCredentialsUrl');
- }catch(_){$('turnRelayStatus').textContent='COULD NOT SAVE · CHECK BROWSER STORAGE';return;}
- $('turnCredentialsUrl').value='';
- $('turnRelaySummaryStatus').textContent='TEMP RELAY SAVED';
- $('turnRelayStatus').textContent='NO-ACCOUNT TURN RELAY ACTIVE · VALID FOR ABOUT 45 MIN';
- toast('TEMPORARY TURN RELAY ACTIVATED');
-}
-$('saveTurnRelayButton').addEventListener('click',saveTurnRelaySettings);
-loadTurnRelaySettings();
+try{
+ localStorage.removeItem('murkoffTurnCredentialsUrl');
+ localStorage.removeItem('murkoffTurnCredentialsJson');
+ localStorage.removeItem('murkoffTurnCredentialsExpiresAt');
+}catch(_){}
 $('reducedMotionButton').addEventListener('click',()=>{
  menuSettings.reducedMotion=!menuSettings.reducedMotion;
  try{localStorage.setItem('murkoffMenuSettings',JSON.stringify(menuSettings));}catch(_){}

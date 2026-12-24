@@ -1,8 +1,18 @@
 {
-  "version": "0.13.23",
+  "version": "0.13.24",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.24",
+      "date": "2026-12-24",
+      "changes": [
+        "Removed the Network Relay settings panel, TURN URL field, JSON paste/file import, and all user-managed relay credential storage.",
+        "Removed the temporary TURN credential loader and expiry handling; room creation and joining now use the room code only, with automatic STUN candidate discovery in the background.",
+        "Added a second public STUN endpoint as a direct-connect fallback without requiring accounts, API keys, files or manual setup.",
+        "Kept the six-digit room-code flow, callsigns, Player 01/02 lobby cards, READY handshake, host-controlled START DUEL and existing arm-wrestling mechanics."
+      ]
+    },
     {
       "version": "0.13.23",
       "date": "2026-12-24",

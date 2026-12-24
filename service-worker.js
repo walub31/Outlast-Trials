@@ -1,4 +1,4 @@
-const CACHE_NAME='murkoff-arm-wrestling-v0-13-23';
+const CACHE_NAME='murkoff-arm-wrestling-v0-13-24';
 const APP_SHELL=[
  './index.html',
  './styles.css',
