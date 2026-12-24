@@ -1,8 +1,19 @@
 {
-  "version": "0.13.22",
+  "version": "0.13.23",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.23",
+      "date": "2026-12-24",
+      "changes": [
+        "Added no-account public TURN setup using rstream's free one-hour evaluation credentials.",
+        "Settings now lets players load the downloaded JSON credential file or paste its contents; validated ICE servers are saved locally on each device.",
+        "Temporary TURN credentials are conservatively marked expired 45 minutes after import, before the provider's documented one-hour validity window.",
+        "Added a direct link to the no-registration TURN generator and retained optional HTTPS credential endpoint support.",
+        "Keeps the previous STUN-only fallback when no TURN relay is configured; no shared TURN password or API key is embedded in the public repository."
+      ]
+    },
     {
       "version": "0.13.22",
       "date": "2026-12-24",
