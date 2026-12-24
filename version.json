@@ -1,8 +1,18 @@
 {
-  "version": "0.13.13",
+  "version": "0.13.14",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.14",
+      "date": "2026-12-24",
+      "changes": [
+        "Reworked the hold-and-release timing mechanic so the green optimal release window moves continuously while the player charges.",
+        "The moving target follows a time-based drift curve with subtle secondary movement and a pulsing width; the exact visible target position at release is used for scoring.",
+        "Easy, Normal and Hard now have distinct target widths, movement speeds and drift ranges; Normal and Hard are materially more demanding.",
+        "Kept the bot attack cadence, counter mechanic, Reagent selection, menus, multiplayer room flow and Settings unchanged."
+      ]
+    },
     {
       "version": "0.13.13",
       "date": "2026-12-24",

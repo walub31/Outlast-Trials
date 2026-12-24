@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const APP_VERSION='0.13.13',INTERVAL=30000;
+const APP_VERSION='0.13.14',INTERVAL=30000;
 const modal=document.getElementById('updateModal');
 const message=document.getElementById('updateMessage');
 const later=document.getElementById('laterUpdateButton');

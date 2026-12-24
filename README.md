@@ -2,13 +2,13 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreation room.
 
-**Version:** 0.13.13  
+**Version:** 0.13.14  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
 **Audio:** Disabled — no sound playback is implemented.
 
-## Visual direction — 0.13.13
+## Visual direction — 0.13.14
 - Replaces the default app icon with the exact user-provided arm-wrestling artwork for the browser tab, PWA install and iPhone Home Screen.
 - Retains the male/female Reagent portraits from the supplied reference.
 - Removes the decorative CRT/vent icon from the selection screens.
@@ -16,6 +16,11 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 - Rebuilds the match screen around a restrained cell feed, the two Reagents, arm-control meter and touch-friendly drive controls.
 
 ## New game mechanics
+### Moving hold-and-release window
+- The green release band now moves continuously while the player is charging; its position and width also vary slightly.
+- The game scores the exact green-band position visible at the moment of release, so a memorised fixed charge value no longer works.
+- EASY uses a wider, slower moving band; NORMAL narrows and accelerates it; HARD uses a very narrow, fast-moving band with a stronger drift.
+
 ### Hold and release
 - Press and hold **HOLD TO DRIVE** to build force.
 - Release inside the highlighted green band for a clean, strong push.
@@ -52,7 +57,7 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scoring logic, solo bot-counter logic, multiplayer drive-message validation, asset paths, version alignment and service-worker asset references are checked statically/simulated. A real iPhone test and two-device multiplayer test are still required.
 
 ## Version history
-### 0.13.13
+### 0.13.14
 - Removed the Easterman image and all related CRT overlay effects; the original television screen is restored.
 
 ### 0.13.11

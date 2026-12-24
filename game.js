@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.13';
+const VERSION='0.13.14';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -8,14 +8,15 @@ const GENDERS={
  female:{label:'FEMALE REAGENT',short:'FEMALE',portrait:'./assets/reagent-female-portrait.webp'}
 };
 const DIFFICULTY={
- easy:{label:'EASY',aiInterval:5200,counterWindow:1450,botDamage:7,optimalMin:54,optimalMax:86,description:'RELAXED TRAINING · Wide release window and slower rival attacks.'},
- normal:{label:'NORMAL',aiInterval:4100,counterWindow:1050,botDamage:10,optimalMin:61,optimalMax:79,description:'STANDARD TRAINING · A tighter grip window and balanced rival pressure.'},
- hard:{label:'HARD',aiInterval:3200,counterWindow:760,botDamage:14,optimalMin:66,optimalMax:76,description:'ELITE TRAINING · Narrow release window, fast counters and heavy pressure.'}
+ easy:{label:'EASY',aiInterval:5200,counterWindow:1450,botDamage:7,optimalMin:54,optimalMax:82,targetDrift:9,targetSpeed:2.1,targetWobble:1.6,description:'RELAXED TRAINING · A slower moving release window with room to recover.'},
+ normal:{label:'NORMAL',aiInterval:4100,counterWindow:1050,botDamage:10,optimalMin:62,optimalMax:78,targetDrift:17,targetSpeed:3.0,targetWobble:3,description:'STANDARD TRAINING · The release window drifts and tightens while you hold.'},
+ hard:{label:'HARD',aiInterval:3200,counterWindow:760,botDamage:14,optimalMin:67,optimalMax:76,targetDrift:23,targetSpeed:4.0,targetWobble:4.4,description:'ELITE TRAINING · A narrow, fast-moving release window and aggressive rival pressure.'}
 };
 const state={
  gender:'male',difficulty:'normal',mode:'solo',online:null,remote:null,
  wins:0,losses:0,combo:0,armProgress:0,playerScore:50,enemyScore:50,
  activeOpponent:null,raf:null,running:false,resolved:false,matchStartedAt:0,
+ targetPhase:0,targetWindow:null,
  nextRivalCheck:0,lastSync:0,lastTickAt:0,paused:false,
  stamina:100,isCharging:false,chargeStartedAt:0,chargeLevel:0,
  rivalAttackActive:false,rivalAttackEndsAt:0,rivalAttackDamage:0
@@ -143,8 +144,30 @@ function updateArmVisual(){
 function driveConfig(){
  return DIFFICULTY[state.difficulty]||DIFFICULTY.normal;
 }
-function renderDriveGauge(){
+// The release window is a moving target, not a fixed spot on the rail.
+// The same elapsed-time calculation drives both its animation and hit validation.
+function movingTargetWindow(elapsedMs,config,phase=state.targetPhase){
+ const seconds=Math.max(0,Number(elapsedMs)||0)/1000;
+ const baseWidth=Math.max(6,config.optimalMax-config.optimalMin);
+ const baseCenter=(config.optimalMin+config.optimalMax)/2;
+ const drift=config.targetDrift??12;
+ const speed=config.targetSpeed??2.6;
+ const wobble=config.targetWobble??2.2;
+ const centerOffset=Math.sin(seconds*speed+phase)*drift+
+  Math.sin(seconds*speed*1.73+phase*1.37)*wobble;
+ const center=clamp(baseCenter+centerOffset,baseWidth/2+3,97-baseWidth/2);
+ const pulse=.5+.5*Math.sin(seconds*speed*.87+phase*.53);
+ const width=baseWidth*(.72+.28*pulse);
+ return {min:center-width/2,max:center+width/2,center,width};
+}
+function renderDriveGauge(now=performance.now()){
  const visible=clamp(state.chargeLevel,0,100);
+ if(state.isCharging){
+  state.targetWindow=movingTargetWindow(now-state.chargeStartedAt,driveConfig(),state.targetPhase);
+ }
+ const target=state.targetWindow||movingTargetWindow(0,driveConfig(),state.targetPhase);
+ $('driveTarget').style.left=target.min+'%';
+ $('driveTarget').style.width=(target.max-target.min)+'%';
  $('driveFill').style.width=visible+'%';
  $('driveMarker').style.left=visible+'%';
  $('chargeValue').textContent=state.chargeLevel>100?'OVER':String(Math.round(state.chargeLevel)).padStart(2,'0')+'%';
@@ -166,19 +189,21 @@ function applyLocalPressure(points){
  }
  updateArmVisual();
 }
-function evaluateDrive(charge,stamina,config,combo){
+function evaluateDrive(charge,stamina,config,combo,targetWindow){
  const value=clamp(Number(charge)||0,0,110);
+ const min=targetWindow?.min??config.optimalMin;
+ const max=targetWindow?.max??config.optimalMax;
  let points=0,label='WEAK PUSH',good=false,overstrain=false;
- const center=(config.optimalMin+config.optimalMax)/2;
- const half=(config.optimalMax-config.optimalMin)/2;
+ const center=(min+max)/2;
+ const half=(max-min)/2;
  if(value>92){
   points=-7;label='OVERSTRAIN';overstrain=true;
- }else if(value>=config.optimalMin&&value<=config.optimalMax){
+ }else if(value>=min&&value<=max){
   const precision=1-Math.abs(value-center)/(half||1);
   points=Math.round(12+precision*7);
   good=true;
   label=precision>.72?'CLEAN DRIVE':'SOLID DRIVE';
- }else if(value<config.optimalMin){
+ }else if(value<min){
   points=Math.max(2,Math.round(3+value*.055));
   label='EARLY PUSH';
  }else{
@@ -187,8 +212,8 @@ function evaluateDrive(charge,stamina,config,combo){
  const reserve=stamina<20?.62:stamina<40?.8:1;
  if(points>0)points=Math.round(points*reserve);
  if(good&&combo>0)points+=Math.min(4,combo);
- const staminaCost=overstrain?25:(value<config.optimalMin?8:11+value*.07);
- return {points,label,good,overstrain,staminaCost};
+ const staminaCost=overstrain?25:(value<min?8:11+value*.07);
+ return {points,label,good,overstrain,staminaCost,targetMin:min,targetMax:max};
 }
 function beginDrive(){
  if(!state.running||state.resolved||state.rivalAttackActive||state.isCharging)return;
@@ -200,21 +225,27 @@ function beginDrive(){
  state.isCharging=true;
  state.chargeStartedAt=performance.now();
  state.chargeLevel=0;
+ state.targetPhase=Math.random()*Math.PI*2;
+ state.targetWindow=movingTargetWindow(0,driveConfig(),state.targetPhase);
+ renderDriveGauge(state.chargeStartedAt);
  $('driveButton').classList.add('is-charging');
  $('driveButtonLabel').textContent='BUILDING PRESSURE';
- $('driveButtonHint').textContent='RELEASE WHEN THE MARKER IS IN THE GREEN';
+ $('driveButtonHint').textContent='TRACK THE MOVING GREEN WINDOW';
  $('timingTitle').textContent='Hold steady…';
- $('roundFeedback').textContent='POWER BUILDING · FIND THE OPTIMAL RELEASE BAND';
+ $('roundFeedback').textContent='POWER BUILDING · TRACK THE MOVING GREEN WINDOW';
 }
 function releaseDrive(){
  if(!state.isCharging||!state.running||state.resolved)return;
  const now=performance.now();
- state.chargeLevel=clamp((now-state.chargeStartedAt)/1150*100,0,110);
+ const elapsed=now-state.chargeStartedAt;
+ state.chargeLevel=clamp(elapsed/1150*100,0,110);
+ state.targetWindow=movingTargetWindow(elapsed,driveConfig(),state.targetPhase);
+ renderDriveGauge(now);
  state.isCharging=false;
  $('driveButton').classList.remove('is-charging');
  $('driveButtonLabel').textContent='HOLD TO DRIVE';
- $('driveButtonHint').textContent='RELEASE IN THE GREEN ZONE';
- const result=evaluateDrive(state.chargeLevel,state.stamina,driveConfig(),state.combo);
+ $('driveButtonHint').textContent='TRACK THE MOVING GREEN WINDOW';
+ const result=evaluateDrive(state.chargeLevel,state.stamina,driveConfig(),state.combo,state.targetWindow);
  state.stamina=clamp(state.stamina-result.staminaCost,0,100);
  if(result.good){
   state.combo++;
@@ -257,7 +288,7 @@ function resolveBotAttack(now){
  $('counterButton').classList.remove('counter-live');
  $('driveButton').disabled=false;
  $('driveButtonLabel').textContent='HOLD TO DRIVE';
- $('driveButtonHint').textContent='RELEASE IN THE GREEN ZONE';
+ $('driveButtonHint').textContent='TRACK THE MOVING GREEN WINDOW';
  state.armProgress=clamp(state.armProgress-state.rivalAttackDamage,-100,100);
  state.combo=0;
  $('timingTitle').textContent='The rival broke through.';
@@ -282,7 +313,7 @@ function registerCounter(){
  $('counterButton').classList.remove('counter-live');
  $('driveButton').disabled=false;
  $('driveButtonLabel').textContent='HOLD TO DRIVE';
- $('driveButtonHint').textContent='RELEASE IN THE GREEN ZONE';
+ $('driveButtonHint').textContent='TRACK THE MOVING GREEN WINDOW';
  state.stamina=clamp(state.stamina-9,0,100);
  state.combo++;
  const counterPoints=14+Math.min(4,state.combo-1);
@@ -351,24 +382,25 @@ function startArmFight(){
  state.matchStartedAt=now;
  state.nextRivalCheck=now+(driveConfig().aiInterval*.72);
  const config=driveConfig();
+ state.targetPhase=Math.random()*Math.PI*2;
+ state.targetWindow=movingTargetWindow(0,config,state.targetPhase);
  $('arena').style.setProperty('--pressure-shift','0%');
- $('driveTarget').style.left=config.optimalMin+'%';
- $('driveTarget').style.width=(config.optimalMax-config.optimalMin)+'%';
  $('driveButton').disabled=false;
  $('driveButton').classList.remove('is-charging');
  $('driveButtonLabel').textContent='HOLD TO DRIVE';
- $('driveButtonHint').textContent='RELEASE IN THE GREEN ZONE';
+ $('driveButtonHint').textContent='TRACK THE MOVING GREEN WINDOW';
  $('counterButton').classList.add('hidden');
  $('counterButton').classList.remove('counter-live');
  $('roundLabel').textContent=state.mode==='online'?'LIVE 1 VS 1':config.label+' BOT';
  $('arenaStatus').textContent='GRIP READY';
  $('gripStatus').textContent='EVEN PRESSURE';
  $('phaseLabel').textContent='GRIP CONTROL / HOLD & RELEASE';
- $('timingTitle').textContent='Build pressure. Release in the green.';
- $('timingHint').textContent='Hold to build force. Release inside the green band for a clean drive. Holding too long strains your grip.';
+ $('timingTitle').textContent='Build pressure. Track the moving green.';
+ $('timingHint').textContent='Hold to build force. The green window moves while you charge — release when your marker enters it. Holding too long strains your grip.';
  $('chargeValue').textContent='00%';
+ renderDriveGauge(now);
  $('counterTimer').textContent=(config.counterWindow/1000).toFixed(1)+' S';
- $('roundFeedback').textContent='HOLD TO BUILD PRESSURE · RELEASE IN THE GREEN ZONE.';
+ $('roundFeedback').textContent='HOLD TO BUILD PRESSURE · TRACK THE MOVING GREEN WINDOW.';
  updateArmVisual();
  renderDriveGauge();
  renderStamina();

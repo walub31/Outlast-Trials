@@ -1553,6 +1553,8 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  background:linear-gradient(180deg,#d9e3a9aa,#738c51aa);
  border-left:2px solid #e5e9bb;border-right:2px solid #e5e9bb;
  box-shadow:0 0 9px #dce8a955;
+ transition:left .04s linear,width .12s ease;
+ will-change:left,width;
 }
 .drive-fill{position:absolute;z-index:2;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#b9a16d,#e1d09b);opacity:.58;transition:width .04s linear}
 .drive-marker{
