@@ -1,4 +1,4 @@
-const CACHE_NAME='murkoff-arm-wrestling-v0-13-12';
+const CACHE_NAME='murkoff-arm-wrestling-v0-13-13';
 const APP_SHELL=[
  './index.html',
  './styles.css',
@@ -6,6 +6,7 @@ const APP_SHELL=[
  './update-manager.js',
  './manifest.json',
  './icon.svg',
+ './assets/app-icon.webp',
  './version.json',
  './assets/reagent-male-portrait.webp',
  './assets/reagent-female-portrait.webp',

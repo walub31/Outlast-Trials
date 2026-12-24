@@ -1,8 +1,17 @@
 {
-  "version": "0.13.12",
+  "version": "0.13.13",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
-  "released": "2026-12-23",
+  "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.13",
+      "date": "2026-12-24",
+      "changes": [
+        "Replaced the generic Murkoff SVG app icon with the exact user-provided OUTLAST TRIALS — ARM WRESTLING artwork.",
+        "Added the artwork as a 192×192 WebP PWA icon, browser favicon and iPhone Home Screen touch icon.",
+        "Added the icon to the service-worker precache and refreshed the app cache."
+      ]
+    },
     {
       "version": "0.13.12",
       "date": "2026-12-23",
