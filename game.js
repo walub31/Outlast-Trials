@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.27';
+const VERSION='0.13.28';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
