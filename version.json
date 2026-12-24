@@ -1,8 +1,15 @@
 {
-  "version": "0.13.19",
+  "version": "0.13.20",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.20",
+      "date": "2026-12-24",
+      "changes": [
+        "Corrected the callsign control-character filter so normal names are preserved while control characters are removed."
+      ]
+    },
     {
       "version": "0.13.19",
       "date": "2026-12-24",

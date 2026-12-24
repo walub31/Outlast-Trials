@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.19';
+const VERSION='0.13.20';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -39,7 +39,7 @@ const profile=(name,gender,tag)=>{
  return {name:String(name||'REAGENT').slice(0,18),short:String(name||'REAGENT').slice(0,16).toUpperCase(),tag:tag||appearance.label,gender,portrait:appearance.portrait};
 };
 function localCallsign(role=state.online?.role||'host'){
- const value=String($('playerName')?.value||'').replace(/[\\u0000-\\u001f\\u007f]/g,'').trim().slice(0,18);
+ const value=String($('playerName')?.value||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,18);
  return value||(role==='guest'?'REAGENT-02':'REAGENT-01');
 }
 try{$('playerName').value=localStorage.getItem('murkoffReagentCallsign')||'';}catch(_){}
@@ -879,7 +879,7 @@ function peerMessage(message){
   const previous=state.online.remote;
   state.online.remote={
    id:message.id,
-   name:String(message.name||'REAGENT').replace(/[\\u0000-\\u001f\\u007f]/g,'').slice(0,18),
+   name:String(message.name||'REAGENT').replace(/[\u0000-\u001f\u007f]/g,'').slice(0,18),
    gender:message.gender,
    ready:message.ready===true||previous?.ready===true
   };
@@ -983,7 +983,7 @@ $('chooseAgainButton').addEventListener('click',()=>{
 });
 $('playerName').addEventListener('input',()=>{
  const input=$('playerName');
- input.value=input.value.replace(/[\\u0000-\\u001f\\u007f]/g,'').slice(0,18);
+ input.value=input.value.replace(/[\u0000-\u001f\u007f]/g,'').slice(0,18);
  try{localStorage.setItem('murkoffReagentCallsign',input.value);}catch(_){}
  if(state.online&&!state.online.connected)renderLobby();
  if(state.online?.connected)sendHello();
