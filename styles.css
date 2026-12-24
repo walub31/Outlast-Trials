@@ -1686,3 +1686,19 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .lobby-ready-button{width:100%;min-height:46px;margin-top:9px;border-color:#c3b58a;background:linear-gradient(110deg,#3b4730,#172117);color:#eee4c6;font:900 15px var(--display);letter-spacing:1px}
 .lobby-ready-button:disabled{opacity:.66}
 @media(max-width:370px){.lobby-player{grid-template-columns:37px minmax(0,1fr) 14px;gap:5px;padding:5px}.lobby-player img{width:37px;height:50px}.lobby-player-copy span{font-size:5px}.lobby-player-copy strong{font-size:10px}.lobby-player-copy small{font-size:5px}.callsign-label span{font-size:5px}}
+
+
+/* 0.13.22 — optional per-device TURN relay configuration. */
+.settings-relay{margin:12px 0 15px;padding:10px;border:1px solid #59634b;background:linear-gradient(145deg,#141b14,#090d0a)}
+.settings-relay summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.settings-relay summary::-webkit-details-marker{display:none}
+.settings-relay summary strong{display:block;color:#e5dfc9;font:800 15px var(--display);letter-spacing:.7px}
+.settings-relay summary small{display:block;margin-top:3px;color:#a8b59f;font:7px/1.45 var(--mono)}
+.settings-relay summary b{padding:5px 7px;border:1px solid #77856a;color:#c5d0b4;font:7px var(--mono);letter-spacing:.5px;white-space:nowrap}
+.settings-relay label{display:block;margin:12px 0 5px;color:#d4c7a6;font:800 8px var(--mono);letter-spacing:1px}
+.settings-relay input{width:100%;min-height:40px;padding:8px;border:1px solid #73765d;border-radius:1px;background:#070b08;color:#eee4ca;font:10px var(--mono);outline:none}
+.settings-relay input:focus{border-color:#d4c49a;box-shadow:0 0 0 1px #d4c49a55}
+.settings-relay p{margin:7px 0;color:#a9aa91;font:7px/1.55 var(--mono)}
+.settings-relay-save{width:100%;min-height:36px;border:1px solid #9a8f6c;background:#303d2d;color:#eee4ca;font:800 10px var(--display);letter-spacing:1px}
+.settings-relay-status{display:block;margin-top:7px;color:#c8bd98;font:7px/1.45 var(--mono);letter-spacing:.3px}
+.settings-relay-link{display:inline-block;margin-top:7px;color:#bdc59e;font:7px var(--mono);text-decoration:underline;text-underline-offset:3px}

@@ -1,8 +1,19 @@
 {
-  "version": "0.13.21",
+  "version": "0.13.22",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.22",
+      "date": "2026-12-24",
+      "changes": [
+        "Fixed the missing PeerJS peer-level WebRTC error path: host ICE/SDP failures now release the pending incoming connection instead of leaving Player 02 stuck in an endless wait state.",
+        "Added a per-device TURN credentials endpoint in Settings. The game fetches short-lived ICE server credentials when creating or joining a room and applies the returned TURN servers to PeerJS.",
+        "Removed reliance on PeerJS Cloud's old bundled TURN relay defaults; without a configured relay the app uses Google STUN and clearly reports that some mobile NATs may still block direct connections.",
+        "Added clear TURN-relay hints after ICE failures and handles duplicate room IDs by clearing the invalid code state.",
+        "Made room setup asynchronous and cancellation-safe so a late TURN credentials response cannot reopen a cancelled room."
+      ]
+    },
     {
       "version": "0.13.21",
       "date": "2026-12-24",

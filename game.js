@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.21';
+const VERSION='0.13.22';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -27,6 +27,7 @@ try{
  if(saved.gender==='male'||saved.gender==='female')state.gender=saved.gender;
  if(DIFFICULTY[saved.difficulty])state.difficulty=saved.difficulty;
 }catch(_){}
+let roomSetupToken=0;
 const showScreen=id=>screens.forEach(screen=>$(screen).classList.toggle('hidden',screen!==id));
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -115,6 +116,7 @@ function clearPeerTimers(current){
  });
 }
 function closePeer(){
+ roomSetupToken++;
  stopLoop();
  const current=state.online;
  clearPeerTimers(current);
@@ -587,7 +589,8 @@ function finishRoomJoinFailure(message){
  if(current.connectionRetryTimer){clearTimeout(current.connectionRetryTimer);current.connectionRetryTimer=null;}
  if(current.dc){const old=current.dc;current.dc=null;try{old.close();}catch(_){}}
  renderLobby();
- status(message);
+ const relayHint=!current.turnConfigured&&/WEBRTC|DIRECT CONNECTION|ICE|TIMED OUT/i.test(String(current.lastConnectionError||message));
+ status(relayHint?message+' · TURN RELAY MAY BE REQUIRED · CHECK SETTINGS':message);
  $('joinRoomButton').disabled=false;
  $('onlineStartButton').classList.add('hidden');
  $('onlineStartButton').disabled=true;
@@ -761,24 +764,57 @@ function wire(connection){
  },ROOM_CONNECTION_TIMEOUT_MS);
  if(connection.open)opened();
 }
-function attachPeer(role,code){
+async function loadIceServerConfiguration(){
+ let endpoint='';
+ try{endpoint=localStorage.getItem('murkoffTurnCredentialsUrl')||'';}catch(_){}
+ if(!endpoint){
+  return {iceServers:[{urls:'stun:stun.l.google.com:19302'}],turnConfigured:false};
+ }
+ let parsed;
+ try{parsed=new URL(endpoint);}catch(_){throw new Error('TURN SETTINGS INVALID · OPEN SETTINGS / NETWORK RELAY');}
+ if(parsed.protocol!=='https:')throw new Error('TURN ENDPOINT MUST USE HTTPS');
+ const response=await fetch(parsed.href,{method:'GET',cache:'no-store',mode:'cors'});
+ if(!response.ok)throw new Error('TURN CREDENTIALS REQUEST FAILED · HTTP '+response.status);
+ let payload;
+ try{payload=await response.json();}catch(_){throw new Error('TURN SERVICE RETURNED INVALID JSON');}
+ const supplied=Array.isArray(payload)?payload:payload?.iceServers;
+ if(!Array.isArray(supplied)||!supplied.length)throw new Error('TURN SERVICE RETURNED NO ICE SERVERS');
+ const hasTurn=supplied.some(server=>{
+  const urls=Array.isArray(server?.urls)?server.urls:[server?.urls];
+  return urls.some(url=>typeof url==='string'&&/^turns?:/i.test(url));
+ });
+ if(!hasTurn)throw new Error('TURN SERVICE RETURNED NO RELAY URL');
+ const iceServers=[...supplied];
+ const hasStun=iceServers.some(server=>{
+  const urls=Array.isArray(server?.urls)?server.urls:[server?.urls];
+  return urls.some(url=>typeof url==='string'&&/^stun:/i.test(url));
+ });
+ if(!hasStun)iceServers.unshift({urls:'stun:stun.l.google.com:19302'});
+ return {iceServers,turnConfigured:true};
+}
+async function attachPeer(role,code,setupToken=roomSetupToken){
  if(typeof window.Peer!=='function')throw new Error('MULTIPLAYER SERVICE UNAVAILABLE · CHECK YOUR INTERNET CONNECTION');
- // PeerJS 1.5.5 defaults to its Cloud service. Keep the Cloud host/key defaults
- // and explicitly retain its documented STUN + TURN relay configuration.
+ status('PREPARING NETWORK ROUTE…');
+ const iceConfiguration=await loadIceServerConfiguration();
+ if(setupToken!==roomSetupToken)return;
  const peerOptions={
   host:'0.peerjs.com',
   port:443,
   path:'/',
   secure:true,
   key:'peerjs',
-  debug:2
+  debug:2,
+  config:{
+   iceServers:iceConfiguration.iceServers,
+   sdpSemantics:'unified-plan'
+  }
  };
- // Let PeerJS 1.5.5 supply its own bundled STUN/TURN configuration.
  const peer=role==='host'
   ?new window.Peer('MURKOFF-'+code,peerOptions)
   :new window.Peer(undefined,peerOptions);
  state.online={
   role,peer,dc:null,connected:false,connectionPending:false,remote:null,localId:'',roomCode:code,
+  turnConfigured:iceConfiguration.turnConfigured,
   localReady:false,connectionFailed:false,connectionAttempts:0,
   peerOpenTimer:null,connectionWatchdog:null,connectionRetryTimer:null,reconnectTimer:null
  };
@@ -835,6 +871,28 @@ function attachPeer(role,code){
   const current=state.online;
   if(!current||current.peer!==peer)return;
   console.warn('PeerJS room error.',error);
+  if(role==='host'&&error?.type==='webrtc'){
+   const failedConnection=current.dc;
+   if(current.connectionWatchdog){clearTimeout(current.connectionWatchdog);current.connectionWatchdog=null;}
+   current.connectionPending=false;
+   current.connectionFailed=true;
+   current.lastConnectionError=String(error?.message||error);
+   current.dc=null;
+   if(failedConnection){try{failedConnection.close();}catch(_){}}
+   renderLobby();
+   status(current.turnConfigured
+    ?'WEBRTC NEGOTIATION FAILED · PLAYER 02 CAN RETRY'
+    :'WEBRTC FAILED · TURN RELAY MAY BE REQUIRED · CHECK SETTINGS');
+   return;
+  }
+  if(role==='host'&&error?.type==='unavailable-id'){
+   current.connectionFailed=true;
+   current.localId='';
+   renderRoomCode('------');
+   renderLobby();
+   status('ROOM CODE ALREADY IN USE · CANCEL AND CREATE A NEW ROOM');
+   return;
+  }
   if(role==='guest'&&!current.connected&&['peer-unavailable','webrtc','network'].includes(error?.type)){
    retryRoomConnection(error.type==='peer-unavailable'?'ROOM NOT READY YET':'SIGNAL OR WEBRTC RETRY');
    return;
@@ -870,8 +928,9 @@ function attachPeer(role,code){
   },900);
  });
 }
-function createRoom(){
+async function createRoom(){
  closePeer();
+ const setupToken=roomSetupToken;
  const code=makeRoomCode();
  $('roomActions').classList.remove('hidden');
  $('hostRoomPanel').classList.remove('hidden');
@@ -882,11 +941,13 @@ function createRoom(){
  $('onlineStartButton').disabled=true;
  $('onlineStartButton').querySelector('span').textContent='WAITING FOR PLAYER';
  status('CREATING PRIVATE ROOM…');
- try{attachPeer('host',code);}
+ try{await attachPeer('host',code,setupToken);}
  catch(error){
+  if(setupToken!==roomSetupToken)return;
   status(error.message||'COULD NOT CREATE ROOM');
   $('hostRoomPanel').classList.add('hidden');
   $('onlineStartButton').classList.add('hidden');
+  $('playerName').disabled=false;
  }
 }
 function showJoinRoom(){
@@ -899,11 +960,12 @@ function showJoinRoom(){
  $('roomCodeInput').focus();
  status('ENTER YOUR FRIEND\'S SIX-DIGIT CODE');
 }
-function joinRoom(){
+async function joinRoom(){
  const code=$('roomCodeInput').value.replace(/\D/g,'').slice(0,6);
  $('roomCodeInput').value=code;
  if(code.length!==6){status('ENTER ALL SIX DIGITS OF THE ROOM CODE');return;}
  closePeer();
+ const setupToken=roomSetupToken;
  $('roomActions').classList.remove('hidden');
  $('hostRoomPanel').classList.add('hidden');
  $('joinRoomPanel').classList.remove('hidden');
@@ -912,8 +974,13 @@ function joinRoom(){
  $('onlineStartButton').disabled=true;
  $('onlineStartButton').querySelector('span').textContent='CONNECTING…';
  status('CONNECTING TO ROOM…');
- try{attachPeer('guest',code);}
- catch(error){status(error.message||'COULD NOT JOIN ROOM');$('joinRoomButton').disabled=false;}
+ try{await attachPeer('guest',code,setupToken);}
+ catch(error){
+  if(setupToken!==roomSetupToken)return;
+  status(error.message||'COULD NOT JOIN ROOM');
+  $('joinRoomButton').disabled=false;
+  $('playerName').disabled=false;
+ }
 }
 function cancelRoom(){closePeer();}
 function cancelJoin(){closePeer();}
@@ -1023,6 +1090,41 @@ $('settingsMenuButton').addEventListener('click',()=>{$('settingsModal').classLi
 $('settingsCloseButton').addEventListener('click',()=>{$('settingsModal').classList.add('hidden');});
 $('settingsModal').addEventListener('click',event=>{if(event.target===$('settingsModal'))$('settingsModal').classList.add('hidden');});
 $('checkUpdatesButton').addEventListener('click',()=>{if(typeof window.checkMurkoffUpdate==='function')window.checkMurkoffUpdate();});
+function loadTurnRelaySettings(){
+ let saved='';
+ try{saved=localStorage.getItem('murkoffTurnCredentialsUrl')||'';}catch(_){}
+ $('turnCredentialsUrl').value=saved;
+ const configured=!!saved;
+ $('turnRelaySummaryStatus').textContent=configured?'SAVED':'NOT SET';
+ $('turnRelayStatus').textContent=configured
+  ?'ENDPOINT SAVED ON THIS DEVICE · CREDENTIALS FETCHED WHEN A ROOM OPENS'
+  :'DIRECT STUN ONLY · NO TURN RELAY CONFIGURED';
+}
+function saveTurnRelaySettings(){
+ const value=$('turnCredentialsUrl').value.trim();
+ if(!value){
+  try{localStorage.removeItem('murkoffTurnCredentialsUrl');}catch(_){}
+  $('turnRelaySummaryStatus').textContent='NOT SET';
+  $('turnRelayStatus').textContent='DIRECT STUN ONLY · NO TURN RELAY CONFIGURED';
+  toast('TURN RELAY REMOVED · DIRECT CONNECTION ONLY');
+  return;
+ }
+ try{
+  const parsed=new URL(value);
+  if(parsed.protocol!=='https:')throw new Error('HTTPS REQUIRED');
+  if(!parsed.hostname||parsed.username||parsed.password)throw new Error('INVALID ENDPOINT');
+ }catch(error){
+  $('turnRelayStatus').textContent='INVALID URL · USE THE HTTPS CREDENTIALS ENDPOINT';
+  return;
+ }
+ try{localStorage.setItem('murkoffTurnCredentialsUrl',value);}
+ catch(_){$('turnRelayStatus').textContent='COULD NOT SAVE · CHECK BROWSER STORAGE';return;}
+ $('turnRelaySummaryStatus').textContent='SAVED';
+ $('turnRelayStatus').textContent='SAVED ON THIS DEVICE · CHECKED WHEN YOU OPEN A ROOM';
+ toast('TURN RELAY SETTINGS SAVED ON THIS DEVICE');
+}
+$('saveTurnRelayButton').addEventListener('click',saveTurnRelaySettings);
+loadTurnRelaySettings();
 $('reducedMotionButton').addEventListener('click',()=>{
  menuSettings.reducedMotion=!menuSettings.reducedMotion;
  try{localStorage.setItem('murkoffMenuSettings',JSON.stringify(menuSettings));}catch(_){}
