@@ -1,8 +1,17 @@
 {
-  "version": "0.13.27",
+  "version": "0.13.28",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.28",
+      "date": "2026-12-24",
+      "changes": [
+        "Cleaned up male/female Reagent selection: selected and unselected portraits now use the same brightness, contrast, saturation and scale.",
+        "Removed the selected-card halo/cast shadow; the selected Reagent remains clear through its light border and check badge only.",
+        "Applied consistently to Singleplayer and Multiplayer selection cards."
+      ]
+    },
     {
       "version": "0.13.27",
       "date": "2026-12-24",

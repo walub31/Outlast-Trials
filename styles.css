@@ -1708,3 +1708,19 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
 html,body{-webkit-user-select:none!important;user-select:none!important;overscroll-behavior:contain}
 img,svg,video,canvas{-webkit-user-drag:none;user-drag:none}
+
+
+/* 0.13.28 — clean Reagent selection: no selected-image tint, zoom or cast shadow. */
+.reagent-choice img,
+.reagent-choice.active img{
+ filter:sepia(.13) saturate(.68) contrast(1.13) brightness(.84)!important;
+ transform:none!important;
+ transition:none!important;
+}
+.reagent-choice.active{
+ border:4px solid #d9cd9b!important;
+ outline:1px solid #d9cd9b!important;
+ outline-offset:0!important;
+ box-shadow:0 4px 9px #000d,inset 0 0 0 1px #e6d9b21c!important;
+}
+.reagent-choice.active .selection-mark{opacity:1;transform:none;}
