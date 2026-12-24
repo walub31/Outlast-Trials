@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.25';
+const VERSION='0.13.26';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -16,7 +16,7 @@ const state={
  gender:'male',difficulty:'normal',mode:'solo',online:null,remote:null,
  wins:0,losses:0,combo:0,armProgress:0,playerScore:50,enemyScore:50,
  activeOpponent:null,raf:null,running:false,resolved:false,matchStartedAt:0,
- targetPhase:0,targetWindow:null,
+ targetPhase:0,targetWindow:null,chargeConfig:null,
  nextRivalCheck:0,lastSync:0,lastTickAt:0,paused:false,
  stamina:100,isCharging:false,chargeStartedAt:0,chargeLevel:0,
  rivalAttackActive:false,rivalAttackEndsAt:0,rivalAttackDamage:0
@@ -159,11 +159,28 @@ function driveConfig(){
  if(state.mode==='online')return DIFFICULTY.normal;
  return DIFFICULTY[state.difficulty]||DIFFICULTY.normal;
 }
+// A player who is ahead gets a tighter, faster target. A player who is behind
+// gets a wider, calmer target, creating a gentle rubber-band without changing hit rewards.
+// The profile is snapshotted for each hold so a remote score update cannot jump the target mid-attempt.
+function pressureAdjustedDriveConfig(){
+ const base=driveConfig();
+ const relativeLead=clamp(localArmProgress()/65,-1,1);
+ const advantage=Math.max(0,relativeLead);
+ const deficit=Math.max(0,-relativeLead);
+ const windowScale=clamp(1+deficit*.32-advantage*.36,.64,1.32);
+ return {
+  ...base,
+  windowScale,
+  targetSpeed:base.targetSpeed*(1+advantage*.58-deficit*.25),
+  targetDrift:base.targetDrift*(1+advantage*.22-deficit*.15),
+  targetWobble:base.targetWobble*(1+advantage*.20-deficit*.15)
+ };
+}
 // The release window is a moving target, not a fixed spot on the rail.
 // The same elapsed-time calculation drives both its animation and hit validation.
 function movingTargetWindow(elapsedMs,config,phase=state.targetPhase){
  const seconds=Math.max(0,Number(elapsedMs)||0)/1000;
- const baseWidth=Math.max(6,config.optimalMax-config.optimalMin);
+ const baseWidth=Math.max(6,(config.optimalMax-config.optimalMin)*(config.windowScale??1));
  const baseCenter=(config.optimalMin+config.optimalMax)/2;
  const drift=config.targetDrift??12;
  const speed=config.targetSpeed??2.6;
@@ -177,10 +194,11 @@ function movingTargetWindow(elapsedMs,config,phase=state.targetPhase){
 }
 function renderDriveGauge(now=performance.now()){
  const visible=clamp(state.chargeLevel,0,100);
+ const targetConfig=state.chargeConfig||pressureAdjustedDriveConfig();
  if(state.isCharging){
-  state.targetWindow=movingTargetWindow(now-state.chargeStartedAt,driveConfig(),state.targetPhase);
+  state.targetWindow=movingTargetWindow(now-state.chargeStartedAt,targetConfig,state.targetPhase);
  }
- const target=state.targetWindow||movingTargetWindow(0,driveConfig(),state.targetPhase);
+ const target=state.targetWindow||movingTargetWindow(0,targetConfig,state.targetPhase);
  $('driveTarget').style.left=target.min+'%';
  $('driveTarget').style.width=(target.max-target.min)+'%';
  $('driveFill').style.width=visible+'%';
@@ -240,8 +258,9 @@ function beginDrive(){
  state.isCharging=true;
  state.chargeStartedAt=performance.now();
  state.chargeLevel=0;
+ state.chargeConfig=pressureAdjustedDriveConfig();
  state.targetPhase=Math.random()*Math.PI*2;
- state.targetWindow=movingTargetWindow(0,driveConfig(),state.targetPhase);
+ state.targetWindow=movingTargetWindow(0,state.chargeConfig,state.targetPhase);
  renderDriveGauge(state.chargeStartedAt);
  $('driveButton').classList.add('is-charging');
  $('driveButtonLabel').textContent='BUILDING PRESSURE';
@@ -253,14 +272,15 @@ function releaseDrive(){
  if(!state.isCharging||!state.running||state.resolved)return;
  const now=performance.now();
  const elapsed=now-state.chargeStartedAt;
+ const attemptConfig=state.chargeConfig||pressureAdjustedDriveConfig();
  state.chargeLevel=clamp(elapsed/1150*100,0,110);
- state.targetWindow=movingTargetWindow(elapsed,driveConfig(),state.targetPhase);
+ state.targetWindow=movingTargetWindow(elapsed,attemptConfig,state.targetPhase);
  renderDriveGauge(now);
  state.isCharging=false;
  $('driveButton').classList.remove('is-charging');
  $('driveButtonLabel').textContent='HOLD TO DRIVE';
  $('driveButtonHint').textContent='TRACK THE MOVING GREEN WINDOW';
- const result=evaluateDrive(state.chargeLevel,state.stamina,driveConfig(),state.combo,state.targetWindow);
+ const result=evaluateDrive(state.chargeLevel,state.stamina,attemptConfig,state.combo,state.targetWindow);
  state.stamina=clamp(state.stamina-result.staminaCost,0,100);
  if(result.good){
   state.combo++;
@@ -274,6 +294,7 @@ function releaseDrive(){
  $('lastHitLabel').textContent=result.label;
  applyLocalPressure(result.points);
  if(result.points>0)impact();
+ state.chargeConfig=null;
  renderStamina();
  renderDriveGauge();
  if(result.overstrain){
@@ -390,6 +411,7 @@ function startArmFight(){
  state.stamina=100;
  state.isCharging=false;
  state.chargeLevel=0;
+ state.chargeConfig=null;
  state.rivalAttackActive=false;
  state.rivalAttackDamage=0;
  state.lastSync=0;
@@ -398,7 +420,7 @@ function startArmFight(){
  state.nextRivalCheck=now+(driveConfig().aiInterval*.72);
  const config=driveConfig();
  state.targetPhase=Math.random()*Math.PI*2;
- state.targetWindow=movingTargetWindow(0,config,state.targetPhase);
+ state.targetWindow=movingTargetWindow(0,pressureAdjustedDriveConfig(),state.targetPhase);
  $('arena').style.setProperty('--pressure-shift','0%');
  $('driveButton').disabled=false;
  $('driveButton').classList.remove('is-charging');

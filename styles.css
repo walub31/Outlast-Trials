@@ -1697,3 +1697,8 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 .player-name-field .callsign-field{height:46px;font-size:14px;letter-spacing:1px}
 .callsign-hint{margin:6px 1px 0;color:#a6a18b;font:7px/1.45 var(--mono);letter-spacing:.55px}
 .player-name-field:focus-within{border-color:#b9ad84;box-shadow:inset 0 0 0 1px #b9ad8422}
+
+
+/* 0.13.26 — decorative name-field labels are not selectable; the input remains editable. */
+.player-name-field,.player-name-field .callsign-label,.player-name-field .callsign-label *,.player-name-field .callsign-hint{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.player-name-field .callsign-field{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}

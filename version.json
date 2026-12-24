@@ -1,8 +1,18 @@
 {
-  "version": "0.13.25",
+  "version": "0.13.26",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.26",
+      "date": "2026-12-24",
+      "changes": [
+        "Disabled iOS text selection on decorative player-name labels and helper text while explicitly preserving normal text selection/editing inside the name input.",
+        "Added pressure-based adaptive timing: when a Reagent leads, the target zone narrows, moves faster and drifts more; when behind, the zone widens and slows down.",
+        "The adaptive target profile is calculated from local arm advantage for both solo and online matches, and snapshotted for each hold so score updates cannot make the target jump mid-attempt.",
+        "Kept points, stamina costs, counter mechanics, player-versus-player scoring authority and bot difficulty configuration unchanged."
+      ]
+    },
     {
       "version": "0.13.25",
       "date": "2026-12-24",
