@@ -1724,3 +1724,28 @@ img,svg,video,canvas{-webkit-user-drag:none;user-drag:none}
  box-shadow:0 4px 9px #000d,inset 0 0 0 1px #e6d9b21c!important;
 }
 .reagent-choice.active .selection-mark{opacity:1;transform:none;}
+
+
+/* 0.13.29 — fixed, state-independent paper tag for SELECT YOUR REAGENT. */
+.solo-mode-screen > .design-label:not(.difficulty-label),
+.multi-mode-screen > .design-label:not(.difficulty-label){
+ isolation:isolate;
+ opacity:1!important;
+ filter:none!important;
+ mix-blend-mode:normal!important;
+ transform:none!important;
+ clip-path:none!important;
+ background:#c5b58c!important;
+ border:1px solid #776a4b!important;
+ box-shadow:0 2px 3px rgba(0,0,0,.62)!important;
+}
+.solo-mode-screen > .design-label:not(.difficulty-label):before,
+.multi-mode-screen > .design-label:not(.difficulty-label):before{
+ content:none!important;
+ display:none!important;
+}
+.solo-mode-screen > .design-label:not(.difficulty-label) span,
+.multi-mode-screen > .design-label:not(.difficulty-label) span{
+ color:#1b1912!important;
+ text-shadow:none!important;
+}

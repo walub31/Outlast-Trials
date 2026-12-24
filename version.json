@@ -1,8 +1,17 @@
 {
-  "version": "0.13.28",
+  "version": "0.13.29",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.29",
+      "date": "2026-12-24",
+      "changes": [
+        "Stabilised the SELECT YOUR REAGENT paper tag in Singleplayer and Multiplayer with a fixed beige surface and one constant shadow.",
+        "Removed its decorative pseudo-element highlight, rotation, clip-path and gradient so the heading does not visually shift or change shading alongside Reagent selection.",
+        "Left portrait cards, selected-state border/checkmark, difficulty tag and all gameplay behavior unchanged."
+      ]
+    },
     {
       "version": "0.13.28",
       "date": "2026-12-24",
