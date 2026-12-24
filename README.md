@@ -2,13 +2,13 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreation room.
 
-**Version:** 0.13.15  
+**Version:** 0.13.16  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
 **Audio:** Disabled — no sound playback is implemented.
 
-## Visual direction — 0.13.15
+## Visual direction — 0.13.16
 - Replaces the default app icon with the exact user-provided arm-wrestling artwork for the browser tab, PWA install and iPhone Home Screen.
 - Retains the male/female Reagent portraits from the supplied reference.
 - Removes the decorative CRT/vent icon from the selection screens.
@@ -34,7 +34,10 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 - EASY, NORMAL and HARD adjust the release window, bot cadence, counter time and bot pressure.
 
 ### Multiplayer
-- Both players use the same hold/release drive mechanic.
+- Both players use the same hold/release drive mechanic and the same Normal release-window profile for a fair duel; solo bot difficulty remains separate.
+- Private room joining retries short-lived room lookup/WebRTC negotiation failures a limited number of times, then displays a clear error instead of waiting forever.
+- A 20-second connection watchdog releases stalled attempts so the host can accept a fresh join.
+- PeerJS Cloud defaults are used with STUN and PeerJS TURN relay candidates.
 - The guest sends drive power to the host; the host remains authoritative for shared arm position and win/loss.
 - The host starts the match only after the guest is connected.
 - Private six-digit numeric room codes remain supported through PeerJS Cloud signaling. Gameplay messages are peer-to-peer.
@@ -54,10 +57,10 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 - The service worker uses versioned caches and pre-caches the app shell and all game images.
 
 ## Test status
-JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scoring logic, solo bot-counter logic, multiplayer drive-message validation, asset paths, version alignment and service-worker asset references are checked statically/simulated. A real iPhone test and two-device multiplayer test are still required.
+JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scoring logic, solo bot-counter logic, multiplayer drive-message validation, asset paths, version alignment and service-worker asset references are checked statically/simulated. A real iPhone test and two-device multiplayer test are still required; no successful live peer-to-peer session is claimed from static validation.
 
 ## Version history
-### 0.13.15
+### 0.13.16
 - Removed the Easterman image and all related CRT overlay effects; the original television screen is restored.
 
 ### 0.13.11

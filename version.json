@@ -1,8 +1,20 @@
 {
-  "version": "0.13.15",
+  "version": "0.13.16",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.16",
+      "date": "2026-12-24",
+      "changes": [
+        "Fixed the private-room connection flow to retry transient PeerJS room-unavailable and WebRTC negotiation failures instead of leaving guests permanently on CONNECTING.",
+        "Added a connection watchdog, bounded retry flow, explicit peer/channel error states and signal-server reconnection handling.",
+        "Switched to the documented PeerJS Cloud defaults and made the PeerJS-provided STUN/TURN relay configuration explicit.",
+        "Prevented a host from replacing an in-flight incoming player connection with duplicate retry attempts.",
+        "Added protocol-version validation and made the hello handshake re-check readiness on the data-channel open event.",
+        "Locked online duels to the same Normal release-window profile on both devices; solo Easy/Normal/Hard settings remain unchanged."
+      ]
+    },
     {
       "version": "0.13.15",
       "date": "2026-12-24",
