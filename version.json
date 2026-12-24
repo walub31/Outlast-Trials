@@ -1,8 +1,21 @@
 {
-  "version": "0.13.18",
+  "version": "0.13.19",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.19",
+      "date": "2026-12-24",
+      "changes": [
+        "Added an in-game two-player lobby with distinct Player 01 (host) and Player 02 (guest) slots, live Reagent portraits, connection states and player callsigns.",
+        "Added a remembered editable callsign (up to 18 characters) before room creation or joining; the callsign is used in the live duel.",
+        "Added a guest Ready confirmation; the host can start the match only after Player 02 has connected and confirmed readiness.",
+        "Improved WebRTC diagnostics with immediate ICE/connection failure handling and clear lobby states.",
+        "Added TCP transport variants for the existing PeerJS TURN relays plus a second Google STUN endpoint to improve compatibility with restrictive mobile networks.",
+        "Extended the direct data-channel watchdog to 30 seconds; room retry and host/guest roles remain intact.",
+        "Verified the moving release window, independent stamina/combos, host-authoritative arm control and online 1-v-1 drive scoring logic."
+      ]
+    },
     {
       "version": "0.13.18",
       "date": "2026-12-24",

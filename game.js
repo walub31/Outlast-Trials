@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.18';
+const VERSION='0.13.19';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -38,7 +38,12 @@ const profile=(name,gender,tag)=>{
  const appearance=GENDERS[gender]||GENDERS.male;
  return {name:String(name||'REAGENT').slice(0,18),short:String(name||'REAGENT').slice(0,16).toUpperCase(),tag:tag||appearance.label,gender,portrait:appearance.portrait};
 };
-const localPlayer=()=>profile($('playerName')?.value.trim()||'REAGENT-01',state.gender,'YOUR REAGENT');
+function localCallsign(role=state.online?.role||'host'){
+ const value=String($('playerName')?.value||'').replace(/[\\u0000-\\u001f\\u007f]/g,'').trim().slice(0,18);
+ return value||(role==='guest'?'REAGENT-02':'REAGENT-01');
+}
+try{$('playerName').value=localStorage.getItem('murkoffReagentCallsign')||'';}catch(_){}
+const localPlayer=()=>profile(localCallsign(),state.gender,'YOUR REAGENT');
 function toast(message){
  const el=$('toast');el.textContent=message;el.classList.add('show');
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2400);
@@ -92,7 +97,9 @@ function resetRoomUI(){
  $('roomActions').classList.remove('hidden');
  $('hostRoomPanel').classList.add('hidden');
  $('joinRoomPanel').classList.add('hidden');
- $('opponentReady').classList.add('hidden');
+ $('onlineLobbyPanel').classList.add('hidden');
+ $('onlineReadyButton').classList.add('hidden');
+ $('playerName').disabled=false;
  $('onlineStartButton').classList.add('hidden');
  $('onlineStartButton').disabled=true;
  $('onlineStartButton').querySelector('span').textContent='WAITING FOR PLAYER';
@@ -466,12 +473,63 @@ function sendHello(){
   type:'hello',
   protocol:1,
   id:current.localId,
-  name:$('playerName').value.trim().slice(0,18)||'REAGENT-01',
-  gender:state.gender
+  role:current.role,
+  name:localCallsign(current.role),
+  gender:state.gender,
+  ready:current.role==='host'
  });
 }
+function renderLobbySlot(number,player){
+ const suffix=number===1?'One':'Two';
+ $('lobbyPlayer'+suffix+'Portrait').src=(GENDERS[player.gender]||GENDERS.male).portrait;
+ $('lobbyPlayer'+suffix+'Portrait').alt='Player '+String(number)+' '+player.name;
+ $('lobbyPlayer'+suffix+'Name').textContent=player.name;
+ $('lobbyPlayer'+suffix+'Status').textContent=player.status;
+}
+function renderLobby(){
+ const current=state.online;
+ const panel=$('onlineLobbyPanel');
+ if(!current){panel.classList.add('hidden');return;}
+ panel.classList.remove('hidden');
+ let playerOne,playerTwo;
+ if(current.role==='host'){
+  playerOne={name:localCallsign('host'),gender:state.gender,status:'ROOM OWNER · READY'};
+  playerTwo=current.remote
+   ?{name:current.remote.name,gender:current.remote.gender,status:current.remote.ready?'CONNECTED · READY':'CONNECTED · NOT READY'}
+   :{name:current.connectionFailed?'PLAYER 02 NOT REACHED':'WAITING FOR PLAYER 02',gender:'female',status:current.connectionFailed?'CHECK CODE OR NETWORK':'SHARE THE SIX-DIGIT CODE'};
+ }else{
+  playerOne=current.remote
+   ?{name:current.remote.name,gender:current.remote.gender,status:current.remote.ready?'HOST · READY':'HOST · CONNECTED'}
+   :{name:current.connectionFailed?'HOST NOT REACHED':'WAITING FOR PLAYER 01',gender:'male',status:current.connectionFailed?'CHECK CODE OR NETWORK':'FINDING HOST'};
+  playerTwo={name:localCallsign('guest'),gender:state.gender,status:current.localReady?'YOU · READY':current.connected?'CONNECTED · PRESS READY':'CONNECTING TO ROOM'};
+ }
+ renderLobbySlot(1,playerOne);
+ renderLobbySlot(2,playerTwo);
+ const connected=!!current.connected&&!!current.remote;
+ $('onlineReadyButton').classList.toggle('hidden',!(current.role==='guest'&&connected));
+ $('onlineReadyButton').disabled=!!current.localReady;
+ $('onlineReadyButton').textContent=current.localReady?'READY · WAITING FOR HOST':"I'M READY";
+ $('onlineStartButton').classList.remove('hidden');
+ if(current.role==='host'){
+  $('onlineStartButton').disabled=!connected||!current.remote.ready;
+  $('onlineStartButton').querySelector('span').textContent=current.remote?.ready?'START DUEL':connected?'WAITING FOR PLAYER 02':'WAITING FOR PLAYER';
+  $('lobbyStatusText').textContent=current.remote?.ready?'BOTH REAGENTS READY · HOST CAN START':'PLAYER 01 READY · WAITING FOR PLAYER 02';
+ }else{
+  $('onlineStartButton').disabled=true;
+  $('onlineStartButton').querySelector('span').textContent='WAITING FOR HOST';
+  $('lobbyStatusText').textContent=current.localReady?'PLAYER 02 READY · WAITING FOR HOST':'PLAYER 02 · CONFIRM WHEN READY';
+ }
+}
+function markOnlineReady(){
+ const current=state.online;
+ if(!current||current.role!=='guest'||!current.connected||!current.remote||current.localReady)return;
+ current.localReady=true;
+ renderLobby();
+ status('YOU ARE READY · WAITING FOR PLAYER 01');
+ send({type:'ready',protocol:1,id:current.localId,name:localCallsign('guest')});
+}
 const MAX_ROOM_CONNECT_ATTEMPTS=4;
-const ROOM_CONNECTION_TIMEOUT_MS=20000;
+const ROOM_CONNECTION_TIMEOUT_MS=30000;
 function finishRoomJoinFailure(message){
  const current=state.online;
  if(!current||current.role!=='guest')return;
@@ -547,8 +605,10 @@ function wire(connection){
   if(current.connectionWatchdog){clearTimeout(current.connectionWatchdog);current.connectionWatchdog=null;}
   current.connected=true;
   current.connectionPending=false;
+  current.connectionFailed=false;
   sendHello();
-  status('DIRECT CONNECTION ESTABLISHED · WAITING FOR YOUR OPPONENT');
+  renderLobby();
+  status('DIRECT CONNECTION ESTABLISHED · LOBBY OPEN');
   if(current.remote)maybeStartReady();
  };
  connection.on('open',opened);
@@ -563,15 +623,16 @@ function wire(connection){
   current.connected=false;
   current.connectionPending=false;
   current.dc=null;
+  current.localReady=false;
   if(current.connectionWatchdog){clearTimeout(current.connectionWatchdog);current.connectionWatchdog=null;}
-  if(current.role==='guest'&&!wasConnected)retryRoomConnection('ROOM CONNECTION CLOSED');
+  if(current.role==='guest'&&!wasConnected){renderLobby();retryRoomConnection('ROOM CONNECTION CLOSED');}
   else if(current.role==='host'){
    current.remote=null;
-   $('opponentReady').classList.add('hidden');
-   $('onlineStartButton').disabled=true;
-   $('onlineStartButton').querySelector('span').textContent='WAITING FOR PLAYER';
+   current.connectionFailed=false;
+   renderLobby();
    status('PLAYER DISCONNECTED · ROOM IS OPEN AGAIN');
   }else if(wasConnected){
+   renderLobby();
    status('CONNECTION LOST · RETURN TO MULTIPLAYER AND REJOIN');
   }
  });
@@ -581,14 +642,50 @@ function wire(connection){
   if(current.role==='guest'&&!current.connected)retryRoomConnection('DIRECT CONNECTION FAILED');
   else status('CONNECTION ERROR · PLEASE REJOIN THE ROOM');
  });
+ const pc=connection.peerConnection;
+ if(pc&&typeof pc.addEventListener==='function'){
+  pc.addEventListener('iceconnectionstatechange',()=>{
+   if(state.online!==current||current.dc!==connection||current.connected)return;
+   const iceState=pc.iceConnectionState;
+   if(iceState==='failed'){
+    if(current.role==='guest')retryRoomConnection('ICE PATH FAILED · TRYING ANOTHER ROUTE');
+    else{
+     current.connectionPending=false;current.dc=null;current.connectionFailed=true;
+     try{connection.close();}catch(_){}
+     renderLobby();
+     status('NETWORK PATH FAILED · WAITING FOR PLAYER 02 TO RETRY');
+    }
+   }else if(iceState==='checking'){
+    status('CHECKING NETWORK ROUTE · PLEASE WAIT…');
+   }
+  });
+  pc.addEventListener('connectionstatechange',()=>{
+   if(state.online!==current||current.dc!==connection||current.connected)return;
+   if(pc.connectionState==='failed'){
+    if(current.role==='guest')retryRoomConnection('WEBRTC PATH FAILED · RETRYING');
+    else{
+     current.connectionPending=false;current.dc=null;current.connectionFailed=true;
+     try{connection.close();}catch(_){}
+     renderLobby();
+     status('WEBRTC PATH FAILED · WAITING FOR PLAYER 02 TO RETRY');
+    }
+   }
+  });
+  pc.addEventListener('icecandidateerror',event=>{
+   if(state.online!==current)return;
+   console.warn('ICE candidate error.',event.errorCode,event.url,event.errorText);
+  });
+ }
  current.connectionWatchdog=setTimeout(()=>{
   if(state.online!==current||current.dc!==connection||connection.open)return;
   if(current.role==='guest')retryRoomConnection('CONNECTION TIMED OUT');
   else{
    current.connectionPending=false;
    current.dc=null;
+   current.connectionFailed=true;
    try{connection.close();}catch(_){}
-   status('CONNECTION TIMED OUT · ASK YOUR FRIEND TO TRY AGAIN');
+   renderLobby();
+   status('NETWORK ROUTE TIMED OUT · PLAYER 02 CAN RETRY');
   }
  },ROOM_CONNECTION_TIMEOUT_MS);
  if(connection.open)opened();
@@ -601,21 +698,31 @@ function attachPeer(role,code){
   debug:1,
   config:{
    iceServers:[
-    {urls:'stun:stun.l.google.com:19302'},
+    {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
     {
-     urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],
+     urls:[
+      'turn:eu-0.turn.peerjs.com:3478',
+      'turn:eu-0.turn.peerjs.com:3478?transport=tcp',
+      'turn:us-0.turn.peerjs.com:3478',
+      'turn:us-0.turn.peerjs.com:3478?transport=tcp'
+     ],
      username:'peerjs',
      credential:'peerjsp'
     }
    ],
+   iceTransportPolicy:'all',
+   iceCandidatePoolSize:4,
    sdpSemantics:'unified-plan'
   }
  };
  const peer=role==='host'?new window.Peer('MURKOFF-'+code,peerOptions):new window.Peer(peerOptions);
  state.online={
   role,peer,dc:null,connected:false,connectionPending:false,remote:null,localId:'',roomCode:code,
-  connectionAttempts:0,peerOpenTimer:null,connectionWatchdog:null,connectionRetryTimer:null,reconnectTimer:null
+  localReady:false,connectionFailed:false,connectionAttempts:0,
+  peerOpenTimer:null,connectionWatchdog:null,connectionRetryTimer:null,reconnectTimer:null
  };
+ $('playerName').disabled=true;
+ renderLobby();
  state.remote=null;
  state.online.peerOpenTimer=setTimeout(()=>{
   const current=state.online;
@@ -630,9 +737,11 @@ function attachPeer(role,code){
   current.localId=id;
   if(role==='host'){
    renderRoomCode(code);
-   status('ROOM READY · SHARE THE CODE WITH YOUR FRIEND');
+   renderLobby();
+   status('ROOM READY · PLAYER 01 · SHARE THE CODE');
   }else{
    $('joinRoomButton').disabled=true;
+   renderLobby();
    status('ROOM CODE ACCEPTED · FINDING HOST…');
    connectToRoom(peer,code);
   }
@@ -746,25 +855,14 @@ async function shareRoomCode(){
  copy(value);
 }
 function maybeStartReady(){
- if(!state.online?.connected||!state.online.remote)return;
- const remote=state.online.remote;
- $('onlineOpponentPortrait').src=(GENDERS[remote.gender]||GENDERS.male).portrait;
- $('onlineOpponentPortrait').alt=remote.name;
- $('onlineOpponentName').textContent=remote.name;
- $('opponentReady').classList.remove('hidden');
- $('onlineStartButton').classList.remove('hidden');
+ if(!state.online)return;
+ renderLobby();
+ if(!state.online.connected||!state.online.remote)return;
  if(state.online.role==='host'){
-  $('hostRoomPanel').classList.remove('hidden');
-  $('onlineStartButton').disabled=false;
-  $('onlineStartButton').querySelector('span').textContent='START MATCH';
-  $('onlineOpponentStatus').textContent='CONNECTED · READY TO PLAY';
-  status('OPPONENT CONNECTED · START THE MATCH');
+  status(state.online.remote.ready?'BOTH REAGENTS READY · START THE DUEL':'PLAYER 02 CONNECTED · WAITING FOR READY');
  }else{
   $('joinRoomPanel').classList.add('hidden');
-  $('onlineStartButton').disabled=true;
-  $('onlineStartButton').querySelector('span').textContent='WAITING FOR HOST';
-  $('onlineOpponentStatus').textContent='CONNECTED · WAITING FOR HOST';
-  status('CONNECTED · WAITING FOR THE HOST TO START');
+  status(state.online.localReady?'PLAYER 02 READY · WAITING FOR HOST':'CONNECTED · CONFIRM WHEN READY');
  }
 }
 function send(message){
@@ -778,9 +876,23 @@ function peerMessage(message){
  if(message.type==='hello'){
   if(message.id===state.online.localId)return;
   if((message.protocol&&message.protocol!==1)||!['male','female'].includes(message.gender))return;
-  state.online.remote={id:message.id,name:String(message.name||'REAGENT').slice(0,18),gender:message.gender};maybeStartReady();return;
+  const previous=state.online.remote;
+  state.online.remote={
+   id:message.id,
+   name:String(message.name||'REAGENT').replace(/[\\u0000-\\u001f\\u007f]/g,'').slice(0,18),
+   gender:message.gender,
+   ready:message.ready===true||previous?.ready===true
+  };
+  maybeStartReady();return;
  }
- if(message.type==='beginMatch'&&state.online.role==='guest'){showOnlineMatch(false);return;}
+ if(message.type==='ready'&&state.online.role==='host'&&state.online.remote&&message.id===state.online.remote.id){
+  state.online.remote.ready=true;
+  maybeStartReady();
+  return;
+ }
+ if(message.type==='beginMatch'&&state.online.role==='guest'&&state.online.connected&&state.online.localReady){
+  showOnlineMatch(false);return;
+ }
  if(message.type==='drive'&&state.online.role==='host'&&state.running){
   const points=clamp(Number(message.points)||0,-8,24);
   state.armProgress=clamp(state.armProgress-points,-100,100);
@@ -789,16 +901,24 @@ function peerMessage(message){
   return;
  }
  if(message.type==='armState'&&state.online.role==='guest'){
-  if(Number.isFinite(message.progress)){state.armProgress=clamp(message.progress,-100,100);updateArmVisual();}return;
+  if(Number.isFinite(message.progress)){state.armProgress=clamp(message.progress,-100,100);updateArmVisual();}
+  return;
  }
  if(message.type==='matchEnd'){
-  const localWon=message.winner===state.online.role;state.armProgress=message.winner==='host'?100:-100;finishArmFight(localWon,false);return;
+  const localWon=message.winner===state.online.role;
+  state.armProgress=message.winner==='host'?100:-100;
+  finishArmFight(localWon,false);
+  return;
  }
 }
+
 function showOnlineMatch(notifyGuest=true){
- if(!state.online?.remote)return;
+ if(!state.online?.remote||!state.online.connected)return;
+ if(state.online.role==='host'&&!state.online.remote.ready){toast('WAIT FOR PLAYER 02 TO CONFIRM READY');return;}
+ if(state.online.role==='guest'&&!state.online.localReady)return;
+ state.online.matchStarted=true;
  state.mode='online';stopLoop();state.activeOpponent=null;
- const player=profile($('playerName').value.trim()||'REAGENT-01',state.gender,'YOUR REAGENT');
+ const player=profile(localCallsign(state.online.role),state.gender,'YOUR REAGENT');
  const rival=profile(state.online.remote.name,state.online.remote.gender,'RIVAL REAGENT');
  showArenaCharacters(player,rival);
  $('matchEyebrow').textContent='RECREATION CELL / LIVE 1 VS 1';
@@ -861,7 +981,13 @@ $('chooseAgainButton').addEventListener('click',()=>{
  if(state.mode==='online'){closePeer();showScreen('multiplayerScreen');}
  else showScreen('charactersScreen');
 });
-$('playerName').addEventListener('change',()=>{if(state.online?.connected)sendHello();});
+$('playerName').addEventListener('input',()=>{
+ const input=$('playerName');
+ input.value=input.value.replace(/[\\u0000-\\u001f\\u007f]/g,'').slice(0,18);
+ try{localStorage.setItem('murkoffReagentCallsign',input.value);}catch(_){}
+ if(state.online&&!state.online.connected)renderLobby();
+ if(state.online?.connected)sendHello();
+});
 $('createRoomButton').addEventListener('click',createRoom);
 $('showJoinButton').addEventListener('click',showJoinRoom);
 $('joinRoomButton').addEventListener('click',joinRoom);
@@ -873,7 +999,8 @@ $('roomCodeInput').addEventListener('input',()=>{
  input.value=input.value.replace(/\D/g,'').slice(0,6);
 });
 $('roomCodeInput').addEventListener('keydown',event=>{if(event.key==='Enter')joinRoom();});
-$('onlineStartButton').addEventListener('click',()=>{if(state.online?.role==='host'&&state.online.remote)showOnlineMatch();});
+$('onlineReadyButton').addEventListener('click',markOnlineReady);
+$('onlineStartButton').addEventListener('click',()=>{if(state.online?.role==='host'&&state.online.remote?.ready)showOnlineMatch();});
 document.addEventListener('visibilitychange',()=>{
  if(state.mode==='solo'&&document.hidden&&state.running){stopLoop();state.paused=true;$('timingHint').textContent='SESSION PAUSED · RETURN TO CONTINUE.';}
  else if(state.mode==='solo'&&!document.hidden&&state.paused&&!state.resolved){state.paused=false;startArmLoop();}

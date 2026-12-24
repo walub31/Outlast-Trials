@@ -1662,3 +1662,27 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
  text-align:center!important;
 }
 .main-menu-button .menu-icon{display:none!important}
+
+
+/* 0.13.19 — named two-player recreation lobby. */
+.callsign-label{display:block;margin:10px 0 6px;color:#d5c7a2;font:900 10px var(--display);letter-spacing:1.6px}
+.callsign-label span{float:right;color:#8f927b;font:6px var(--mono);letter-spacing:.7px}
+.callsign-field{width:100%;height:43px;padding:8px 11px;border:1px solid #82765b;border-radius:1px;background:linear-gradient(180deg,#10150f,#070b08);color:#e8dfc7;font:800 13px var(--mono);letter-spacing:.9px;outline:none}
+.callsign-field:focus{border-color:#d2c293;box-shadow:0 0 0 1px #d2c29355}
+.callsign-field:disabled{opacity:.72}
+.online-lobby{margin-top:11px;padding:11px 9px 9px;border:1px solid #978760;background:linear-gradient(145deg,#191b13,#080b08);box-shadow:inset 0 0 0 1px #e1d3a51a,0 5px 15px #0008}
+.lobby-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;padding:0 1px 8px;border-bottom:1px solid #97876066;color:#dbcda7;font:900 10px var(--display);letter-spacing:1.4px}
+.lobby-heading b{color:#a99d7e;font:8px var(--mono);letter-spacing:1px}
+.lobby-player-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lobby-player{display:grid;grid-template-columns:45px minmax(0,1fr) 18px;gap:7px;align-items:center;min-width:0;min-height:70px;padding:6px;border:1px solid #625b43;background:linear-gradient(140deg,#171b13,#090c09)}
+.lobby-player img{width:45px;height:56px;object-fit:cover;object-position:center 25%;border:1px solid #82765b;filter:sepia(.13) contrast(1.08)}
+.lobby-player-copy{min-width:0}
+.lobby-player-copy span{display:block;color:#b8aa84;font:6px var(--mono);letter-spacing:.45px;white-space:nowrap}
+.lobby-player-copy strong{display:block;margin-top:5px;color:#eee4ca;font:900 clamp(10px,2.7vw,13px)/1.05 var(--display);overflow-wrap:anywhere;letter-spacing:.3px}
+.lobby-player-copy small{display:block;margin-top:5px;color:#a6a18b;font:6px/1.35 var(--mono);letter-spacing:.2px}
+.lobby-player-number{align-self:start;color:#948769;font:8px var(--mono)}
+.lobby-footnote{display:flex;align-items:center;gap:7px;min-height:24px;padding-top:7px;color:#b9ae91;font:6px var(--mono);letter-spacing:.6px}
+.lobby-footnote .status-pulse{width:6px;height:6px;flex:0 0 6px;background:#d4c69b;box-shadow:0 0 7px #d4c69b}
+.lobby-ready-button{width:100%;min-height:46px;margin-top:9px;border-color:#c3b58a;background:linear-gradient(110deg,#3b4730,#172117);color:#eee4c6;font:900 15px var(--display);letter-spacing:1px}
+.lobby-ready-button:disabled{opacity:.66}
+@media(max-width:370px){.lobby-player{grid-template-columns:37px minmax(0,1fr) 14px;gap:5px;padding:5px}.lobby-player img{width:37px;height:50px}.lobby-player-copy span{font-size:5px}.lobby-player-copy strong{font-size:10px}.lobby-player-copy small{font-size:5px}.callsign-label span{font-size:5px}}

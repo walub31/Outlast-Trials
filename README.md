@@ -2,13 +2,13 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreation room.
 
-**Version:** 0.13.18  
+**Version:** 0.13.19  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
 **Audio:** Disabled — no sound playback is implemented.
 
-## Visual direction — 0.13.18
+## Visual direction — 0.13.19
 - Replaces the default app icon with the exact user-provided arm-wrestling artwork for the browser tab, PWA install and iPhone Home Screen.
 - Retains the male/female Reagent portraits from the supplied reference.
 - Removes the decorative CRT/vent icon from the selection screens.
@@ -34,10 +34,13 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 - EASY, NORMAL and HARD adjust the release window, bot cadence, counter time and bot pressure.
 
 ### Multiplayer
+- Players set a callsign before creating or joining a room; the name is remembered on the device and shown in the lobby and match.
+- The lobby shows Player 01 (host) and Player 02 (guest), their Reagent portraits, names and readiness states.
+- Player 02 must confirm Ready before Player 01 can start the duel; the host then starts the match for both players.
 - Both players use the same hold/release drive mechanic and the same Normal release-window profile for a fair duel; solo bot difficulty remains separate.
 - Private room joining retries short-lived room lookup/WebRTC negotiation failures a limited number of times, then displays a clear error instead of waiting forever.
 - A 20-second connection watchdog releases stalled attempts so the host can accept a fresh join.
-- PeerJS Cloud defaults are used with STUN and PeerJS TURN relay candidates.
+- PeerJS Cloud defaults are used with Google STUN plus PeerJS TURN relay candidates over UDP and TCP. A second public TURN provider requires its own credentials and is not embedded.
 - The guest sends drive power to the host; the host remains authoritative for shared arm position and win/loss.
 - The host starts the match only after the guest is connected.
 - Private six-digit numeric room codes remain supported through PeerJS Cloud signaling. Gameplay messages are peer-to-peer.
@@ -57,10 +60,10 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 - The service worker uses versioned caches and pre-caches the app shell and all game images.
 
 ## Test status
-JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scoring logic, solo bot-counter logic, multiplayer drive-message validation, asset paths, version alignment and service-worker asset references are checked statically/simulated. A real iPhone test and two-device multiplayer test are still required; no successful live peer-to-peer session is claimed from static validation.
+JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scoring logic, solo bot-counter logic, multiplayer drive-message validation, asset paths, version alignment and service-worker asset references are checked statically/simulated. JavaScript syntax, lobby state flow and the arm-control scoring path have been checked locally. A real iPhone test and two-device multiplayer test are still required; no successful live peer-to-peer session is claimed from local simulation.
 
 ## Version history
-### 0.13.18
+### 0.13.19
 - Removed the Easterman image and all related CRT overlay effects; the original television screen is restored.
 
 ### 0.13.11
