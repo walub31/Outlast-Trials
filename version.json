@@ -1,17 +1,8 @@
 {
-  "version": "0.13.28",
+  "version": "0.13.27",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
-    {
-      "version": "0.13.28",
-      "date": "2026-12-24",
-      "changes": [
-        "Added a dedicated CRT phosphor overlay precisely inside the existing television screen on the main-menu artwork; the original bezel and monitor outline remain visible.",
-        "Added subtle scanlines, phosphor glow, intermittent brightness flicker, rolling signal bands and brief horizontal interference for an Outlast-inspired CRT effect.",
-        "The flicker is limited to the inner screen area and respects the existing reduced-motion setting."
-      ]
-    },
     {
       "version": "0.13.27",
       "date": "2026-12-24",
