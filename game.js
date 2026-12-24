@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.16';
+const VERSION='0.13.17';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -115,7 +115,7 @@ function closePeer(){
  if(current?.peer){try{current.peer.destroy();}catch(_){}}
  state.online=null;state.remote=null;
  resetRoomUI();
- status('Create a room or join your friend\\'s room.');
+ status("Create a room or join your friend's room.");
 }
 function localArmProgress(){return state.mode==='online'&&state.online?.role==='guest'?-state.armProgress:state.armProgress;}
 function updateScores(){

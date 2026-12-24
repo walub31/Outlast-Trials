@@ -1,8 +1,15 @@
 {
-  "version": "0.13.16",
+  "version": "0.13.17",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.17",
+      "date": "2026-12-24",
+      "changes": [
+        "Corrected a JavaScript string-escaping typo in the multiplayer room cleanup status message; no room connection behavior changed."
+      ]
+    },
     {
       "version": "0.13.16",
       "date": "2026-12-24",
