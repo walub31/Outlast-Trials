@@ -2,13 +2,13 @@
 
 Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreation room.
 
-**Version:** 0.13.24  
+**Version:** 0.13.25  
 **Platforms:** HTML5 / PWA · iPhone · Android  
 **Language:** English  
 **Orientation:** Portrait only  
 **Audio:** Disabled — no sound playback is implemented.
 
-## Visual direction — 0.13.24
+## Visual direction — 0.13.25
 - Replaces the default app icon with the exact user-provided arm-wrestling artwork for the browser tab, PWA install and iPhone Home Screen.
 - Retains the male/female Reagent portraits from the supplied reference.
 - Removes the decorative CRT/vent icon from the selection screens.
@@ -34,7 +34,7 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 - EASY, NORMAL and HARD adjust the release window, bot cadence, counter time and bot pressure.
 
 ### Multiplayer
-- Players set a callsign before creating or joining a room; the name is remembered on the device and shown in the lobby and match.
+- Players enter a name in the clearly labeled YOUR NAME field before creating or joining a room; the name is remembered on the device and shown in the lobby and match. Names are limited to 18 characters.
 - The lobby shows Player 01 (host) and Player 02 (guest), their Reagent portraits, names and readiness states.
 - Player 02 must confirm Ready before Player 01 can start the duel; the host then starts the match for both players.
 - Both players use the same hold/release drive mechanic and the same Normal release-window profile for a fair duel; solo bot difficulty remains separate.
@@ -64,7 +64,7 @@ Unofficial fan-made portrait arm-wrestling game inspired by the Murkoff recreati
 JavaScript syntax, HTML/JS DOM references, room-code grid markup, pressure scoring logic, solo bot-counter logic, multiplayer drive-message validation, asset paths, version alignment and service-worker asset references are checked statically/simulated. JavaScript syntax, lobby state flow and the arm-control scoring path have been checked locally. Peer-level host WebRTC error cleanup and TURN credential parsing are checked locally/simulated. No-account TURN JSON parsing, expiry handling and host peer-level WebRTC cleanup are checked locally/simulated. A real iPhone test using freshly generated credentials and two-device multiplayer test are still required; no successful live peer-to-peer session is claimed from local simulation.
 
 ## Version history
-### 0.13.24
+### 0.13.25
 - Removed the Easterman image and all related CRT overlay effects; the original television screen is restored.
 
 ### 0.13.11

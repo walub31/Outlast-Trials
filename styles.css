@@ -1688,3 +1688,12 @@ body:has(.home-screen:not(.hidden)){overflow:hidden;touch-action:pan-y}
 @media(max-width:370px){.lobby-player{grid-template-columns:37px minmax(0,1fr) 14px;gap:5px;padding:5px}.lobby-player img{width:37px;height:50px}.lobby-player-copy span{font-size:5px}.lobby-player-copy strong{font-size:10px}.lobby-player-copy small{font-size:5px}.callsign-label span{font-size:5px}}
 
 
+
+
+/* 0.13.25 — clear player-name entry before a private match. */
+.player-name-field{margin:12px 0 11px;padding:10px 10px 8px;border:1px solid #625a43;background:linear-gradient(145deg,#11170f,#080b08)}
+.player-name-field .callsign-label{margin:0 0 7px;font-size:11px;letter-spacing:1.8px}
+.player-name-field .callsign-label span{font-size:7px;letter-spacing:.7px}
+.player-name-field .callsign-field{height:46px;font-size:14px;letter-spacing:1px}
+.callsign-hint{margin:6px 1px 0;color:#a6a18b;font:7px/1.45 var(--mono);letter-spacing:.55px}
+.player-name-field:focus-within{border-color:#b9ad84;box-shadow:inset 0 0 0 1px #b9ad8422}

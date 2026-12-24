@@ -1,8 +1,16 @@
 {
-  "version": "0.13.24",
+  "version": "0.13.25",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.25",
+      "date": "2026-12-24",
+      "changes": [
+        "Made the multiplayer name entry more explicit and prominent: YOUR NAME with ENTER YOUR NAME placeholder and a note that the name appears in the lobby and duel.",
+        "Kept the 18-character limit, device-local name saving while typing, and automatic exchange of the chosen name with the opponent."
+      ]
+    },
     {
       "version": "0.13.24",
       "date": "2026-12-24",
