@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.13.20';
+const VERSION='0.13.21';
 const $=id=>document.getElementById(id);
 const screens=['homeScreen','charactersScreen','multiplayerScreen','matchScreen','resultScreen'];
 const GENDERS={
@@ -491,34 +491,80 @@ function renderLobby(){
  const panel=$('onlineLobbyPanel');
  if(!current){panel.classList.add('hidden');return;}
  panel.classList.remove('hidden');
- let playerOne,playerTwo;
+ const attempts=current.connectionAttempts||0;
+ let playerOne,playerTwo,lobbyMessage;
  if(current.role==='host'){
-  playerOne={name:localCallsign('host'),gender:state.gender,status:'ROOM OWNER · READY'};
-  playerTwo=current.remote
-   ?{name:current.remote.name,gender:current.remote.gender,status:current.remote.ready?'CONNECTED · READY':'CONNECTED · NOT READY'}
-   :{name:current.connectionFailed?'PLAYER 02 NOT REACHED':'WAITING FOR PLAYER 02',gender:'female',status:current.connectionFailed?'CHECK CODE OR NETWORK':'SHARE THE SIX-DIGIT CODE'};
+  playerOne={
+   name:localCallsign('host'),gender:state.gender,
+   status:current.localId?'ROOM ONLINE · HOST READY':'CONNECTING TO SIGNAL SERVER'
+  };
+  if(current.remote){
+   playerTwo={
+    name:current.remote.name,gender:current.remote.gender,
+    status:current.remote.ready?'CONNECTED · READY':'CONNECTED · NOT READY'
+   };
+  }else if(current.connectionPending){
+   playerTwo={name:'PLAYER 02',gender:'female',status:'INCOMING CONNECTION · VERIFYING'};
+  }else if(current.connectionFailed){
+   playerTwo={name:'PLAYER 02 NOT REACHED',gender:'female',status:'CONNECTION FAILED · ROOM STILL OPEN'};
+  }else{
+   playerTwo={name:'WAITING FOR PLAYER 02',gender:'female',status:'SHARE CODE · WAITING AT TABLE'};
+  }
+  lobbyMessage=current.remote?.ready
+   ?'BOTH REAGENTS READY · HOST CAN START'
+   :current.remote
+    ?'PLAYER 02 CONNECTED · WAITING FOR READY'
+    :current.connectionPending
+     ?'PLAYER 02 IS CONNECTING · VERIFYING DATA CHANNEL'
+     :current.localId
+      ?'ROOM ONLINE · SHARE CODE WITH PLAYER 02'
+      :'OPENING PRIVATE ROOM · PLEASE WAIT';
  }else{
   playerOne=current.remote
    ?{name:current.remote.name,gender:current.remote.gender,status:current.remote.ready?'HOST · READY':'HOST · CONNECTED'}
-   :{name:current.connectionFailed?'HOST NOT REACHED':'WAITING FOR PLAYER 01',gender:'male',status:current.connectionFailed?'CHECK CODE OR NETWORK':'FINDING HOST'};
-  playerTwo={name:localCallsign('guest'),gender:state.gender,status:current.localReady?'YOU · READY':current.connected?'CONNECTED · PRESS READY':'CONNECTING TO ROOM'};
+   :{
+    name:current.connectionFailed?'HOST NOT REACHED':'WAITING FOR PLAYER 01',
+    gender:'male',
+    status:current.connectionFailed?'CHECK CODE OR HOST STATUS':
+     current.connectionPending?'ESTABLISHING DATA CHANNEL':
+     attempts?'HOST LOOKUP · RETRY '+attempts+'/'+MAX_ROOM_CONNECT_ATTEMPTS:
+     current.localId?'SIGNAL SERVER ONLINE · LOOKING FOR HOST':'CONNECTING TO SIGNAL SERVER'
+   };
+  playerTwo={
+   name:localCallsign('guest'),gender:state.gender,
+   status:current.localReady?'YOU · READY':
+    current.connected?'CONNECTED · PRESS READY':
+    current.connectionFailed?'NOT CONNECTED · TRY AGAIN':
+    current.connectionPending?'CONNECTING TO HOST':
+    current.localId?'CONTACTING PLAYER 01':'CONNECTING TO SIGNAL SERVER'
+  };
+  lobbyMessage=current.connectionFailed
+   ?'HOST NOT FOUND · CHECK THAT PLAYER 01 IS STILL IN THE ROOM'
+   :current.connected&&current.remote
+    ?current.localReady?'PLAYER 02 READY · WAITING FOR HOST':'CONNECTED · PLAYER 02 MUST CONFIRM READY'
+    :current.connectionPending
+     ?'ROOM FOUND · ESTABLISHING DIRECT DATA CHANNEL'
+     :attempts
+      ?'HOST LOOKUP IN PROGRESS · ATTEMPT '+attempts+'/'+MAX_ROOM_CONNECT_ATTEMPTS
+      :current.localId
+       ?'SIGNAL SERVER ONLINE · SEARCHING FOR PLAYER 01'
+       :'CONNECTING TO PEERJS SIGNAL SERVER';
  }
  renderLobbySlot(1,playerOne);
  renderLobbySlot(2,playerTwo);
  const connected=!!current.connected&&!!current.remote;
  $('onlineReadyButton').classList.toggle('hidden',!(current.role==='guest'&&connected));
- $('onlineReadyButton').disabled=!!current.localReady;
+ $('onlineReadyButton').disabled=!!current.localReady||!connected;
  $('onlineReadyButton').textContent=current.localReady?'READY · WAITING FOR HOST':"I'M READY";
  $('onlineStartButton').classList.remove('hidden');
  if(current.role==='host'){
   $('onlineStartButton').disabled=!connected||!current.remote.ready;
   $('onlineStartButton').querySelector('span').textContent=current.remote?.ready?'START DUEL':connected?'WAITING FOR PLAYER 02':'WAITING FOR PLAYER';
-  $('lobbyStatusText').textContent=current.remote?.ready?'BOTH REAGENTS READY · HOST CAN START':'PLAYER 01 READY · WAITING FOR PLAYER 02';
  }else{
   $('onlineStartButton').disabled=true;
   $('onlineStartButton').querySelector('span').textContent='WAITING FOR HOST';
-  $('lobbyStatusText').textContent=current.localReady?'PLAYER 02 READY · WAITING FOR HOST':'PLAYER 02 · CONFIRM WHEN READY';
  }
+ $('lobbyStatusText').textContent=lobbyMessage;
 }
 function markOnlineReady(){
  const current=state.online;
@@ -528,16 +574,19 @@ function markOnlineReady(){
  status('YOU ARE READY · WAITING FOR PLAYER 01');
  send({type:'ready',protocol:1,id:current.localId,name:localCallsign('guest')});
 }
-const MAX_ROOM_CONNECT_ATTEMPTS=4;
-const ROOM_CONNECTION_TIMEOUT_MS=30000;
+const MAX_ROOM_CONNECT_ATTEMPTS=6;
+const ROOM_CONNECTION_TIMEOUT_MS=25000;
 function finishRoomJoinFailure(message){
  const current=state.online;
  if(!current||current.role!=='guest')return;
  current.connectionPending=false;
+ current.connectionFailed=true;
+ current.lastConnectionError=message;
  if(current.peerOpenTimer){clearTimeout(current.peerOpenTimer);current.peerOpenTimer=null;}
  if(current.connectionWatchdog){clearTimeout(current.connectionWatchdog);current.connectionWatchdog=null;}
  if(current.connectionRetryTimer){clearTimeout(current.connectionRetryTimer);current.connectionRetryTimer=null;}
  if(current.dc){const old=current.dc;current.dc=null;try{old.close();}catch(_){}}
+ renderLobby();
  status(message);
  $('joinRoomButton').disabled=false;
  $('onlineStartButton').classList.add('hidden');
@@ -558,17 +607,21 @@ function retryRoomConnection(reason){
   return;
  }
  const nextAttempt=current.connectionAttempts+1;
- status((reason||'ROOM NOT READY')+' · RETRY '+nextAttempt+'/'+MAX_ROOM_CONNECT_ATTEMPTS);
+ current.connectionFailed=false;
+ current.lastConnectionError=reason||'ROOM NOT READY';
+ renderLobby();
+ status((reason||'HOST NOT READY')+' · RETRY '+nextAttempt+'/'+MAX_ROOM_CONNECT_ATTEMPTS);
+ const retryDelay=Math.min(1200+current.connectionAttempts*900,4500);
  current.connectionRetryTimer=setTimeout(()=>{
   current.connectionRetryTimer=null;
   if(state.online!==current||current.connected||!current.peer||current.peer.destroyed)return;
   if(current.peer.disconnected){
-   status('SIGNAL SERVICE RECONNECTING…');
+   status('SIGNAL SERVER RECONNECTING…');
    try{current.peer.reconnect();}catch(error){console.warn('PeerJS reconnect failed.',error);}
    return;
   }
   connectToRoom(current.peer,current.roomCode);
- },Math.min(900*nextAttempt,2600));
+ },retryDelay);
 }
 function connectToRoom(peer,code){
  const current=state.online;
@@ -579,8 +632,10 @@ function connectToRoom(peer,code){
  }
  current.connectionAttempts++;
  current.connectionPending=true;
+ current.connectionFailed=false;
  const attempt=current.connectionAttempts;
- status(attempt===1?'ROOM FOUND · ESTABLISHING DIRECT CONNECTION':'RETRYING DIRECT CONNECTION · '+attempt+'/'+MAX_ROOM_CONNECT_ATTEMPTS);
+ renderLobby();
+ status(attempt===1?'CONTACTING HOST ROOM · '+code:'RETRYING HOST LOOKUP · '+attempt+'/'+MAX_ROOM_CONNECT_ATTEMPTS);
  let connection;
  try{
   connection=peer.connect('MURKOFF-'+code,{
@@ -639,8 +694,23 @@ function wire(connection){
  connection.on('error',error=>{
   console.warn('PeerJS data connection error.',error);
   if(state.online!==current||current.dc!==connection)return;
-  if(current.role==='guest'&&!current.connected)retryRoomConnection('DIRECT CONNECTION FAILED');
-  else status('CONNECTION ERROR · PLEASE REJOIN THE ROOM');
+  const detail=String(error?.type||error?.message||'DATA CHANNEL ERROR').toUpperCase();
+  if(current.role==='guest'&&!current.connected){
+   retryRoomConnection(detail==='PEER-UNAVAILABLE'?'HOST ROOM NOT ACTIVE':'DIRECT CONNECTION FAILED · '+detail);
+  }else if(current.role==='host'&&!current.connected){
+   // A failed incoming channel must release the host's pending slot.
+   // Otherwise later retries are rejected forever as a duplicate connection.
+   current.connectionPending=false;
+   current.connectionFailed=true;
+   current.lastConnectionError=detail;
+   current.dc=null;
+   if(current.connectionWatchdog){clearTimeout(current.connectionWatchdog);current.connectionWatchdog=null;}
+   try{connection.close();}catch(_){}
+   renderLobby();
+   status('PLAYER 02 CONNECTION FAILED · ROOM IS OPEN FOR RETRY');
+  }else{
+   status('CONNECTION ERROR · '+detail);
+  }
  });
  const pc=connection.peerConnection;
  if(pc&&typeof pc.addEventListener==='function'){
@@ -683,6 +753,7 @@ function wire(connection){
    current.connectionPending=false;
    current.dc=null;
    current.connectionFailed=true;
+   current.lastConnectionError='DATA CHANNEL OPEN TIMEOUT';
    try{connection.close();}catch(_){}
    renderLobby();
    status('NETWORK ROUTE TIMED OUT · PLAYER 02 CAN RETRY');
@@ -695,27 +766,17 @@ function attachPeer(role,code){
  // PeerJS 1.5.5 defaults to its Cloud service. Keep the Cloud host/key defaults
  // and explicitly retain its documented STUN + TURN relay configuration.
  const peerOptions={
-  debug:1,
-  config:{
-   iceServers:[
-    {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
-    {
-     urls:[
-      'turn:eu-0.turn.peerjs.com:3478',
-      'turn:eu-0.turn.peerjs.com:3478?transport=tcp',
-      'turn:us-0.turn.peerjs.com:3478',
-      'turn:us-0.turn.peerjs.com:3478?transport=tcp'
-     ],
-     username:'peerjs',
-     credential:'peerjsp'
-    }
-   ],
-   iceTransportPolicy:'all',
-   iceCandidatePoolSize:4,
-   sdpSemantics:'unified-plan'
-  }
+  host:'0.peerjs.com',
+  port:443,
+  path:'/',
+  secure:true,
+  key:'peerjs',
+  debug:2
  };
- const peer=role==='host'?new window.Peer('MURKOFF-'+code,peerOptions):new window.Peer(peerOptions);
+ // Let PeerJS 1.5.5 supply its own bundled STUN/TURN configuration.
+ const peer=role==='host'
+  ?new window.Peer('MURKOFF-'+code,peerOptions)
+  :new window.Peer(undefined,peerOptions);
  state.online={
   role,peer,dc:null,connected:false,connectionPending:false,remote:null,localId:'',roomCode:code,
   localReady:false,connectionFailed:false,connectionAttempts:0,
@@ -727,6 +788,9 @@ function attachPeer(role,code){
  state.online.peerOpenTimer=setTimeout(()=>{
   const current=state.online;
   if(current?.peer!==peer||current.localId)return;
+  current.connectionFailed=true;
+  current.lastConnectionError='PEER SERVER DID NOT OPEN';
+  renderLobby();
   status('ROOM SERVICE NOT RESPONDING · CHECK YOUR INTERNET AND TRY AGAIN');
   if(role==='guest')$('joinRoomButton').disabled=false;
  },15000);
@@ -735,6 +799,7 @@ function attachPeer(role,code){
   if(current?.peer!==peer)return;
   if(current.peerOpenTimer){clearTimeout(current.peerOpenTimer);current.peerOpenTimer=null;}
   current.localId=id;
+  current.connectionFailed=false;
   if(role==='host'){
    renderRoomCode(code);
    renderLobby();
@@ -742,16 +807,28 @@ function attachPeer(role,code){
   }else{
    $('joinRoomButton').disabled=true;
    renderLobby();
-   status('ROOM CODE ACCEPTED · FINDING HOST…');
+   status('SIGNAL SERVER READY · LOOKING FOR PLAYER 01');
    connectToRoom(peer,code);
   }
  });
  if(role==='host')peer.on('connection',connection=>{
   const current=state.online;
   if(!current||current.peer!==peer)return;
-  if(current.connected||current.connectionPending){connection.close();return;}
+  if(current.connected){connection.close();return;}
+  if(current.connectionPending&&current.dc){
+   // A guest may retry while an older WebRTC negotiation is still pending.
+   // Replace that stale attempt only when it is the same guest peer.
+   if(current.dc.peer!==connection.peer){connection.close();return;}
+   const stale=current.dc;
+   current.dc=null;
+   current.connectionPending=false;
+   if(current.connectionWatchdog){clearTimeout(current.connectionWatchdog);current.connectionWatchdog=null;}
+   try{stale.close();}catch(_){}
+  }
   current.dc=connection;
   current.connectionPending=true;
+  current.connectionFailed=false;
+  renderLobby();
   wire(connection);
  });
  peer.on('error',error=>{
@@ -800,7 +877,7 @@ function createRoom(){
  $('hostRoomPanel').classList.remove('hidden');
  $('joinRoomPanel').classList.add('hidden');
  $('roomCodeInput').value='';
- renderRoomCode(code);
+ renderRoomCode('------');
  $('onlineStartButton').classList.remove('hidden');
  $('onlineStartButton').disabled=true;
  $('onlineStartButton').querySelector('span').textContent='WAITING FOR PLAYER';

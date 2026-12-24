@@ -1,8 +1,20 @@
 {
-  "version": "0.13.20",
+  "version": "0.13.21",
   "name": "OUTLAST TRIALS — Sleep Room Arm Wrestling",
   "released": "2026-12-24",
   "changelog": [
+    {
+      "version": "0.13.21",
+      "date": "2026-12-24",
+      "changes": [
+        "Fixed a host-side stale-connection bug: failed incoming data channels now release the pending lobby slot so a guest retry is not rejected indefinitely.",
+        "The host now replaces a still-pending connection attempt when the same guest peer retries, while still rejecting a second different guest.",
+        "Expanded guest room lookup retries with a longer backoff window to tolerate the host finishing room registration.",
+        "The lobby now distinguishes PeerJS signaling, room lookup, data-channel negotiation, connected and ready states; failed joins are reflected in Player 01/02 cards.",
+        "Room codes are displayed only after the host peer has successfully registered with PeerJS, preventing guests from using a not-yet-active room code.",
+        "Switched to the bundled PeerJS 1.5.5 default ICE configuration and explicit PeerJS Cloud signaling parameters."
+      ]
+    },
     {
       "version": "0.13.20",
       "date": "2026-12-24",
